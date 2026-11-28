@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { compareVersions, validRelease, initReleaseNotice } from "../release-notice.js";
 
 const data = JSON.parse(await readFile(new URL("../release.json", import.meta.url), "utf8"));
-const KEY = "clioplay-send-dismissed-release";
+const KEY = "clioplay-link-dismissed-release";
 const ids = ["releaseNotice", "releaseToggle", "releaseDismiss", "releaseDetails", "releaseReopen",
   "releaseHeading", "releaseToggleHint", "releaseFeatures", "releaseLink", "releaseGuide", "sendHeading"];
 function element() {

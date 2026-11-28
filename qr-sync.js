@@ -65,7 +65,7 @@ export function parseSyncFrame(text) {
   const sid = m[1].toUpperCase();
   const index = Number(m[2]);
   const total = Number(m[3]);
-  if (!Number.isInteger(index) || !Number.isInteger(total) || total < 1 || total > 15 || index < 0 || index >= total) {
+  if (!Number.isInteger(index) || !Number.isInteger(total) || total < 1 || total > 32 || index < 0 || index >= total) {
     return null;
   }
   let bytes;

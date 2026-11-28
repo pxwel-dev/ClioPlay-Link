@@ -1,12 +1,12 @@
 {
-  "version": "3.0.0",
-  "title": "ClioPlay 3.0 & ClioPlay Link Ecosystem",
+  "version": "3.0.1",
+  "title": "ClioPlay 3.0.1 & ClioPlay Link Sync Fixes",
   "features": [
-    "Instant bidirectional CLP3 Bluetooth link with ~0.3 s delivery confirmation, smart music resume and warm link/turn/arrival chimes.",
-    "All-legs multi-stop CH routing with dimmed lavender future legs, Z7-Z9 on-road turn chevrons and Next + Total journey ETAs.",
-    "Zero-menu optical QR sync: floating frosted-glass map QR pill for 2-way favourites, active trip, car settings and driving insights sync.",
-    "Redesigned ClioPlay Link companion app matching ClioPlay's Day/Night glass UI, live GPS itinerary rail, interactive mini-map and 18 languages."
+    "Floating Sync from Car QR pill now sits clear of active Turn and Next-Turn HUD directions (mirrored automatically with Bottom Swap).",
+    "Frame 0 stays completely still until ClioPlay Link confirms the first scan over Bluetooth, eliminating premature auto-cycling.",
+    "Crisper V5 (37x37) QR sync frames paired with HD reticle scanning, upgraded offline QR decoder, and faster AVRCP polling during active QR sync.",
+    "Standardised all companion names, cache keys and links to ClioPlay Link across ClioPlay and ClioPlay Link."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v3.0.0",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v3.0.1",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/README.md#updating-an-existing-install"
 }

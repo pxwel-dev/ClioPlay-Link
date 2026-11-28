@@ -357,9 +357,16 @@ export function decodeQrMatrix(matrix, size) {
   return decodeBitStream(new Uint8Array(dataOut), ver);
 }
 
-/* Adaptive binarisation using integral image (handles car screen glare & dim interiors). */
-function binarise(rgba, w, h) {
+/* Grayscale conversion + integral image for fast adaptive & global Otsu binarisation. */
+function toGray(rgba, w, h) {
   const gray = new Uint8Array(w * h);
+  for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+    gray[i] = (rgba[p] * 77 + rgba[p + 1] * 150 + rgba[p + 2] * 29) >> 8;
+  }
+  return gray;
+}
+
+function binariseAdaptive(gray, w, h, bias = 3) {
   const integ = new Float64Array((w + 1) * (h + 1));
   for (let y = 0; y < h; y++) {
     let rowSum = 0;
@@ -367,15 +374,12 @@ function binarise(rgba, w, h) {
     const iRow = (y + 1) * (w + 1);
     const pRow = y * (w + 1);
     for (let x = 0; x < w; x++) {
-      const o = (rowOff + x) * 4;
-      const l = (rgba[o] * 77 + rgba[o + 1] * 150 + rgba[o + 2] * 29) >> 8;
-      gray[rowOff + x] = l;
-      rowSum += l;
+      rowSum += gray[rowOff + x];
       integ[iRow + x + 1] = integ[pRow + x + 1] + rowSum;
     }
   }
   const bits = new Uint8Array(w * h);
-  const rad = Math.max(8, Math.min(32, Math.floor(Math.min(w, h) / 14)));
+  const rad = Math.max(5, Math.min(16, Math.floor(Math.min(w, h) / 28)));
   for (let y = 0; y < h; y++) {
     const y0 = Math.max(0, y - rad), y1 = Math.min(h - 1, y + rad);
     const r0 = y0 * (w + 1), r1 = (y1 + 1) * (w + 1);
@@ -383,9 +387,33 @@ function binarise(rgba, w, h) {
       const x0 = Math.max(0, x - rad), x1 = Math.min(w - 1, x + rad);
       const area = (x1 - x0 + 1) * (y1 - y0 + 1);
       const mean = (integ[r1 + x1 + 1] - integ[r0 + x1 + 1] - integ[r1 + x0] + integ[r0 + x0]) / area;
-      bits[y * w + x] = gray[y * w + x] < mean - 10 ? 1 : 0;
+      bits[y * w + x] = gray[y * w + x] < mean - bias ? 1 : 0;
     }
   }
+  return bits;
+}
+
+/* Global Otsu threshold fallback — immune to dark-cabin haloing around a glowing LCD QR card. */
+function binariseOtsu(gray) {
+  const hist = new Uint32Array(256);
+  const total = gray.length;
+  for (let i = 0; i < total; i++) hist[gray[i]]++;
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, maxVar = -1, thr = 128;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t];
+    if (!wB) continue;
+    const wF = total - wB;
+    if (!wF) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB;
+    const mF = (sum - sumB) / wF;
+    const v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > maxVar) { maxVar = v; thr = t; }
+  }
+  const bits = new Uint8Array(total);
+  for (let i = 0; i < total; i++) bits[i] = gray[i] <= thr ? 1 : 0;
   return bits;
 }
 
@@ -393,7 +421,7 @@ function ratioOk(s) {
   const tot = s[0] + s[1] + s[2] + s[3] + s[4];
   if (tot < 7) return false;
   const mod = tot / 7;
-  const tol = mod * 0.65;
+  const tol = mod * 0.72;
   return Math.abs(mod - s[0]) < tol &&
     Math.abs(mod - s[1]) < tol &&
     Math.abs(3 * mod - s[2]) < 3 * tol &&
@@ -445,7 +473,7 @@ function crossCheckHoriz(bits, w, h, startX, cy, maxRun, origTot) {
 
 function findFinders(bits, w, h) {
   const candidates = [];
-  const step = Math.max(1, Math.floor(Math.min(w, h) / 140));
+  const step = Math.max(1, Math.floor(Math.min(w, h) / 200));
   for (let y = step; y < h; y += step) {
     const s = [0, 0, 0, 0, 0];
     let cur = 0;
@@ -492,7 +520,7 @@ function findFinders(bits, w, h) {
     }
   }
   candidates.sort((a, b) => b.count - a.count);
-  return candidates.slice(0, 8);
+  return candidates.slice(0, 10);
 }
 
 /* Solve 8x8 linear system for projective homography mapping module (u,v) -> image (x,y). */
@@ -528,17 +556,15 @@ function computeHomography(src, dst) {
 function findAlignmentCenter(bits, w, h, estX, estY, mod) {
   const rad = Math.max(6, Math.round(mod * 4));
   let best = null, bestScore = -1;
+  const r1 = Math.max(1, Math.round(mod));
+  const r2 = Math.max(2, Math.round(mod * 2));
   for (let dy = -rad; dy <= rad; dy++) {
     const y = Math.round(estY + dy);
-    if (y < 2 || y >= h - 2) continue;
+    if (y - r2 < 0 || y + r2 >= h) continue;
     for (let dx = -rad; dx <= rad; dx++) {
       const x = Math.round(estX + dx);
-      if (x < 2 || x >= w - 2) continue;
+      if (x - r2 < 0 || x + r2 >= w) continue;
       if (!bits[y * w + x]) continue;
-      // Check alignment ring: dark center (0), light at ±mod, dark at ±2*mod
-      const r1 = Math.max(1, Math.round(mod));
-      const r2 = Math.max(2, Math.round(mod * 2));
-      if (x - r2 < 0 || x + r2 >= w || y - r2 < 0 || y + r2 >= h) continue;
       const score =
         (!bits[y * w + x - r1] ? 1 : 0) + (!bits[y * w + x + r1] ? 1 : 0) +
         (!bits[(y - r1) * w + x] ? 1 : 0) + (!bits[(y + r1) * w + x] ? 1 : 0) +
@@ -548,7 +574,6 @@ function findAlignmentCenter(bits, w, h, estX, estY, mod) {
     }
   }
   if (!best || bestScore < 6) return null;
-  // Refine center of the 1-module dark dot
   let sx = 0, sy = 0, cnt = 0;
   const mr = Math.max(1, Math.round(mod * 0.7));
   for (let dy = -mr; dy <= mr; dy++) {
@@ -560,26 +585,93 @@ function findAlignmentCenter(bits, w, h, estX, estY, mod) {
   return cnt ? { x: sx / cnt, y: sy / cnt } : best;
 }
 
-function sampleMatrix(bits, w, h, H, size) {
-  const mat = new Uint8Array(size * size);
+function sampleGrayBilinear(gray, w, h, x, y) {
+  const x0 = Math.floor(x), y0 = Math.floor(y);
+  if (x0 < 0 || y0 < 0 || x0 + 1 >= w || y0 + 1 >= h) {
+    const cx = Math.max(0, Math.min(w - 1, Math.round(x)));
+    const cy = Math.max(0, Math.min(h - 1, Math.round(y)));
+    return gray[cy * w + cx];
+  }
+  const fx = x - x0, fy = y - y0;
+  const r0 = y0 * w + x0, r1 = r0 + w;
+  return (gray[r0] * (1 - fx) + gray[r0 + 1] * fx) * (1 - fy) +
+    (gray[r1] * (1 - fx) + gray[r1 + 1] * fx) * fy;
+}
+
+/* Sample module luminances in raw grayscale (center + 4 inner taps) to defeat blur,
+ * glare, LCD pixel-grid moire and sub-pixel shift errors, then decode via both
+ * local module-grid adaptive threshold and finder-calibrated global threshold. */
+function tryDecodeWithHomography(gray, bits, w, h, H, size) {
+  const g = new Float32Array(size * size);
+  const taps = [[0, 0], [-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]];
+  for (let my = 0; my < size; my++) {
+    const vc = my + 0.5;
+    for (let mx = 0; mx < size; mx++) {
+      const uc = mx + 0.5;
+      let acc = 0;
+      for (let t = 0; t < 5; t++) {
+        const u = uc + taps[t][0], v = vc + taps[t][1];
+        const denom = H[6] * u + H[7] * v + H[8];
+        const ix = (H[0] * u + H[1] * v + H[2]) / denom;
+        const iy = (H[3] * u + H[4] * v + H[5]) / denom;
+        if (ix < 0 || ix >= w || iy < 0 || iy >= h) return null;
+        acc += sampleGrayBilinear(gray, w, h, ix, iy);
+      }
+      g[my * size + mx] = acc * 0.2;
+    }
+  }
+
+  // Method A: Finder-calibrated global midpoint threshold (ultra-clean under uniform LCD lighting)
+  let darkSum = 0, darkCnt = 0, lightSum = 0, lightCnt = 0;
+  const fpts = [[3, 3], [size - 4, 3], [3, size - 4]];
+  for (const [fx, fy] of fpts) {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const v = g[(fy + dy) * size + (fx + dx)];
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === 2) { lightSum += v; lightCnt++; }
+        else { darkSum += v; darkCnt++; }
+      }
+    }
+  }
+  const midThr = (darkSum / darkCnt + lightSum / lightCnt) * 0.5;
+  const matA = new Uint8Array(size * size);
+  for (let i = 0; i < g.length; i++) matA[i] = g[i] < midThr ? 1 : 0;
+  const textA = decodeQrMatrix(matA, size);
+  if (textA) return textA;
+
+  // Method B: Local 7x7 module-grid adaptive threshold (handles oblique cabin glare gradients)
+  const matB = new Uint8Array(size * size);
+  for (let my = 0; my < size; my++) {
+    const y0 = Math.max(0, my - 3), y1 = Math.min(size - 1, my + 3);
+    for (let mx = 0; mx < size; mx++) {
+      const x0 = Math.max(0, mx - 3), x1 = Math.min(size - 1, mx + 3);
+      let s = 0, c = 0;
+      for (let yy = y0; yy <= y1; yy++) {
+        for (let xx = x0; xx <= x1; xx++) { s += g[yy * size + xx]; c++; }
+      }
+      matB[my * size + mx] = g[my * size + mx] < (s / c) ? 1 : 0;
+    }
+  }
+  const textB = decodeQrMatrix(matB, size);
+  if (textB) return textB;
+
+  // Method C: Direct binary nearest-pixel fallback
+  const matC = new Uint8Array(size * size);
   for (let my = 0; my < size; my++) {
     const v = my + 0.5;
     for (let mx = 0; mx < size; mx++) {
       const u = mx + 0.5;
       const denom = H[6] * u + H[7] * v + H[8];
-      const ix = Math.floor((H[0] * u + H[1] * v + H[2]) / denom);
-      const iy = Math.floor((H[3] * u + H[4] * v + H[5]) / denom);
+      const ix = Math.round((H[0] * u + H[1] * v + H[2]) / denom);
+      const iy = Math.round((H[3] * u + H[4] * v + H[5]) / denom);
       if (ix < 0 || ix >= w || iy < 0 || iy >= h) return null;
-      mat[my * size + mx] = bits[iy * w + ix];
+      matC[my * size + mx] = bits[iy * w + ix];
     }
   }
-  return mat;
+  return decodeQrMatrix(matC, size);
 }
 
-export function decodeQrImageData(imageData) {
-  if (!imageData || !imageData.data || !imageData.width || !imageData.height) return null;
-  const { data: rgba, width: w, height: h } = imageData;
-  const bits = binarise(rgba, w, h);
+function decodeFromBits(gray, bits, w, h) {
   const finders = findFinders(bits, w, h);
   if (finders.length < 3) return null;
 
@@ -596,7 +688,6 @@ export function decodeQrImageData(imageData) {
         else if (d02 >= d01 && d02 >= d12) { tl = pts[1]; a = pts[0]; b = pts[2]; }
         else { tl = pts[2]; a = pts[0]; b = pts[1]; }
 
-        // Cross product (a - tl) x (b - tl) > 0 => a is TR, b is BL (in image y-down coords)
         const cross = (a.x - tl.x) * (b.y - tl.y) - (a.y - tl.y) * (b.x - tl.x);
         const tr = cross > 0 ? a : b;
         const bl = cross > 0 ? b : a;
@@ -607,7 +698,6 @@ export function decodeQrImageData(imageData) {
         const estDim = Math.round(span / mod) + 7;
         const estVer = Math.round((estDim - 17) / 4);
 
-        // Try estimated version and ±1 neighbours to absorb mild tilt/scale error
         for (const dv of [0, -1, 1]) {
           const ver = estVer + dv;
           if (ver < 1 || ver > 10) continue;
@@ -625,26 +715,34 @@ export function decodeQrImageData(imageData) {
             if (al) {
               const H = computeHomography([...src, [alCoord, alCoord]], [...dst, [al.x, al.y]]);
               if (H) {
-                const mat = sampleMatrix(bits, w, h, H, size);
-                if (mat) {
-                  const text = decodeQrMatrix(mat, size);
-                  if (text) return text;
-                }
+                const text = tryDecodeWithHomography(gray, bits, w, h, H, size);
+                if (text) return text;
               }
             }
           }
-          // Affine / parallelogram fallback (also exact for V1 and straight-on shots)
           const H = computeHomography([...src, [size - 3.5, size - 3.5]], [...dst, [brEst.x, brEst.y]]);
           if (H) {
-            const mat = sampleMatrix(bits, w, h, H, size);
-            if (mat) {
-              const text = decodeQrMatrix(mat, size);
-              if (text) return text;
-            }
+            const text = tryDecodeWithHomography(gray, bits, w, h, H, size);
+            if (text) return text;
           }
         }
       }
     }
   }
   return null;
+}
+
+export function decodeQrImageData(imageData) {
+  if (!imageData || !imageData.data || !imageData.width || !imageData.height) return null;
+  const { data: rgba, width: w, height: h } = imageData;
+  const gray = toGray(rgba, w, h);
+
+  // Pass 1: Tight adaptive binarisation (best under daylight & uneven shadows)
+  const bits1 = binariseAdaptive(gray, w, h, 3);
+  const res1 = decodeFromBits(gray, bits1, w, h);
+  if (res1) return res1;
+
+  // Pass 2: Global Otsu binarisation (best for bright glowing Carminat LCD in dark cabin)
+  const bits2 = binariseOtsu(gray);
+  return decodeFromBits(gray, bits2, w, h);
 }

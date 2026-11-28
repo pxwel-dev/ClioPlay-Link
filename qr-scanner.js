@@ -27,7 +27,10 @@ export class QrScannerController {
     this.detector = null;
     this.assembler = new QrSyncAssembler();
     this.syncMode = false;
-    this.lastAckedIndex = -1;
+    this.ackInFlight = false;
+    this.lastAckConfirmedIdx = -1;
+    this.lastAckSentAt = 0;
+    this.scanTick = 0;
     this.ctx = null;
 
     if (typeof window !== "undefined" && "BarcodeDetector" in window) {
@@ -45,7 +48,10 @@ export class QrScannerController {
     this.active = true;
     this.syncMode = triggerCarPill;
     this.assembler.reset();
-    this.lastAckedIndex = -1;
+    this.ackInFlight = false;
+    this.lastAckConfirmedIdx = -1;
+    this.lastAckSentAt = 0;
+    this.scanTick = 0;
     this.modalEl.hidden = false;
     this._renderDots(0, 0);
     this._setStatus(triggerCarPill ? this.t("scanner_starting_car") : this.t("scanner_point_car"));
@@ -69,15 +75,21 @@ export class QrScannerController {
 
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 960 }, height: { ideal: 720 } },
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false
       });
       if (!this.active) {
         this._stopStream();
         return;
       }
+      this.videoEl.setAttribute("playsinline", "");
+      this.videoEl.muted = true;
       this.videoEl.srcObject = this.stream;
       await this.videoEl.play();
+      // iOS Safari can pause <audio> when <video> starts; immediately restore BT MediaSession!
+      if (triggerCarPill && this.transport?.sessionOpen) {
+        await this.transport.ensureSessionAlive?.();
+      }
       this._setStatus(
         triggerCarPill
           ? (btPillOk ? this.t("scanner_point_pill") : this.t("scanner_point_pill_fallback"))
@@ -97,7 +109,8 @@ export class QrScannerController {
     this._stopStream();
     this.modalEl.hidden = true;
     if (sendCancel && this.transport?.sessionOpen) {
-      this.transport.closeSession();
+      if (this.syncMode) this.transport.finishQrSync().catch(() => this.transport.closeSession());
+      else this.transport.closeSession();
     }
   }
 
@@ -153,17 +166,31 @@ export class QrScannerController {
         if (hits && hits.length && hits[0].rawValue) decoded = hits[0].rawValue;
       }
       if (!decoded) {
-        const vw = this.videoEl.videoWidth || 640;
-        const vh = this.videoEl.videoHeight || 480;
-        const scale = Math.min(1, 520 / Math.max(vw, vh));
-        const cw = Math.max(160, Math.round(vw * scale));
-        const ch = Math.max(160, Math.round(vh * scale));
+        const vw = this.videoEl.videoWidth || 1280;
+        const vh = this.videoEl.videoHeight || 720;
+        if (!this.ctx) this.ctx = this.canvasEl.getContext("2d", { willReadFrequently: true });
+        // Alternate high-res central reticle crop (2.5x sharper modules!) with full-frame scan
+        const useCrop = (this.scanTick++ & 1) === 0;
+        let sx = 0, sy = 0, sw = vw, sh = vh, cw, ch;
+        if (useCrop) {
+          const side = Math.round(Math.min(vw, vh) * 0.68);
+          sx = Math.max(0, Math.round((vw - side) / 2));
+          sy = Math.max(0, Math.round((vh - side) / 2));
+          sw = Math.min(vw - sx, side);
+          sh = Math.min(vh - sy, side);
+          const scale = Math.min(1, 640 / Math.max(sw, sh));
+          cw = Math.max(200, Math.round(sw * scale));
+          ch = Math.max(200, Math.round(sh * scale));
+        } else {
+          const scale = Math.min(1, 760 / Math.max(vw, vh));
+          cw = Math.max(200, Math.round(vw * scale));
+          ch = Math.max(200, Math.round(vh * scale));
+        }
         if (this.canvasEl.width !== cw || this.canvasEl.height !== ch) {
           this.canvasEl.width = cw;
           this.canvasEl.height = ch;
         }
-        if (!this.ctx) this.ctx = this.canvasEl.getContext("2d", { willReadFrequently: true });
-        this.ctx.drawImage(this.videoEl, 0, 0, cw, ch);
+        this.ctx.drawImage(this.videoEl, sx, sy, sw, sh, 0, 0, cw, ch);
         const img = this.ctx.getImageData(0, 0, cw, ch);
         decoded = decodeQrImageData(img);
       }
@@ -216,9 +243,22 @@ export class QrScannerController {
     }
 
     this._setStatus(this.t("scanner_progress", { n: state.received, total: state.total }));
-    if (state.nextMissing >= 0 && state.nextMissing !== this.lastAckedIndex && this.transport?.sessionOpen) {
-      this.lastAckedIndex = state.nextMissing;
-      this.transport.ackQrFrame(state.nextMissing).catch(() => {});
+    if (state.nextMissing >= 0 && !this.ackInFlight && this.transport?.sessionOpen) {
+      const now = Date.now();
+      const target = state.nextMissing;
+      const shouldSend = state.isNew ||
+        (target !== this.lastAckConfirmedIdx && now - this.lastAckSentAt >= 900) ||
+        (frame.index !== target && now - this.lastAckSentAt >= 1100);
+      if (shouldSend) {
+        this.ackInFlight = true;
+        this.lastAckSentAt = now;
+        this.transport.ackQrFrame(target)
+          .then(res => {
+            if (res?.ok) this.lastAckConfirmedIdx = target;
+          })
+          .catch(() => {})
+          .finally(() => { this.ackInFlight = false; });
+      }
     }
     return false;
   }

@@ -1,4 +1,4 @@
-const DISMISSED_KEY = "clioplay-send-dismissed-release";
+const DISMISSED_KEY = "clioplay-link-dismissed-release";
 const VERSION = /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2,3}$/;
 const REPO = "/pxwel-dev/ClioPlay/";
 

@@ -16,6 +16,7 @@ import { computeItineraryProgress } from "../trip-rail.js";
 import { LANGUAGES, isRtlLanguage, detectOsLanguage, indexForLanguage, languageForIndex } from "../i18n.js";
 import { buildClp3TripPackets } from "../trip-store.js";
 import { buildBackupPayload, restoreBackupPayload, savePlace, savePreset, loadPlaces, loadPresets, loadCarState, SAVED_KEY, SAVED_MAX } from "../places-store.js";
+import { ClioTransport } from "../transport.js";
 
 function memoryStorage() {
   const map = new Map();
@@ -247,4 +248,101 @@ test("DOM IDs in app.js and data-i18n keys in index.html are 100% consistent", a
   assert.deepEqual(missingIds, []);
   const missingHtmlI18n = [...new Set([...html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g)].map(m => m[1]).filter(k => !(k in en)))];
   assert.deepEqual(missingHtmlI18n, []);
+});
+
+test("CS1 stacked assembler supports 24-frame V5 bundles (69 B chunks)", () => {
+  const prefsBytes = packCarPrefs({ ...DEFAULT_CAR_PREFS, bright: 80 });
+  const raw = new Uint8Array(29 + 2);
+  const rv = new DataView(raw.buffer);
+  raw[0] = 0x43; raw[1] = 0x53; raw[2] = 1; raw[3] = 0;
+  raw[4] = 3; raw[5] = 0; raw[6] = 1;
+  raw[7] = 0x47; raw[8] = 0x42;
+  rv.setInt16(9, 5000, true); rv.setInt16(11, 5880, true);
+  rv.setInt16(13, -620, true); rv.setInt16(15, 180, true);
+  raw.set(prefsBytes, 17);
+  rv.setUint16(raw.length - 2, crc16CcittBytes(raw.subarray(0, raw.length - 2)), true);
+
+  // Split across 24 synthetic frames (some 1-2 bytes) to verify total up to 32
+  const total = 24;
+  const asm = new QrSyncAssembler();
+  let off = 0;
+  for (let i = 0; i < total; i++) {
+    const remaining = raw.length - off;
+    const take = i === total - 1 ? remaining : Math.max(1, Math.min(remaining - (total - 1 - i), 2));
+    const slice = raw.subarray(off, off + take);
+    off += take;
+    const f = parseSyncFrame(`CS1:5E:${i}/${total}:${b64UrlEncode(slice)}`);
+    assert.ok(f, `frame ${i}/${total} should parse`);
+    const st = asm.addFrame(f);
+    assert.equal(st.accepted, true);
+    if (i < total - 1) assert.equal(st.nextMissing, i + 1);
+    else assert.equal(st.complete, true);
+  }
+  const bundle = asm.assemble();
+  assert.equal(bundle.version, "3.0.1");
+  assert.equal(bundle.prefs.bright, 80);
+});
+
+test("ClioTransport.ensureSessionAlive resumes paused audio and ackQrFrame retries with fresh seq", async () => {
+  let seq = 10;
+  let playCalls = 0;
+  const published = [];
+  const handlers = {};
+  const prevNav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const prevWin = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const prevMeta = Object.getOwnPropertyDescriptor(globalThis, "MediaMetadata");
+  try {
+    const fakeMediaSession = {
+      metadata: null,
+      playbackState: "none",
+      setActionHandler(k, fn) { handlers[k] = fn; },
+      setPositionState() {}
+    };
+    Object.defineProperty(globalThis, "navigator", {
+      value: { mediaSession: fakeMediaSession },
+      configurable: true
+    });
+    Object.defineProperty(globalThis, "MediaMetadata", {
+      value: class MediaMetadata { constructor(init) { Object.assign(this, init); published.push(init.title); } },
+      configurable: true
+    });
+    Object.defineProperty(globalThis, "window", {
+      value: { MediaMetadata: globalThis.MediaMetadata },
+      configurable: true
+    });
+    const audioEl = {
+      paused: true,
+      ended: false,
+      play: async () => { playCalls++; audioEl.paused = false; },
+      pause: () => { audioEl.paused = true; }
+    };
+    const tx = new ClioTransport({ audioEl, nextSeq: () => seq++ });
+    tx.sessionOpen = true;
+    const ok = await tx.ensureSessionAlive();
+    assert.equal(ok, true);
+    assert.equal(playCalls, 1);
+
+    // Override _sendOne timing check by intercepting second publish to ACK immediately
+    const origPub = tx._publishMetadata.bind(tx);
+    let pubCount = 0;
+    tx._publishMetadata = (pkt, dur) => {
+      origPub(pkt, dur);
+      pubCount++;
+      if (pubCount === 2) queueMicrotask(() => handlers.nexttrack?.());
+    };
+    const res = await tx._sendOne(
+      buildClp3QrAck(1, seq++),
+      { ackTimeoutMs: 40, retryOnce: true, makeRetryPacket: () => buildClp3QrAck(1, seq++) }
+    );
+    assert.equal(res.status, "ack");
+    assert.equal(published.length, 2);
+    assert.notEqual(published[0], published[1], "retry packet must have a fresh seq/title for iOS AVRCP");
+  } finally {
+    if (prevNav) Object.defineProperty(globalThis, "navigator", prevNav);
+    else delete globalThis.navigator;
+    if (prevWin) Object.defineProperty(globalThis, "window", prevWin);
+    else delete globalThis.window;
+    if (prevMeta) Object.defineProperty(globalThis, "MediaMetadata", prevMeta);
+    else delete globalThis.MediaMetadata;
+  }
 });

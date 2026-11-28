@@ -1,9 +1,24 @@
 # ClioPlay Link changes
 
+## 28 November 2026 — ClioPlay Link v3.0.1 Optical QR Sync & Branding Fixes
+
+- **Reliable Multi-Frame Optical QR Sync (`qr-decode.js`, `qr-scanner.js`, `qr-sync.js`, `transport.js`):**
+  - Overhauled the bundled offline pure-JS QR decoder (`qr-decode.js`) with tight adaptive binarisation, a global Otsu fallback for dark cabins around a bright LCD, and 5-tap bilinear grayscale sub-module sampling with finder-calibrated and local module-grid thresholding.
+  - Upgraded `qr-scanner.js` to capture HD `1280×720` video and alternate high-resolution `640×640` central reticle crops (~2.5× sharper QR modules) with full-frame scans.
+  - Raised `parseSyncFrame()` frame limit from `15` to `32` to support ClioPlay v3.0.1's crisper V5 (`37×37`) sync frames.
+  - Hardened closed-loop Bluetooth AVRCP ACKs (`transport.js`, `qr-scanner.js`): `ensureSessionAlive()` automatically resumes silent audio / `MediaSession` if iOS Safari pauses playback when the camera starts, `startQrSync()` / `ackQrFrame()` / `finishQrSync()` retry with fresh sequence IDs, cancelling the scanner cleanly dismisses the car's QR pill (`CLP3:Q:D`), and `qr-scanner.js` retries `ackQrFrame()` if the camera keeps seeing an already-collected frame.
+- **ClioPlay Link Naming & Release Bump (`release-notice.js`, `sw.js`, `index.html`, `release.json`):**
+  - Renamed release-notice dismissal key to `clioplay-link-dismissed-release`, cleaned service worker owned cache prefixes to `["clioplay-link-"]`, updated `release.json` to **v3.0.1**, and bumped asset query strings & service worker cache (`clioplay-link-3.0.1`).
+
 ## 28 November 2026 — ClioPlay Link v3.0.0 Ecosystem Redesign
 
+<<<<<<< Updated upstream
 - **Rebrand & Exact Carminat Glass UI (`index.html`, `styles.css`, `manifest.webmanifest`, `app.js`):**
   - Rebranded from ClioPlay Send to **ClioPlay Link** while preserving the existing GitHub Pages URL (`https://pxwel-dev.github.io/ClioPlay-Send/`) and all existing iOS Shortcuts & bookmarks.
+=======
+- **Exact Carminat Glass UI (`index.html`, `styles.css`, `manifest.webmanifest`, `app.js`):**
+  - Launched **ClioPlay Link** (`https://pxwel-dev.github.io/ClioPlay-Link/`) with relative asset/PWA paths so both GitHub Pages hosting and local testing work identically.
+>>>>>>> Stashed changes
   - Exact ClioPlay `clio040.c` RGB565 Day & Night palettes, frosted-glass surfaces (`hud_glass.h` 1 px specular top rim), `System / Dark / Light` theme selector, and model-neutral 3-tab bottom bar (**Navigate · Places · Car**).
 - **Bidirectional `CLP3` Bluetooth Transport (`protocol.js`, `transport.js`):**
   - Instant AVRCP `nexttrack` (`ACK`) / `previoustrack` (`NACK`) delivery confirmation (~0.3 s/packet) with automatic fallback to ClioPlay v2.2 timed windows.
@@ -25,7 +40,7 @@
 ## 27 November 2026 — ClioPlay 2.2.8 announcement
 
 - Update the release announcement notice (`release.json`) to **ClioPlay v2.2.8** covering the `Z0–Z9` cartographic road rendering overhaul (continuous wide carriageways, 3D perspective tapering, Day/Night kerb casings, priority outward parallel-road expansion, smooth S-curve wide-to-minor road transitions), world-anchored road label stability with competition hysteresis, `Q4` close-zoom junction tracking/stop-settling, and early ignition-off shutdown reliability.
-- Bump service worker precache (`clioplay-send-20261127-1`) so installed web apps refresh the announcement cache cleanly.
+- Bump service worker precache (`20261127-1`) so installed web apps refresh the announcement cache cleanly.
 
 ## 26 November 2026 — Multi-stop trip builder, My Location / Where I Parked & iPhone Share Sheet
 
@@ -38,7 +53,7 @@
 - **iPhone Share Sheet integration (`parser.js`, `app.js`, `index.html`):**
   - Extended URL query handling (`parseShareParams`) to support `?text=`, `?url=`, `?q=`, direct `?lat=&lon=` (`lng=` alias) + `?name=`, `&action=stop|new`, and `&trip=1` / `&add=trip`.
   - Added an **iPhone Share Sheet (Apple Shortcut)** 4-step setup card with a 1-tap **Copy URL** button in **Settings**.
-- Added `./trip-store.js` to [sw.js](sw.js) precache, bumped asset versions & cache (`clioplay-send-20261126-5`), and added `tests/trip-and-share.test.mjs`.
+- Added `./trip-store.js` to [sw.js](sw.js) precache, bumped asset versions & cache (`20261126-5`), and added `tests/trip-and-share.test.mjs`.
 
 ## 26 November 2026 — Complete offline CoMaps support
 
@@ -47,12 +62,12 @@
   - Multi-line CoMaps app shares (`Check out\n<Name>\n...`) with automatic skipping of the `"Check out"` boilerplate line when a link has no URL name slug.
   - CoMaps `/map?v=1&ll=…&n=…` pin links (with multi-location ambiguity protection) and `/route?sll=…&dll=…&daddr=…` destination links.
   - CoMaps web-page copied coordinate lines (`DMS: 54° 58' 16.03" N, 1° 37' 3.46" W` and `Decimal: 54.971118, -1.617628`).
-- Bumped module asset query versions (`?v=20261126-4`) and service worker cache (`clioplay-send-20261126-4`).
+- Bumped module asset query versions (`?v=20261126-4`) and service worker cache (`20261126-4`).
 
 ## 26 November 2026 — Companion app redesign & bulletproof short-link resolver
 
 - **Companion app UX (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`):**
-  - Re-implemented ClioPlay Send as a frosted-glass companion PWA with a sticky top status bar (`Ready` / `Sending` / `Sent`), fixed bottom tab bar (**Send**, **Places**, **Settings**), safe-area insets, vector icons, and micro-toast feedback.
+  - Re-implemented ClioPlay Link as a frosted-glass companion PWA with a sticky top status bar (`Ready` / `Sending` / `Sent`), fixed bottom tab bar (**Send**, **Places**, **Settings**), safe-area insets, vector icons, and micro-toast feedback.
   - Added one-tap **Quick places** chips on **Send**, a live **40-char AVRCP counter** and pin-confidence badge (`Exact pin` / `Map centre`) on the destination card, and a tactile **Send to ClioPlay** button with an embedded live progress bar and countdown during transmission.
   - Added automatic short-link expansion on paste/share (with an **Auto-expand short links** toggle in **Settings**, plus `1s–8s` pill duration picker and standalone/iOS install guidance).
   - Dedicated **Places** tab with 1-tap reload into **Send**, quick-bookmarking on recent sends, and live tab badge counts.
@@ -64,7 +79,7 @@
   - Added iOS 18+ Apple Maps apex domain (`maps.apple/…`) and `beta.maps.apple.com` support.
   - Added `OPTIONS` CORS preflight support, `http://` → `https://` upgrades for allowlisted shorteners, multi-origin `SEND_ORIGIN` allowlists, DMS & cardinal coordinate parsing, OpenStreetMap `/directions?route=…`, Google `!2d!3d` & `/maps/search/lat,lon`, RFC 5870 `geo:` URIs, and scheme-less map links.
   - Modernised the PWA & home-screen app icons (`icons/icon-512.png`, `icons/icon-192.png`, `icons/apple-touch-icon.png`, `icons/icon.svg`) and top-bar emblem to match ClioPlay's official blue-gradient (`#4AB1FF → #0060EB`) navigation arrow with full-bleed iOS/Android maskable framing and wireless send arcs.
-  - Bumped PWA asset query versions (`?v=20261126-2`) and service worker cache (`clioplay-send-20261126-2`).
+  - Bumped PWA asset query versions (`?v=20261126-2`) and service worker cache (`20261126-2`).
 
 ## 26 November 2026 — ClioPlay 2.2.7 announcement
 
@@ -85,7 +100,7 @@
 - Update the release announcement notice (`release.json`) to **ClioPlay v2.2.3** with links to the release and update guide.
 - Preserve native UTF-8 international destination names directly over AVRCP (NFC normalised, control/zero-width characters stripped, up to 40 code points / 160 UTF-8 bytes).
 - Add on-device **Saved places** and **Recent sends** (`places-store.js`, stored in `localStorage`) with one-tap reload, Save/Saved toggle, Stop badges, Clear recents, and automatic hiding when browser storage is unavailable.
-- Bump the service worker cache (`clioplay-send-20261121-1`) to include `places-store.js` and refreshed assets.
+- Bump the service worker cache (`20261121-1`) to include `places-store.js` and refreshed assets.
 
 ## 20 November 2026 — Short map links and ClioPlay 2.2.1
 

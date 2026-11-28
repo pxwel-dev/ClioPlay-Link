@@ -180,9 +180,9 @@ export class ClioTransport {
    * Send a single CLP3 packet over an already-open session and wait for AVRCP ACK/NACK
    * (or timeout -> legacy fallback). Retries once on timeout if retryOnce is true.
    */
-  async _sendOne(packet, { ackTimeoutMs = 1500, legacyFallbackMs = 0, retryOnce = false } = {}) {
+  async _sendOne(packet, { ackTimeoutMs = 1500, legacyFallbackMs = 0, retryOnce = false, makeRetryPacket = null } = {}) {
     if (this.cancelled) return { status: "cancelled", rttMs: 0 };
-    const waitOnce = timeoutMs => new Promise(resolve => {
+    const waitOnce = (pkt, timeoutMs) => new Promise(resolve => {
       const sentAt = performance.now();
       const timer = setTimeout(() => {
         if (this.pendingAck && this.pendingAck.resolve === resolve) {
@@ -191,13 +191,14 @@ export class ClioTransport {
         }
       }, timeoutMs);
       this.pendingAck = { resolve, timer, sentAt };
-      this._publishMetadata(packet, Math.max(4, Math.ceil(timeoutMs / 1000)));
+      this._publishMetadata(pkt, Math.max(4, Math.ceil(timeoutMs / 1000)));
     });
 
-    let res = await waitOnce(ackTimeoutMs);
+    let res = await waitOnce(packet, ackTimeoutMs);
     if (res.status === "timeout" && retryOnce && !this.cancelled) {
-      // Idempotent retry with same seq; clioa2dp caches last ACK for same seq
-      res = await waitOnce(ackTimeoutMs);
+      // Fresh seq when provided forces iOS CoreMedia to emit AVRCP EVENT_TRACK_CHANGED.
+      const retryPkt = typeof makeRetryPacket === "function" ? makeRetryPacket() : packet;
+      res = await waitOnce(retryPkt, ackTimeoutMs);
     }
     if (res.status === "timeout" && legacyFallbackMs > ackTimeoutMs && !this.cancelled) {
       const extra = legacyFallbackMs - ackTimeoutMs;
@@ -395,6 +396,21 @@ export class ClioTransport {
     });
   }
 
+  /* Keep silent audio & MediaSession alive when iOS/Android camera startup interrupts playback. */
+  async ensureSessionAlive() {
+    if (!this.sessionOpen || !this.audioEl) return false;
+    this._bindHandlers();
+    if (this.audioEl.paused || this.audioEl.ended) {
+      try {
+        await this.audioEl.play();
+      } catch {
+        return false;
+      }
+    }
+    try { navigator.mediaSession.playbackState = "playing"; } catch { }
+    return true;
+  }
+
   /* Optical QR Sync closed-loop control commands (keeps session alive across frames!). */
   async startQrSync() {
     if (this.busy) return { ok: false, status: "busy" };
@@ -402,12 +418,16 @@ export class ClioTransport {
     this.cancelled = false;
     try {
       const pkt = buildClp3QrStart(this.nextSeq());
-      await this._openSession(pkt, 30);
-      const res = await this._sendOne(pkt, { ackTimeoutMs: 1500 });
+      await this._openSession(pkt, 60);
+      const res = await this._sendOne(pkt, {
+        ackTimeoutMs: 1600,
+        retryOnce: true,
+        makeRetryPacket: () => buildClp3QrStart(this.nextSeq())
+      });
       return { ok: res.status === "ack", status: res.status, rttMs: res.rttMs };
     } finally {
       this.busy = false;
-      // Leave audio session open so subsequent Q:A:<idx> and Q:D fire in ~200 ms!
+      // Leave audio session open so subsequent Q:A:<idx> and Q:D fire immediately!
     }
   }
 
@@ -415,8 +435,13 @@ export class ClioTransport {
     if (!this.sessionOpen || this.busy) return { ok: false, status: "closed" };
     this.busy = true;
     try {
+      await this.ensureSessionAlive();
       const pkt = buildClp3QrAck(nextIdx, this.nextSeq());
-      const res = await this._sendOne(pkt, { ackTimeoutMs: 900 });
+      const res = await this._sendOne(pkt, {
+        ackTimeoutMs: 1200,
+        retryOnce: true,
+        makeRetryPacket: () => buildClp3QrAck(nextIdx, this.nextSeq())
+      });
       return { ok: res.status === "ack", status: res.status, rttMs: res.rttMs };
     } finally {
       this.busy = false;
@@ -425,10 +450,21 @@ export class ClioTransport {
 
   async finishQrSync() {
     if (!this.sessionOpen) return { ok: false, status: "closed" };
+    // Wait briefly if an intermediate ackQrFrame is finishing so Q:D is never dropped.
+    const waitUntil = performance.now() + 900;
+    while (this.busy && performance.now() < waitUntil) {
+      await new Promise(r => setTimeout(r, 30));
+    }
+    if (!this.sessionOpen) return { ok: false, status: "closed" };
     this.busy = true;
     try {
+      await this.ensureSessionAlive();
       const pkt = buildClp3QrDone(this.nextSeq());
-      const res = await this._sendOne(pkt, { ackTimeoutMs: 1200 });
+      const res = await this._sendOne(pkt, {
+        ackTimeoutMs: 1400,
+        retryOnce: true,
+        makeRetryPacket: () => buildClp3QrDone(this.nextSeq())
+      });
       return { ok: res.status === "ack", status: res.status, rttMs: res.rttMs };
     } finally {
       this.busy = false;
