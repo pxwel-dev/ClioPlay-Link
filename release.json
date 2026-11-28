@@ -1,12 +1,12 @@
 {
-  "version": "3.0.1",
-  "title": "ClioPlay 3.0.1 & ClioPlay Link Sync Fixes",
+  "version": "3.0.2",
+  "title": "ClioPlay 3.0.2 Bug-Fix Release",
   "features": [
-    "Floating Sync from Car QR pill now sits clear of active Turn and Next-Turn HUD directions (mirrored automatically with Bottom Swap).",
-    "Frame 0 stays completely still until ClioPlay Link confirms the first scan over Bluetooth, eliminating premature auto-cycling.",
-    "Crisper V5 (37x37) QR sync frames paired with HD reticle scanning, upgraded offline QR decoder, and faster AVRCP polling during active QR sync.",
-    "Standardised all companion names, cache keys and links to ClioPlay Link across ClioPlay and ClioPlay Link."
+    "Fixed Sync from Car QR pill closing immediately after Frame 0 was scanned due to an unsigned timestamp underflow on the head unit.",
+    "Pipelined optical QR scanner ACKs immediately when the next frame is scanned before the prior Bluetooth ACK returns, cutting full multi-frame sync time.",
+    "Floating Sync from Car QR pill sits clear of active Turn and Next-Turn HUD directions and holds Frame 0 still until ClioPlay Link confirms the first scan.",
+    "Crisper V5 (37x37) QR sync frames paired with HD reticle scanning, upgraded offline QR decoder, and faster AVRCP metadata polling during active QR sync."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v3.0.1",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v3.0.2",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/README.md#updating-an-existing-install"
 }

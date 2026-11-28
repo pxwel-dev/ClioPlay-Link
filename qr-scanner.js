@@ -28,7 +28,9 @@ export class QrScannerController {
     this.assembler = new QrSyncAssembler();
     this.syncMode = false;
     this.ackInFlight = false;
+    this.queuedAckTarget = -1;
     this.lastAckConfirmedIdx = -1;
+    this.lastAckSentTarget = -1;
     this.lastAckSentAt = 0;
     this.scanTick = 0;
     this.ctx = null;
@@ -49,7 +51,9 @@ export class QrScannerController {
     this.syncMode = triggerCarPill;
     this.assembler.reset();
     this.ackInFlight = false;
+    this.queuedAckTarget = -1;
     this.lastAckConfirmedIdx = -1;
+    this.lastAckSentTarget = -1;
     this.lastAckSentAt = 0;
     this.scanTick = 0;
     this.modalEl.hidden = false;
@@ -243,23 +247,45 @@ export class QrScannerController {
     }
 
     this._setStatus(this.t("scanner_progress", { n: state.received, total: state.total }));
-    if (state.nextMissing >= 0 && !this.ackInFlight && this.transport?.sessionOpen) {
+    if (state.nextMissing >= 0 && this.transport?.sessionOpen) {
       const now = Date.now();
       const target = state.nextMissing;
-      const shouldSend = state.isNew ||
-        (target !== this.lastAckConfirmedIdx && now - this.lastAckSentAt >= 900) ||
-        (frame.index !== target && now - this.lastAckSentAt >= 1100);
-      if (shouldSend) {
-        this.ackInFlight = true;
-        this.lastAckSentAt = now;
-        this.transport.ackQrFrame(target)
-          .then(res => {
-            if (res?.ok) this.lastAckConfirmedIdx = target;
-          })
-          .catch(() => {})
-          .finally(() => { this.ackInFlight = false; });
+      if (this.ackInFlight) {
+        // Queue latest missing target if camera already caught the next frame before BT ACK returned
+        if (state.isNew || target !== this.lastAckSentTarget) {
+          this.queuedAckTarget = target;
+        }
+      } else {
+        const shouldSend = state.isNew ||
+          target !== this.lastAckSentTarget ||
+          (target !== this.lastAckConfirmedIdx && now - this.lastAckSentAt >= 900) ||
+          (frame.index !== target && now - this.lastAckSentAt >= 1100);
+        if (shouldSend) {
+          this._sendAck(target);
+        }
       }
     }
     return false;
+  }
+
+  _sendAck(target) {
+    if (!this.active || !this.transport?.sessionOpen || this.ackInFlight || target < 0) return;
+    this.ackInFlight = true;
+    this.queuedAckTarget = -1;
+    this.lastAckSentTarget = target;
+    this.lastAckSentAt = Date.now();
+    this.transport.ackQrFrame(target)
+      .then(res => {
+        if (res?.ok) this.lastAckConfirmedIdx = target;
+      })
+      .catch(() => {})
+      .finally(() => {
+        this.ackInFlight = false;
+        const queued = this.queuedAckTarget;
+        this.queuedAckTarget = -1;
+        if (this.active && queued >= 0 && this.assembler.nextMissingIndex() === queued) {
+          this._sendAck(queued);
+        }
+      });
   }
 }

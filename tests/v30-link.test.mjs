@@ -17,6 +17,7 @@ import { LANGUAGES, isRtlLanguage, detectOsLanguage, indexForLanguage, languageF
 import { buildClp3TripPackets } from "../trip-store.js";
 import { buildBackupPayload, restoreBackupPayload, savePlace, savePreset, loadPlaces, loadPresets, loadCarState, SAVED_KEY, SAVED_MAX } from "../places-store.js";
 import { ClioTransport } from "../transport.js";
+import { QrScannerController } from "../qr-scanner.js";
 
 function memoryStorage() {
   const map = new Map();
@@ -345,4 +346,39 @@ test("ClioTransport.ensureSessionAlive resumes paused audio and ackQrFrame retri
     if (prevMeta) Object.defineProperty(globalThis, "MediaMetadata", prevMeta);
     else delete globalThis.MediaMetadata;
   }
+});
+
+test("QrScannerController pipelines queued ackQrFrame immediately when next frame is scanned mid-ACK", async () => {
+  const acked = [];
+  let releaseFirst;
+  const transport = {
+    sessionOpen: true,
+    ackQrFrame(idx) {
+      acked.push(idx);
+      if (idx === 1) return new Promise(r => { releaseFirst = () => r({ ok: true }); });
+      return Promise.resolve({ ok: true });
+    },
+    finishQrSync: async () => ({ ok: true }),
+    closeSession() {}
+  };
+  const statusEl = { textContent: "" };
+  const ctrl = new QrScannerController({
+    modalEl: { hidden: false },
+    videoEl: null,
+    canvasEl: null,
+    statusEl,
+    dotsEl: null,
+    closeBtn: null,
+    transport,
+    t: k => k
+  });
+  ctrl.active = true;
+  await ctrl._handlePayload(`CS1:AB:0/3:${b64UrlEncode(new Uint8Array([1, 2, 3]))}`);
+  assert.deepEqual(acked, [1]);
+  // Frame 1 scanned BEFORE ackQrFrame(1) finishes -> should queue target 2!
+  await ctrl._handlePayload(`CS1:AB:1/3:${b64UrlEncode(new Uint8Array([4, 5, 6]))}`);
+  assert.deepEqual(acked, [1]);
+  releaseFirst();
+  await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual(acked, [1, 2], "queued ackQrFrame(2) must fire immediately on completion");
 });

@@ -1,5 +1,12 @@
 # ClioPlay Link changes
 
+## 28 November 2026 — ClioPlay Link v3.0.2 Bug-Fix Release
+
+- **Pipelined Optical QR Sync ACKs (`qr-scanner.js`):**
+  - Queues the next missing frame index when the camera decodes the next QR frame before the previous Bluetooth ACK finishes, firing `ackQrFrame()` immediately upon completion instead of waiting `900 ms`.
+- **Release Metadata & Cache Bump (`release.json`, `sw.js`, `index.html`):**
+  - Updated `release.json` to **ClioPlay v3.0.2** and bumped asset query strings & service worker cache (`clioplay-link-3.0.2`).
+
 ## 28 November 2026 — ClioPlay Link v3.0.1 Optical QR Sync & Branding Fixes
 
 - **Reliable Multi-Frame Optical QR Sync (`qr-decode.js`, `qr-scanner.js`, `qr-sync.js`, `transport.js`):**

@@ -1,4 +1,4 @@
-const CACHE = "clioplay-link-3.0.1";
+const CACHE = "clioplay-link-3.0.2";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",
