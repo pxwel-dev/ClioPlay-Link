@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "有料道路を避ける",
   "pref_avoid_ferries": "フェリーを避ける",
   "pref_lane_guidance": "車線案内",
-  "pref_trip_summary": "終了時の走行まとめ"
+  "pref_trip_summary": "終了時の走行まとめ",
+  "car_subtab_insights": "インサイト",
+  "car_subtab_settings": "設定",
+  "car_subtab_app": "アプリ",
+  "cat_display": "画面",
+  "cat_hud": "HUD の配置",
+  "cat_navigation": "ナビゲーション",
+  "cat_history": "走行履歴",
+  "cat_system": "システム",
+  "live_auto_sync_hint": "次回のルート送信または車両同期時に自動送信されます",
+  "live_closures_queued": "車両へ {n} 件送信待ち",
+  "live_clear_queued": "次回同期時に解除",
+  "live_weather_tap_block": "ライブ天気と通行止め",
+  "trip_save_short": "保存",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "すべて表示 ({n})",
+  "insights_show_less": "折りたたむ"
 }

@@ -242,14 +242,45 @@ export class ClioTransport {
     });
   }
 
-  async sendDestination(lat, lon, name, action = "N", { onProgress } = {}) {
+  _buildLiveRoadPackets(liveRoad) {
+    if (!liveRoad || typeof liveRoad !== "object") return [];
+    const packets = [];
+    if (liveRoad.weather) {
+      packets.push(buildClp3Weather(liveRoad.weather, this.nextSeq()));
+    }
+    const closures = Array.isArray(liveRoad.incidents) ? liveRoad.incidents.slice(0, 8) : [];
+    if (liveRoad.clearFirst || closures.length) {
+      packets.push(buildClp3ClearIncidents(this.nextSeq()));
+    }
+    for (let i = 0; i < closures.length; i++) {
+      packets.push(buildClp3Incident(closures[i], i, this.nextSeq()));
+    }
+    return packets;
+  }
+
+  async _sendLiveRoadInOpenSession(liveRoad) {
+    if (this.cancelled || !this.clp3Confirmed || !liveRoad) {
+      return { ok: false, sent: 0, total: 0 };
+    }
+    const packets = this._buildLiveRoadPackets(liveRoad);
+    if (!packets.length) return { ok: true, sent: 0, total: 0 };
+    let sent = 0;
+    for (const pkt of packets) {
+      if (this.cancelled) break;
+      const res = await this._sendOne(pkt, { ackTimeoutMs: 1200 });
+      if (res.status === "ack") sent++;
+    }
+    return { ok: sent === packets.length, sent, total: packets.length };
+  }
+
+  async sendDestination(lat, lon, name, action = "N", { onProgress, liveRoad = null } = {}) {
     const forceLegacy = this.getForceLegacy();
     const legacyMs = this.getLegacySeconds() * 1000;
     return this._runBurst(async () => {
       const pkt = forceLegacy
         ? buildPacket(lat, lon, name, this.nextSeq(), action)
         : buildClp3Dest(lat, lon, name, this.nextSeq(), action);
-      await this._openSession(pkt, Math.max(6, this.getLegacySeconds() + 2));
+      await this._openSession(pkt, Math.max(8, this.getLegacySeconds() + 6));
 
       if (forceLegacy) {
         await this._waitTimed(legacyMs, onProgress);
@@ -271,7 +302,8 @@ export class ClioTransport {
         if (res.status === "ack") {
           onProgress?.(100, 0);
           await this._maybeSyncClockInOpenSession();
-          return { ok: true, status: "ack", rttMs: res.rttMs };
+          const liveRoadRes = liveRoad ? await this._sendLiveRoadInOpenSession(liveRoad) : null;
+          return { ok: true, status: "ack", rttMs: res.rttMs, liveRoad: liveRoadRes };
         }
         if (res.status === "nack") {
           return { ok: false, status: "nack", reason: "out_of_map", rttMs: res.rttMs };
@@ -290,7 +322,7 @@ export class ClioTransport {
     });
   }
 
-  async sendTrip(stops, { onStep } = {}) {
+  async sendTrip(stops, { onStep, liveRoad = null } = {}) {
     const forceLegacy = this.getForceLegacy();
     const legacyMs = this.getLegacySeconds() * 1000;
     return this._runBurst(async () => {
@@ -300,7 +332,7 @@ export class ClioTransport {
       }
       this.batchSeq = (this.batchSeq % 255) + 1;
       const schedule = buildClp3TripPackets(stops, this.nextSeq, this.batchSeq);
-      await this._openSession(schedule[0].packet, Math.max(12, schedule.length * 4));
+      await this._openSession(schedule[0].packet, Math.max(14, schedule.length * 4 + 6));
 
       for (let i = 0; i < schedule.length; i++) {
         if (this.cancelled) return { ok: false, status: "cancelled" };
@@ -321,7 +353,8 @@ export class ClioTransport {
         return { ok: false, status: res.status, failedIndex: entry.stopIndex };
       }
       await this._maybeSyncClockInOpenSession();
-      return { ok: true, status: "ack", count: schedule.length };
+      const liveRoadRes = liveRoad ? await this._sendLiveRoadInOpenSession(liveRoad) : null;
+      return { ok: true, status: "ack", count: schedule.length, liveRoad: liveRoadRes };
     });
   }
 
@@ -352,7 +385,7 @@ export class ClioTransport {
     });
   }
 
-  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, onProgress } = {}) {
+  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, liveRoad = null, onProgress } = {}) {
     return this._runBurst(async () => {
       const packets = [];
       if (clearAllFaves) packets.push({ kind: "fave", packet: buildClp3Fave(4, 0, 0, "CLEAR", this.nextSeq()) });
@@ -364,20 +397,24 @@ export class ClioTransport {
         });
       }
       if (prefs) packets.push({ kind: "prefs", packet: buildClp3Prefs(prefs, this.nextSeq()) });
-      if (!packets.length) return { ok: true, status: "noop", sent: 0 };
+      const roadPackets = this._buildLiveRoadPackets(liveRoad);
+      for (const rp of roadPackets) packets.push({ kind: "road", packet: rp });
+      if (!packets.length) return { ok: true, status: "noop", sent: 0, liveRoadSent: 0 };
 
-      await this._openSession(packets[0].packet, Math.max(10, packets.length * 2));
+      await this._openSession(packets[0].packet, Math.max(10, packets.length * 2 + 4));
       let sent = 0;
+      let liveRoadSent = 0;
       for (let i = 0; i < packets.length; i++) {
-        if (this.cancelled) return { ok: false, status: "cancelled", sent };
+        if (this.cancelled) return { ok: false, status: "cancelled", sent, liveRoadSent };
         onProgress?.(i, packets.length);
         const res = await this._sendOne(packets[i].packet, { ackTimeoutMs: 1500, retryOnce: true });
-        if (res.status !== "ack") return { ok: false, status: res.status, sent };
+        if (res.status !== "ack") return { ok: false, status: res.status, sent, liveRoadSent };
         sent++;
+        if (packets[i].kind === "road") liveRoadSent++;
       }
       onProgress?.(packets.length, packets.length);
       await this._maybeSyncClockInOpenSession();
-      return { ok: true, status: "ack", sent };
+      return { ok: true, status: "ack", sent, liveRoadSent, liveRoadTotal: roadPackets.length };
     });
   }
 
@@ -474,13 +511,7 @@ export class ClioTransport {
 
   async sendLiveRoad({ weather = null, incidents = [], clearFirst = false } = {}) {
     return this._runBurst(async () => {
-      const packets = [];
-      if (weather) packets.push(buildClp3Weather(weather, this.nextSeq()));
-      const closures = Array.isArray(incidents) ? incidents.slice(0, 8) : [];
-      if (clearFirst || closures.length) packets.push(buildClp3ClearIncidents(this.nextSeq()));
-      for (let i = 0; i < closures.length; i++) {
-        packets.push(buildClp3Incident(closures[i], i, this.nextSeq()));
-      }
+      const packets = this._buildLiveRoadPackets({ weather, incidents, clearFirst });
       if (!packets.length) return { ok: true, status: "empty", sent: 0 };
       await this._openSession(packets[0], Math.max(8, packets.length * 4));
       let sent = 0;

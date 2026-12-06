@@ -1,13 +1,13 @@
 {
-  "version": "4.0.0",
-  "title": "ClioPlay 4.0.0 Major Release",
+  "version": "4.0.1",
+  "title": "ClioPlay 4.0.1 Bug-Fix Release",
   "features": [
-    "Automatic Route Preview with up to 3 route alternatives and Avoid Motorways / Tolls / Ferries options.",
-    "True Astronomical Solar Dawn/Dusk & CAN headlight-driven instant tunnel Night mode, plus sleek centred inset turn chevrons.",
-    "Along-route POI search ('On my route') and optional OEM country-coloured highway signboards & lane guidance (guidance.cpg).",
-    "Shutdown-initiated Trip Summary screen with one-scan QR sync into ClioPlay Link's Trip Receipts Log.",
-    "GPX / KML Scenic Drive importer (up to 24 silent via-points) plus global Open-Meteo live weather & Tap-to-Block road closures over Bluetooth."
+    "Pre-processed moving-car Trips Preview and v4.0 animations so camera and frosted-glass transitions play out smoothly while driving.",
+    "Trips Preview camera now continuously follows the moving car once entered — centring the car when idle and keeping the live car->stop/destination route centred (leaving future stop->stop legs untouched).",
+    "Fixed Shutdown Trip Summary looping rapidly when arriving and turning the car off immediately with the key.",
+    "Cleaner ClioPlay Link layout with a sticky Send bar, GPX / KML Scenic Drives moved into Places -> Presets, and Car organised into Insights, Settings (5 collapsible groups) and App.",
+    "Unified Live Weather and Tap-to-Block road closures pipeline so all weather and closure updates ride automatically inside Send to Car, Send trip and Sync to Car in one Bluetooth session."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.0.0",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.0.1",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/README.md#updating-an-existing-install"
 }

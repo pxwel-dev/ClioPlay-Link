@@ -1,5 +1,16 @@
 # ClioPlay Link changes
 
+## 6 December 2026 — ClioPlay Link v4.0.1 UI Cleanup & Unified Live-Road Sync
+
+- **Unified Live Weather & Tap-to-Block Road Closures Pipeline (`transport.js`, `live-road.js`, `app.js`):**
+  - Removed the standalone road-send button (`#sendLiveRoadBtn`) and routed all Live Weather (`CLP3:W`) and Tap-to-Block road closures (`CLP3:I`, including queued closure clears) exclusively through **Send to Car**, **Send trip**, and **Sync to Car** inside a single open Bluetooth `CLP3` session.
+- **Cleaner Layout & GPX Relocation (`index.html`, `styles.css`, `app.js`, `insights.js`):**
+  - Relocated the **GPX / KML Scenic Drive** importer and **Saved Scenic Drives** library out of **Navigate** into **Places → Presets** so everyday navigation stays uncluttered.
+  - Added a docked sticky **Send** bar and a compact single-row multi-stop itinerary toolbar on **Navigate**.
+  - Redesigned the **Car** tab with a pinned head-unit status hero, a 3-way sub-tab switcher (**Insights · Settings · App**), 5 collapsible **Car Settings** accordions matching ClioPlay v4.0 (`Display`, `HUD layout`, `Navigation`, `Driving history`, `System`), and a unified deduplicated **Recent Drives / Trip Receipts** list.
+- **Release Metadata, Cache & 18-Language Parity (`release.json`, `sw.js`, `index.html`, `locales/*.json`, `tests/v40-features.test.mjs`):**
+  - Updated `release.json` to **ClioPlay 4.0.1**, bumped asset query strings (`?v=4.0.1`) and service worker cache (`clioplay-link-4.0.1`), updated all 18 locales with 100% key/placeholder parity, and extended `tests/v40-features.test.mjs`.
+
 ## 5 December 2026 — ClioPlay Link v4.0.0 Major Release
 
 - **GPX / KML Scenic Drive Importer (`gpx-import.js`, `trip-store.js`, `trip-rail.js`, `mini-map.js`):**

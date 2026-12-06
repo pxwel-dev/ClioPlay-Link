@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "避开收费",
   "pref_avoid_ferries": "避开轮渡",
   "pref_lane_guidance": "车道引导",
-  "pref_trip_summary": "熄火行程总结"
+  "pref_trip_summary": "熄火行程总结",
+  "car_subtab_insights": "洞察",
+  "car_subtab_settings": "设置",
+  "car_subtab_app": "应用",
+  "cat_display": "显示",
+  "cat_hud": "HUD 布局",
+  "cat_navigation": "导航",
+  "cat_history": "驾驶历史",
+  "cat_system": "系统",
+  "live_auto_sync_hint": "将随下次发送路线或同步车辆自动发送",
+  "live_closures_queued": "{n} 项待同步至车辆",
+  "live_clear_queued": "下次同步时清除",
+  "live_weather_tap_block": "实时天气与道路封闭",
+  "trip_save_short": "保存",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "显示全部 ({n})",
+  "insights_show_less": "收起"
 }

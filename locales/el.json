@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Αποφυγή διοδίων",
   "pref_avoid_ferries": "Αποφυγή πορθμείων",
   "pref_lane_guidance": "Οδηγός λωρίδας",
-  "pref_trip_summary": "Σύνοψη κατά το σβήσιμο"
+  "pref_trip_summary": "Σύνοψη κατά το σβήσιμο",
+  "car_subtab_insights": "Στατιστικά",
+  "car_subtab_settings": "Ρυθμίσεις",
+  "car_subtab_app": "Εφαρμογή",
+  "cat_display": "Οθόνη",
+  "cat_hud": "Διάταξη HUD",
+  "cat_navigation": "Πλοήγηση",
+  "cat_history": "Ιστορικό οδήγησης",
+  "cat_system": "Σύστημα",
+  "live_auto_sync_hint": "Αποστέλλεται αυτόματα με την επόμενη διαδρομή ή συγχρονισμό",
+  "live_closures_queued": "{n} σε αναμονή για το όχημα",
+  "live_clear_queued": "Εκκαθάριση στον επόμενο συγχρονισμό",
+  "live_weather_tap_block": "Καιρός ζωντανά και κλειστοί δρόμοι",
+  "trip_save_short": "Αποθήκ.",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Προβολή όλων ({n})",
+  "insights_show_less": "Λιγότερα"
 }

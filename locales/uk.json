@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Уникати платних доріг",
   "pref_avoid_ferries": "Уникати поромів",
   "pref_lane_guidance": "Підказка смуг",
-  "pref_trip_summary": "Підсумок при вимкненні"
+  "pref_trip_summary": "Підсумок при вимкненні",
+  "car_subtab_insights": "Аналітика",
+  "car_subtab_settings": "Налаштування",
+  "car_subtab_app": "Застосунок",
+  "cat_display": "Екран",
+  "cat_hud": "Розташування HUD",
+  "cat_navigation": "Навігація",
+  "cat_history": "Історія поїздок",
+  "cat_system": "Система",
+  "live_auto_sync_hint": "Надсилається автоматично з наступним маршрутом або синхронізацією",
+  "live_closures_queued": "{n} у черзі для авто",
+  "live_clear_queued": "Очиститься під час синхронізації",
+  "live_weather_tap_block": "Погода наживо та перекриття доріг",
+  "trip_save_short": "Зберегти",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Показати всі ({n})",
+  "insights_show_less": "Згорнути"
 }

@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "유료도로 회피",
   "pref_avoid_ferries": "페리 회피",
   "pref_lane_guidance": "차선 안내",
-  "pref_trip_summary": "종료 시 주행 요약"
+  "pref_trip_summary": "종료 시 주행 요약",
+  "car_subtab_insights": "인사이트",
+  "car_subtab_settings": "설정",
+  "car_subtab_app": "앱",
+  "cat_display": "화면",
+  "cat_hud": "HUD 배치",
+  "cat_navigation": "내비게이션",
+  "cat_history": "주행 기록",
+  "cat_system": "시스템",
+  "live_auto_sync_hint": "다음 경로 전송 또는 차량 동기화 시 자동 전송됩니다",
+  "live_closures_queued": "차량 전송 대기 {n}건",
+  "live_clear_queued": "다음 동기화 시 해제",
+  "live_weather_tap_block": "실시간 날씨 및 도로 통제",
+  "trip_save_short": "저장",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "모두 보기 ({n})",
+  "insights_show_less": "접기"
 }

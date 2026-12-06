@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "تجنب الرسوم",
   "pref_avoid_ferries": "تجنب العبّارات",
   "pref_lane_guidance": "إرشاد المسار",
-  "pref_trip_summary": "ملخص الرحلة عند الإيقاف"
+  "pref_trip_summary": "ملخص الرحلة عند الإيقاف",
+  "car_subtab_insights": "الإحصاءات",
+  "car_subtab_settings": "الإعدادات",
+  "car_subtab_app": "التطبيق",
+  "cat_display": "الشاشة",
+  "cat_hud": "تخطيط HUD",
+  "cat_navigation": "الملاحة",
+  "cat_history": "سجل القيادة",
+  "cat_system": "النظام",
+  "live_auto_sync_hint": "يُرسل تلقائياً مع المسار التالي أو المزامنة مع السيارة",
+  "live_closures_queued": "{n} في الانتظار للسيارة",
+  "live_clear_queued": "يُمسح عند المزامنة التالية",
+  "live_weather_tap_block": "الطقس المباشر وإغلاق الطرق",
+  "trip_save_short": "حفظ",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "عرض الكل ({n})",
+  "insights_show_less": "عرض أقل"
 }

@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "टोल से बचें",
   "pref_avoid_ferries": "फेरी से बचें",
   "pref_lane_guidance": "लेन मार्गदर्शन",
-  "pref_trip_summary": "बंद होने पर यात्रा सारांश"
+  "pref_trip_summary": "बंद होने पर यात्रा सारांश",
+  "car_subtab_insights": "अंतर्दृष्टि",
+  "car_subtab_settings": "सेटिंग",
+  "car_subtab_app": "ऐप",
+  "cat_display": "डिस्प्ले",
+  "cat_hud": "HUD का लेआउट",
+  "cat_navigation": "नेविगेशन",
+  "cat_history": "ड्राइविंग इतिहास",
+  "cat_system": "सिस्टम",
+  "live_auto_sync_hint": "अगले रूट या कार सिंक के साथ अपने आप भेजा जाएगा",
+  "live_closures_queued": "कार के लिए {n} कतार में",
+  "live_clear_queued": "अगले सिंक पर साफ़ होगा",
+  "live_weather_tap_block": "लाइव मौसम और सड़क बंद",
+  "trip_save_short": "सहेजें",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "सभी दिखाएँ ({n})",
+  "insights_show_less": "कम दिखाएँ"
 }

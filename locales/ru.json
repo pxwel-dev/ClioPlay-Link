@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Избегать платных дорог",
   "pref_avoid_ferries": "Избегать паромов",
   "pref_lane_guidance": "Полосы движения",
-  "pref_trip_summary": "Итоги поездки при выключении"
+  "pref_trip_summary": "Итоги поездки при выключении",
+  "car_subtab_insights": "Аналитика",
+  "car_subtab_settings": "Настройки",
+  "car_subtab_app": "Приложение",
+  "cat_display": "Экран",
+  "cat_hud": "Расположение HUD",
+  "cat_navigation": "Навигация",
+  "cat_history": "История поездок",
+  "cat_system": "Система",
+  "live_auto_sync_hint": "Отправляется автоматически со следующим маршрутом или синхронизацией",
+  "live_closures_queued": "{n} в очереди для авто",
+  "live_clear_queued": "Очистится при следующей синхронизации",
+  "live_weather_tap_block": "Погода и перекрытия дорог",
+  "trip_save_short": "Сохр.",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Показать все ({n})",
+  "insights_show_less": "Свернуть"
 }

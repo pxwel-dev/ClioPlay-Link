@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Tolwegen vermijden",
   "pref_avoid_ferries": "Veerboten vermijden",
   "pref_lane_guidance": "Rijstrookhulp",
-  "pref_trip_summary": "Ritoverzicht bij uitschakelen"
+  "pref_trip_summary": "Ritoverzicht bij uitschakelen",
+  "car_subtab_insights": "Inzichten",
+  "car_subtab_settings": "Instellingen",
+  "car_subtab_app": "App",
+  "cat_display": "Weergave",
+  "cat_hud": "HUD-indeling",
+  "cat_navigation": "Navigatie",
+  "cat_history": "Rijgeschiedenis",
+  "cat_system": "Systeem",
+  "live_auto_sync_hint": "Automatisch meegestuurd bij je volgende route of autosync",
+  "live_closures_queued": "{n} in wachtrij voor auto",
+  "live_clear_queued": "Wist bij volgende sync",
+  "live_weather_tap_block": "Live weer & wegafsluitingen",
+  "trip_save_short": "Bewaar",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Alles tonen ({n})",
+  "insights_show_less": "Minder tonen"
 }

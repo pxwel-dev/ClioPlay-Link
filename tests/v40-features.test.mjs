@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   DEFAULT_CAR_PREFS, crc16CcittText, crc16CcittBytes, packCarPrefs,
   buildClp3TripStop, buildClp3Weather, buildClp3Incident, buildClp3ClearIncidents
@@ -11,7 +12,9 @@ import {
 } from "../gpx-import.js";
 import {
   wmoToClioWeather, fetchOpenMeteoWeather,
-  loadBlockedRoads, saveBlockedRoads, BLOCKED_ROADS_KEY, LW_COND, LW_HAZ
+  loadBlockedRoads, saveBlockedRoads, closuresSignature,
+  getClosuresSyncState, markBlockedRoadsSynced,
+  BLOCKED_ROADS_KEY, LW_COND, LW_HAZ
 } from "../live-road.js";
 import { ClioTransport } from "../transport.js";
 
@@ -192,6 +195,7 @@ test("clearing road closures sends a clear packet even without weather or closur
   const packets = [];
   const transport = {
     _runBurst: fn => fn(),
+    _buildLiveRoadPackets: ClioTransport.prototype._buildLiveRoadPackets,
     nextSeq: () => 1,
     _openSession: async () => {},
     _sendOne: async packet => {
@@ -203,4 +207,125 @@ test("clearing road closures sends a clear packet even without weather or closur
   assert.equal(result.status, "ack");
   assert.equal(packets.length, 1);
   assert.match(packets[0].title, /^CLP3:I:8:0:/);
+});
+
+test("unified live-road pipeline rides inside sendDestination, sendTrip & syncChanges in one session", async () => {
+  const makeMockTransport = () => {
+    let seq = 1;
+    const sent = [];
+    let opens = 0;
+    const tx = {
+      busy: false,
+      cancelled: false,
+      clp3Confirmed: true,
+      clockSyncedThisSession: true,
+      batchSeq: 1,
+      getForceLegacy: () => false,
+      getLegacySeconds: () => 4,
+      nextSeq: () => seq++,
+      _runBurst: fn => fn(),
+      _openSession: async () => { opens++; },
+      _maybeSyncClockInOpenSession: async () => {},
+      _buildLiveRoadPackets: ClioTransport.prototype._buildLiveRoadPackets,
+      _sendLiveRoadInOpenSession: ClioTransport.prototype._sendLiveRoadInOpenSession,
+      _sendOne: async pkt => {
+        sent.push(pkt.title);
+        return { status: "ack", rttMs: 42 };
+      }
+    };
+    return { tx, sent, getOpens: () => opens };
+  };
+
+  const liveRoad = {
+    weather: { cond: 3, tempC: 11, windKmh: 22, visKm: 9, hazMask: 0, ttlMin: 60, summary: "Rain" },
+    incidents: [{ lat: 54.97, lon: -1.61, sev: 3, radM: 250, ttlMin: 90, label: "Bridge Closed" }],
+    clearFirst: true
+  };
+
+  // 1. sendDestination delivers Dest + Weather + Clear + Closure in ONE session!
+  {
+    const { tx, sent, getOpens } = makeMockTransport();
+    const res = await ClioTransport.prototype.sendDestination.call(tx, 54.98, -1.62, "Quayside", "N", { liveRoad });
+    assert.equal(res.ok, true);
+    assert.equal(getOpens(), 1);
+    assert.equal(sent.length, 4);
+    assert.match(sent[0], /^CLP3:N:/);
+    assert.match(sent[1], /^CLP3:W:/);
+    assert.match(sent[2], /^CLP3:I:8:0:/);
+    assert.match(sent[3], /^CLP3:I:0:3:/);
+  }
+
+  // 2. sendTrip delivers Stops + Weather + Clear + Closure in ONE session!
+  {
+    const { tx, sent, getOpens } = makeMockTransport();
+    const stops = [
+      { name: "Stop 1", lat: 54.97, lon: -1.61 },
+      { name: "End", lat: 55.01, lon: -1.69 }
+    ];
+    const res = await ClioTransport.prototype.sendTrip.call(tx, stops, { liveRoad });
+    assert.equal(res.ok, true);
+    assert.equal(getOpens(), 1);
+    assert.equal(sent.length, 5);
+    assert.match(sent[0], /^CLP3:T:0:2:/);
+    assert.match(sent[1], /^CLP3:T:1:2:/);
+    assert.match(sent[2], /^CLP3:W:/);
+    assert.match(sent[3], /^CLP3:I:8:0:/);
+    assert.match(sent[4], /^CLP3:I:0:3:/);
+  }
+
+  // 3. syncChanges delivers Faves/Prefs + Weather + Closures (or Clear-only!) in ONE session!
+  {
+    const { tx, sent, getOpens } = makeMockTransport();
+    const res = await ClioTransport.prototype.syncChanges.call(tx, {
+      faveOps: [{ op: 1, place: { lat: 54.99, lon: -1.60, name: "Home" } }],
+      prefs: { ...DEFAULT_CAR_PREFS, bright: 75 },
+      liveRoad
+    });
+    assert.equal(res.ok, true);
+    assert.equal(getOpens(), 1);
+    assert.equal(sent.length, 5);
+    assert.match(sent[0], /^CLP3:F:1:/);
+    assert.match(sent[1], /^CLP3:P:/);
+    assert.match(sent[2], /^CLP3:W:/);
+    assert.match(sent[3], /^CLP3:I:8:0:/);
+    assert.match(sent[4], /^CLP3:I:0:3:/);
+  }
+
+  // 4. Closure sync state tracks additions and clears accurately across sessions
+  const store = memoryStorage();
+  const c1 = saveBlockedRoads(store, [{ lat: 54.97, lon: -1.61, sev: 3, radM: 250, ttlMin: 90, label: "A1" }]);
+  let st = getClosuresSyncState(store, c1);
+  assert.equal(st.dirty, true);
+  assert.equal(st.needsClear, false);
+  markBlockedRoadsSynced(store, c1);
+  st = getClosuresSyncState(store, c1);
+  assert.equal(st.dirty, false);
+  assert.equal(closuresSignature(c1).length > 0, true);
+  const cleared = saveBlockedRoads(store, []);
+  st = getClosuresSyncState(store, cleared);
+  assert.equal(st.dirty, true);
+  assert.equal(st.needsClear, true);
+  markBlockedRoadsSynced(store, cleared);
+  st = getClosuresSyncState(store, cleared);
+  assert.equal(st.dirty, false);
+  assert.equal(st.needsClear, false);
+});
+
+test("clean ClioPlay Link UI relocates GPX out of Navigate, removes standalone road-send button, and groups Car Settings into 5 categories", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const appJs = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.equal(html.includes('id="sendLiveRoadBtn"'), false, "standalone road-send button must be removed");
+  assert.equal(appJs.includes('sendLiveRoadBtn'), false, "app.js must not bind standalone road-send button");
+
+  const navIdx = html.indexOf('id="viewNavigate"');
+  const placesIdx = html.indexOf('id="viewPlaces"');
+  const carIdx = html.indexOf('id="viewCar"');
+  const scenicIdx = html.indexOf('id="scenicSection"');
+  assert.ok(scenicIdx > placesIdx && scenicIdx < carIdx, "GPX Scenic Drives must live inside Places, not Navigate");
+  assert.ok(navIdx < placesIdx);
+
+  for (const cat of ["display", "hud", "navigation", "history", "system"]) {
+    assert.ok(html.includes(`data-cat="${cat}"`), `Car Settings accordion missing category ${cat}`);
+    assert.ok(html.includes(`data-cat-badge="${cat}"`), `Car Settings accordion missing modified badge ${cat}`);
+  }
 });

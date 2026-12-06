@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Evitar portagens",
   "pref_avoid_ferries": "Evitar ferries",
   "pref_lane_guidance": "Guia de faixa",
-  "pref_trip_summary": "Resumo ao desligar"
+  "pref_trip_summary": "Resumo ao desligar",
+  "car_subtab_insights": "Resumo",
+  "car_subtab_settings": "Definições",
+  "car_subtab_app": "App",
+  "cat_display": "Ecrã",
+  "cat_hud": "Disposição do HUD",
+  "cat_navigation": "Navegação",
+  "cat_history": "Histórico de condução",
+  "cat_system": "Sistema",
+  "live_auto_sync_hint": "Enviado automaticamente na próxima rota ou sincronização",
+  "live_closures_queued": "{n} em fila para o carro",
+  "live_clear_queued": "Limpa na próxima sincronização",
+  "live_weather_tap_block": "Meteorologia e vias fechadas",
+  "trip_save_short": "Guardar",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Mostrar tudo ({n})",
+  "insights_show_less": "Mostrar menos"
 }

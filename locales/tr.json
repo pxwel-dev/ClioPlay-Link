@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Ücretli yollardan kaçın",
   "pref_avoid_ferries": "Feribotlardan kaçın",
   "pref_lane_guidance": "Şerit rehberi",
-  "pref_trip_summary": "Kapanış yolculuk özeti"
+  "pref_trip_summary": "Kapanış yolculuk özeti",
+  "car_subtab_insights": "Özet",
+  "car_subtab_settings": "Ayarlar",
+  "car_subtab_app": "Uygulama",
+  "cat_display": "Ekran",
+  "cat_hud": "HUD düzeni",
+  "cat_navigation": "Navigasyon",
+  "cat_history": "Sürüş geçmişi",
+  "cat_system": "Sistem",
+  "live_auto_sync_hint": "Sonraki rota veya araç eşitlemesiyle otomatik gönderilir",
+  "live_closures_queued": "Araç için {n} sırada",
+  "live_clear_queued": "Sonraki eşitlemede temizlenir",
+  "live_weather_tap_block": "Canlı hava ve yol kapanmaları",
+  "trip_save_short": "Kaydet",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Tümünü göster ({n})",
+  "insights_show_less": "Daha az göster"
 }

@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Unikaj opłat",
   "pref_avoid_ferries": "Unikaj promów",
   "pref_lane_guidance": "Asystent pasa",
-  "pref_trip_summary": "Podsumowanie przy wyłączeniu"
+  "pref_trip_summary": "Podsumowanie przy wyłączeniu",
+  "car_subtab_insights": "Statystyki",
+  "car_subtab_settings": "Ustawienia",
+  "car_subtab_app": "Aplikacja",
+  "cat_display": "Wyświetlacz",
+  "cat_hud": "Układ HUD",
+  "cat_navigation": "Nawigacja",
+  "cat_history": "Historia jazdy",
+  "cat_system": "System",
+  "live_auto_sync_hint": "Wysyłane automatycznie z następną trasą lub synchronizacją",
+  "live_closures_queued": "{n} w kolejce do auta",
+  "live_clear_queued": "Wyczyści się przy kolejnej synchronizacji",
+  "live_weather_tap_block": "Pogoda na żywo i blokady dróg",
+  "trip_save_short": "Zapisz",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Pokaż wszystkie ({n})",
+  "insights_show_less": "Pokaż mniej"
 }

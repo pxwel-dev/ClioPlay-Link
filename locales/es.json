@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "Evitar peajes",
   "pref_avoid_ferries": "Evitar ferris",
   "pref_lane_guidance": "Guía de carriles",
-  "pref_trip_summary": "Resumen al apagar"
+  "pref_trip_summary": "Resumen al apagar",
+  "car_subtab_insights": "Resumen",
+  "car_subtab_settings": "Ajustes",
+  "car_subtab_app": "App",
+  "cat_display": "Pantalla",
+  "cat_hud": "Diseño del HUD",
+  "cat_navigation": "Navegación",
+  "cat_history": "Historial de conducción",
+  "cat_system": "Sistema",
+  "live_auto_sync_hint": "Se envía automáticamente con tu próxima ruta o sincronización",
+  "live_closures_queued": "{n} en cola para el coche",
+  "live_clear_queued": "Se borrará en la próxima sincronización",
+  "live_weather_tap_block": "Tiempo en vivo y cortes de vía",
+  "trip_save_short": "Guardar",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "Ver todo ({n})",
+  "insights_show_less": "Ver menos"
 }

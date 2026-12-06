@@ -206,5 +206,21 @@
   "pref_avoid_tolls": "הימנע מכבישי אגרה",
   "pref_avoid_ferries": "הימנע ממעבורות",
   "pref_lane_guidance": "הכוונת נתיבים",
-  "pref_trip_summary": "סיכום נסיעה בכיבוי"
+  "pref_trip_summary": "סיכום נסיעה בכיבוי",
+  "car_subtab_insights": "תובנות",
+  "car_subtab_settings": "הגדרות",
+  "car_subtab_app": "אפליקציה",
+  "cat_display": "תצוגה",
+  "cat_hud": "פריסת HUD",
+  "cat_navigation": "ניווט",
+  "cat_history": "היסטוריית נהיגה",
+  "cat_system": "מערכת",
+  "live_auto_sync_hint": "נשלח אוטומטית עם המסלול הבא או הסנכרון לרכב",
+  "live_closures_queued": "{n} ממתינים לרכב",
+  "live_clear_queued": "יימחק בסנכרון הבא",
+  "live_weather_tap_block": "מזג אוויר חי וחסימות כביש",
+  "trip_save_short": "שמור",
+  "trip_gpx_short": "GPX",
+  "insights_show_more": "הצג הכל ({n})",
+  "insights_show_less": "הצג פחות"
 }

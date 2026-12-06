@@ -2,7 +2,8 @@ import { formatDistance, formatDuration } from "./protocol.js";
 
 /**
  * Render the mobility.h + mobility_ml.h Driving Insights visualiser inside the Car tab.
- * Every place / hotspot / drive card is tappable to plot on the Mini-Map & route in 1 tap.
+ * Merges v4.0 Shutdown Trip Receipts (CS1 TLV 0x05) and mobility recentDrives into a
+ * single clean timeline without duplicate headings.
  */
 function formatSpeedFromMph10(mph10, imperial) {
   if (!Number.isFinite(mph10) || mph10 <= 0) return "";
@@ -10,10 +11,47 @@ function formatSpeedFromMph10(mph10, imperial) {
   return `${Math.round((mph10 * 1.60934) / 10)} km/h`;
 }
 
+function mergeRecentDrives(tripLog = [], recentDrives = []) {
+  const out = [];
+  for (const tr of Array.isArray(tripLog) ? tripLog : []) {
+    out.push({
+      name: tr.name || "",
+      lat: tr.hasCoords ? tr.endLat : null,
+      lon: tr.hasCoords ? tr.endLon : null,
+      hasCoords: Boolean(tr.hasCoords),
+      whenMs: tr.endMs || null,
+      distM: tr.distM || 0,
+      durS: tr.durS || 0,
+      avgMph10: tr.avgMph10 || 0,
+      maxMph10: tr.maxMph10 || 0
+    });
+  }
+  for (const drv of Array.isArray(recentDrives) ? recentDrives : []) {
+    const dup = out.some(r =>
+      (r.whenMs && drv.departMs && Math.abs(r.whenMs - (drv.departMs + (drv.durS || 0) * 1000)) < 180000) ||
+      (r.name && drv.name && r.name === drv.name && Math.abs((r.distM || 0) - (drv.distM || 0)) < 350)
+    );
+    if (dup) continue;
+    out.push({
+      name: drv.name || "",
+      lat: drv.lat,
+      lon: drv.lon,
+      hasCoords: Number.isFinite(drv.lat) && Number.isFinite(drv.lon),
+      whenMs: drv.departMs || null,
+      distM: drv.distM || 0,
+      durS: drv.durS || 0,
+      avgMph10: 0,
+      maxMph10: 0
+    });
+  }
+  return out;
+}
+
 export function renderInsights(container, insights, { imperial = false, tripLog = [], t, onPickPoint } = {}) {
   if (!container) return;
-  const hasLog = Array.isArray(tripLog) && tripLog.length > 0;
-  if ((!insights || !insights.journeyCount) && !hasLog) {
+  const unifiedDrives = mergeRecentDrives(tripLog, insights?.recentDrives);
+  const hasInsights = Boolean(insights && insights.journeyCount);
+  if (!hasInsights && !unifiedDrives.length) {
     container.replaceChildren();
     const empty = document.createElement("div");
     empty.className = "insights-empty";
@@ -24,72 +62,106 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
 
   container.replaceChildren();
 
-  // 0. Synced Trip Receipts Log (from ClioPlay v4.0 shutdown/on-demand QR TLV 0x05)
-  if (hasLog) {
+  // 1. Odometer Glass Grid (4 headline KPI tiles at top)
+  if (hasInsights) {
+    const kpiGrid = document.createElement("div");
+    kpiGrid.className = "kpi-grid";
+    const kpis = [
+      { label: t("insights_total_dist"), value: formatDistance(insights.totalDistM, imperial) },
+      { label: t("insights_drives"), value: String(insights.journeyCount) },
+      { label: t("insights_time_driven"), value: formatDuration(insights.totalDurS) },
+      { label: t("insights_longest"), value: formatDistance(insights.longestDistM, imperial) }
+    ];
+    for (const k of kpis) {
+      const card = document.createElement("div");
+      card.className = "kpi-tile";
+      const v = document.createElement("strong");
+      v.textContent = k.value;
+      const l = document.createElement("small");
+      l.textContent = k.label;
+      card.append(v, l);
+      kpiGrid.appendChild(card);
+    }
+    container.appendChild(kpiGrid);
+  }
+
+  // 2. Unified Recent Drives & Trip Receipts Timeline (collapsed cleanly past 4 rows)
+  if (unifiedDrives.length) {
     const sec = document.createElement("div");
     sec.className = "insight-block";
+    const headRow = document.createElement("div");
+    headRow.className = "insight-block-head";
     const h = document.createElement("h4");
     h.textContent = t("insights_recent_drives");
-    sec.appendChild(h);
+    headRow.appendChild(h);
+    sec.appendChild(headRow);
+
     const ul = document.createElement("ul");
     ul.className = "insight-list";
-    for (const tr of tripLog.slice(0, 10)) {
-      const li = document.createElement("li");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "insight-row-btn";
-      const left = document.createElement("div");
-      left.className = "insight-drive-copy";
-      const strong = document.createElement("strong");
-      strong.textContent = tr.name || (tr.hasCoords ? `${tr.endLat.toFixed(4)}, ${tr.endLon.toFixed(4)}` : t("insights_recent_drives"));
-      const sub = document.createElement("small");
-      const when = tr.endMs
-        ? new Date(tr.endMs).toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
-        : "";
-      const avg = formatSpeedFromMph10(tr.avgMph10, imperial);
-      const top = formatSpeedFromMph10(tr.maxMph10, imperial);
-      const spd = avg ? (top ? `${avg} · max ${top}` : avg) : "";
-      sub.textContent = [when, formatDistance(tr.distM, imperial), formatDuration(tr.durS), spd].filter(Boolean).join(" · ");
-      left.append(strong, sub);
-      btn.appendChild(left);
-      if (tr.hasCoords) {
-        btn.addEventListener("click", () => onPickPoint?.({
-          lat: tr.endLat, lon: tr.endLon,
-          name: tr.name || `${tr.endLat.toFixed(4)}, ${tr.endLon.toFixed(4)}`,
-          kind: "place"
-        }));
+    const limit = 4;
+    let expanded = false;
+
+    const renderList = () => {
+      ul.replaceChildren();
+      const slice = expanded ? unifiedDrives.slice(0, 15) : unifiedDrives.slice(0, limit);
+      for (const drv of slice) {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "insight-row-btn";
+        const left = document.createElement("div");
+        left.className = "insight-drive-copy";
+        const strong = document.createElement("strong");
+        strong.textContent = drv.name || (drv.hasCoords ? `${drv.lat.toFixed(4)}, ${drv.lon.toFixed(4)}` : t("insights_recent_drives"));
+        const sub = document.createElement("small");
+        const when = drv.whenMs
+          ? new Date(drv.whenMs).toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+          : "";
+        const avg = formatSpeedFromMph10(drv.avgMph10, imperial);
+        const top = formatSpeedFromMph10(drv.maxMph10, imperial);
+        const spd = avg ? (top ? `${avg} · max ${top}` : avg) : "";
+        sub.textContent = [when, formatDistance(drv.distM, imperial), formatDuration(drv.durS), spd].filter(Boolean).join(" · ");
+        left.append(strong, sub);
+        btn.appendChild(left);
+        if (drv.hasCoords) {
+          btn.addEventListener("click", () => onPickPoint?.({
+            lat: drv.lat, lon: drv.lon,
+            name: drv.name || `${drv.lat.toFixed(4)}, ${drv.lon.toFixed(4)}`,
+            kind: "place"
+          }));
+        } else {
+          btn.disabled = true;
+        }
+        li.appendChild(btn);
+        ul.appendChild(li);
       }
-      li.appendChild(btn);
-      ul.appendChild(li);
-    }
+    };
+    renderList();
     sec.appendChild(ul);
+
+    if (unifiedDrives.length > limit) {
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "insight-more-btn";
+      const syncLabel = () => {
+        moreBtn.textContent = expanded
+          ? t("insights_show_less")
+          : t("insights_show_more", { n: Math.min(15, unifiedDrives.length) });
+      };
+      syncLabel();
+      moreBtn.addEventListener("click", () => {
+        expanded = !expanded;
+        renderList();
+        syncLabel();
+      });
+      sec.appendChild(moreBtn);
+    }
     container.appendChild(sec);
   }
 
-  if (!insights || !insights.journeyCount) return;
+  if (!hasInsights) return;
 
-  // 1. Odometer Glass Grid (4 KPI tiles)
-  const kpiGrid = document.createElement("div");
-  kpiGrid.className = "kpi-grid";
-  const kpis = [
-    { label: t("insights_total_dist"), value: formatDistance(insights.totalDistM, imperial) },
-    { label: t("insights_drives"), value: String(insights.journeyCount) },
-    { label: t("insights_time_driven"), value: formatDuration(insights.totalDurS) },
-    { label: t("insights_longest"), value: formatDistance(insights.longestDistM, imperial) }
-  ];
-  for (const k of kpis) {
-    const card = document.createElement("div");
-    card.className = "kpi-tile";
-    const v = document.createElement("strong");
-    v.textContent = k.value;
-    const l = document.createElement("small");
-    l.textContent = k.label;
-    card.append(v, l);
-    kpiGrid.appendChild(card);
-  }
-  container.appendChild(kpiGrid);
-
-  // 2. Weekly & 24h Driving Rhythm Bars
+  // 3. Weekly & 24h Driving Rhythm Bars
   const rhythmWrap = document.createElement("div");
   rhythmWrap.className = "rhythm-grid";
 
@@ -144,7 +216,7 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
   rhythmWrap.append(dayBox, hourBox);
   container.appendChild(rhythmWrap);
 
-  // 3. Learned Road-Class & Cold-Weather Pace Profile
+  // 4. Learned Road-Class & Cold-Weather Pace Profile
   const paceItems = [
     { label: t("pace_motorway"), pct: insights.clsPace?.motorway || 0 },
     { label: t("pace_aroad"), pct: insights.clsPace?.aRoad || 0 },
@@ -188,7 +260,7 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     container.appendChild(paceCard);
   }
 
-  // 4. Learned Intelligence Badges
+  // 5. Learned Intelligence Badges
   const badges = [
     insights.learnedRoads > 0 ? t("badge_roads", { n: insights.learnedRoads }) : "",
     insights.learnedParking > 0 ? t("badge_parking", { n: insights.learnedParking }) : "",
@@ -210,7 +282,7 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     container.appendChild(row);
   }
 
-  // 5. Top Visited Places (tappable -> plot on Mini-Map!)
+  // 6. Top Visited Places (tappable -> plot on Mini-Map!)
   if (insights.topPlaces?.length) {
     const sec = document.createElement("div");
     sec.className = "insight-block";
@@ -242,7 +314,7 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     container.appendChild(sec);
   }
 
-  // 6. Slowdown Hotspots (tappable -> plot on Mini-Map!)
+  // 7. Slowdown Hotspots (tappable -> plot on Mini-Map!)
   if (insights.hazards?.length) {
     const sec = document.createElement("div");
     sec.className = "insight-block";
@@ -264,43 +336,6 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
       btn.append(strong, pill);
       btn.addEventListener("click", () => onPickPoint?.({
         lat: hz.lat, lon: hz.lon, name: t("insights_hazard_pin"), kind: "hazard"
-      }));
-      li.appendChild(btn);
-      ul.appendChild(li);
-    }
-    sec.appendChild(ul);
-    container.appendChild(sec);
-  }
-
-  // 7. Recent Drives
-  if (insights.recentDrives?.length) {
-    const sec = document.createElement("div");
-    sec.className = "insight-block";
-    const h = document.createElement("h4");
-    h.textContent = t("insights_recent_drives");
-    sec.appendChild(h);
-    const ul = document.createElement("ul");
-    ul.className = "insight-list";
-    for (const drv of insights.recentDrives) {
-      const li = document.createElement("li");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "insight-row-btn";
-      const left = document.createElement("div");
-      left.className = "insight-drive-copy";
-      const strong = document.createElement("strong");
-      strong.textContent = drv.name || `${drv.lat.toFixed(4)}, ${drv.lon.toFixed(4)}`;
-      const sub = document.createElement("small");
-      const when = drv.departMs
-        ? new Date(drv.departMs).toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
-        : "";
-      sub.textContent = [when, formatDistance(drv.distM, imperial), formatDuration(drv.durS)].filter(Boolean).join(" · ");
-      left.append(strong, sub);
-      btn.appendChild(left);
-      btn.addEventListener("click", () => onPickPoint?.({
-        lat: drv.lat, lon: drv.lon,
-        name: drv.name || `${drv.lat.toFixed(4)}, ${drv.lon.toFixed(4)}`,
-        kind: "place"
       }));
       li.appendChild(btn);
       ul.appendChild(li);

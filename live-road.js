@@ -3,6 +3,7 @@
 import { validCoords } from "./parser.js";
 
 export const BLOCKED_ROADS_KEY = "clp-blocked-roads-v1";
+export const BLOCKED_SYNC_SIG_KEY = "clp-blocked-sync-sig-v1";
 export const LIVE_INC_MAX = 8;
 
 export const LW_COND = Object.freeze({
@@ -127,6 +128,41 @@ export function saveBlockedRoads(storage, items) {
     }));
   try { storage?.setItem(BLOCKED_ROADS_KEY, JSON.stringify(clean)); } catch { }
   return clean;
+}
+
+export function closuresSignature(items, now = Date.now()) {
+  const active = (Array.isArray(items) ? items : [])
+    .filter(x => isManualClosure(x) && (!x.expiresAt || x.expiresAt > now))
+    .slice(0, LIVE_INC_MAX);
+  return active
+    .map(x => `${Number(x.lat).toFixed(5)},${Number(x.lon).toFixed(5)},${Math.round(Number(x.radM) || 250)},${String(x.label || "Road closed").slice(0, 40)}`)
+    .sort()
+    .join("|");
+}
+
+export function loadSyncedClosuresSig(storage) {
+  if (!storage) return "";
+  try { return String(storage.getItem(BLOCKED_SYNC_SIG_KEY) || ""); } catch { return ""; }
+}
+
+export function markBlockedRoadsSynced(storage, items, now = Date.now()) {
+  const sig = closuresSignature(items, now);
+  try {
+    if (sig) storage?.setItem(BLOCKED_SYNC_SIG_KEY, sig);
+    else storage?.removeItem(BLOCKED_SYNC_SIG_KEY);
+  } catch { }
+  return sig;
+}
+
+export function getClosuresSyncState(storage, items, now = Date.now()) {
+  const active = (Array.isArray(items) ? items : [])
+    .filter(x => isManualClosure(x) && (!x.expiresAt || x.expiresAt > now))
+    .slice(0, LIVE_INC_MAX);
+  const currentSig = closuresSignature(active, now);
+  const syncedSig = loadSyncedClosuresSig(storage);
+  const dirty = currentSig !== syncedSig;
+  const needsClear = active.length === 0 && Boolean(syncedSig);
+  return { active, currentSig, syncedSig, dirty, needsClear };
 }
 
 export function weatherGlyphEmoji(cond) {
