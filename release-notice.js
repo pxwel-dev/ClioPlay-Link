@@ -57,7 +57,7 @@ export function initReleaseNotice({ doc = document, fetcher = fetch, storage, ge
     try { storage?.setItem(DISMISSED_KEY, dismissed); } catch { /* session-only dismissal */ }
     setExpanded(false);
     banner.hidden = true;
-    $("sendHeading")?.focus({ preventScroll: true });
+    $("carHeading")?.focus({ preventScroll: true });
   });
   reopen.addEventListener("click", () => {
     if (!release) return;

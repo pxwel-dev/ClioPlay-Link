@@ -2,7 +2,7 @@ import { buildPacket } from "./parser.js";
 import {
   buildClp3Dest, buildClp3Prefs, buildClp3Fave, buildClp3Cancel,
   buildClp3SkipStop, buildClp3Clock, buildClp3QrStart, buildClp3QrAck,
-  buildClp3QrDone, buildClp3Ping, buildClp3Weather, buildClp3Incident, buildClp3ClearIncidents
+  buildClp3QrDone, buildClp3Ping, buildClp3Weather
 } from "./protocol.js";
 import { buildTripPackets, buildClp3TripPackets } from "./trip-store.js";
 
@@ -242,38 +242,12 @@ export class ClioTransport {
     });
   }
 
-  _buildLiveRoadPackets(liveRoad) {
-    if (!liveRoad || typeof liveRoad !== "object") return [];
-    const packets = [];
-    if (liveRoad.weather) {
-      packets.push(buildClp3Weather(liveRoad.weather, this.nextSeq()));
-    }
-    const closures = Array.isArray(liveRoad.incidents) ? liveRoad.incidents.slice(0, 8) : [];
-    if (liveRoad.clearFirst || closures.length) {
-      packets.push(buildClp3ClearIncidents(this.nextSeq()));
-    }
-    for (let i = 0; i < closures.length; i++) {
-      packets.push(buildClp3Incident(closures[i], i, this.nextSeq()));
-    }
-    return packets;
+  async _sendWeatherInOpenSession(weather) {
+    if (!weather || this.cancelled || !this.clp3Confirmed) return;
+    await this._sendOne(buildClp3Weather(weather, this.nextSeq()), { ackTimeoutMs: 1200 });
   }
 
-  async _sendLiveRoadInOpenSession(liveRoad) {
-    if (this.cancelled || !this.clp3Confirmed || !liveRoad) {
-      return { ok: false, sent: 0, total: 0 };
-    }
-    const packets = this._buildLiveRoadPackets(liveRoad);
-    if (!packets.length) return { ok: true, sent: 0, total: 0 };
-    let sent = 0;
-    for (const pkt of packets) {
-      if (this.cancelled) break;
-      const res = await this._sendOne(pkt, { ackTimeoutMs: 1200 });
-      if (res.status === "ack") sent++;
-    }
-    return { ok: sent === packets.length, sent, total: packets.length };
-  }
-
-  async sendDestination(lat, lon, name, action = "N", { onProgress, liveRoad = null } = {}) {
+  async sendDestination(lat, lon, name, action = "N", { onProgress, weather = null } = {}) {
     const forceLegacy = this.getForceLegacy();
     const legacyMs = this.getLegacySeconds() * 1000;
     return this._runBurst(async () => {
@@ -302,8 +276,8 @@ export class ClioTransport {
         if (res.status === "ack") {
           onProgress?.(100, 0);
           await this._maybeSyncClockInOpenSession();
-          const liveRoadRes = liveRoad ? await this._sendLiveRoadInOpenSession(liveRoad) : null;
-          return { ok: true, status: "ack", rttMs: res.rttMs, liveRoad: liveRoadRes };
+          await this._sendWeatherInOpenSession(weather);
+          return { ok: true, status: "ack", rttMs: res.rttMs };
         }
         if (res.status === "nack") {
           return { ok: false, status: "nack", reason: "out_of_map", rttMs: res.rttMs };
@@ -322,7 +296,7 @@ export class ClioTransport {
     });
   }
 
-  async sendTrip(stops, { onStep, liveRoad = null } = {}) {
+  async sendTrip(stops, { onStep, weather = null } = {}) {
     const forceLegacy = this.getForceLegacy();
     const legacyMs = this.getLegacySeconds() * 1000;
     return this._runBurst(async () => {
@@ -353,8 +327,8 @@ export class ClioTransport {
         return { ok: false, status: res.status, failedIndex: entry.stopIndex };
       }
       await this._maybeSyncClockInOpenSession();
-      const liveRoadRes = liveRoad ? await this._sendLiveRoadInOpenSession(liveRoad) : null;
-      return { ok: true, status: "ack", count: schedule.length, liveRoad: liveRoadRes };
+      await this._sendWeatherInOpenSession(weather);
+      return { ok: true, status: "ack", count: schedule.length };
     });
   }
 
@@ -385,7 +359,7 @@ export class ClioTransport {
     });
   }
 
-  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, liveRoad = null, onProgress } = {}) {
+  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, weather = null, onProgress } = {}) {
     return this._runBurst(async () => {
       const packets = [];
       if (clearAllFaves) packets.push({ kind: "fave", packet: buildClp3Fave(4, 0, 0, "CLEAR", this.nextSeq()) });
@@ -397,24 +371,21 @@ export class ClioTransport {
         });
       }
       if (prefs) packets.push({ kind: "prefs", packet: buildClp3Prefs(prefs, this.nextSeq()) });
-      const roadPackets = this._buildLiveRoadPackets(liveRoad);
-      for (const rp of roadPackets) packets.push({ kind: "road", packet: rp });
-      if (!packets.length) return { ok: true, status: "noop", sent: 0, liveRoadSent: 0 };
+      if (weather) packets.push({ kind: "weather", packet: buildClp3Weather(weather, this.nextSeq()) });
+      if (!packets.length) return { ok: true, status: "noop", sent: 0 };
 
       await this._openSession(packets[0].packet, Math.max(10, packets.length * 2 + 4));
       let sent = 0;
-      let liveRoadSent = 0;
       for (let i = 0; i < packets.length; i++) {
-        if (this.cancelled) return { ok: false, status: "cancelled", sent, liveRoadSent };
+        if (this.cancelled) return { ok: false, status: "cancelled", sent };
         onProgress?.(i, packets.length);
         const res = await this._sendOne(packets[i].packet, { ackTimeoutMs: 1500, retryOnce: true });
-        if (res.status !== "ack") return { ok: false, status: res.status, sent, liveRoadSent };
+        if (res.status !== "ack") return { ok: false, status: res.status, sent };
         sent++;
-        if (packets[i].kind === "road") liveRoadSent++;
       }
       onProgress?.(packets.length, packets.length);
       await this._maybeSyncClockInOpenSession();
-      return { ok: true, status: "ack", sent, liveRoadSent, liveRoadTotal: roadPackets.length };
+      return { ok: true, status: "ack", sent };
     });
   }
 
@@ -423,12 +394,9 @@ export class ClioTransport {
       let pkt;
       if (kind === "cancel") pkt = buildClp3Cancel(this.nextSeq());
       else if (kind === "skip") pkt = buildClp3SkipStop(this.nextSeq());
-      else if (kind === "clock") {
-        pkt = buildClp3Clock(Math.floor(Date.now() / 1000), -new Date().getTimezoneOffset(), this.nextSeq());
-      } else throw new Error(`Unknown control ${kind}`);
+      else throw new Error(`Unknown control ${kind}`);
       await this._openSession(pkt, 6);
       const res = await this._sendOne(pkt, { ackTimeoutMs: 1500 });
-      if (kind === "clock" && res.status === "ack") this.clockSyncedThisSession = true;
       return { ok: res.status === "ack", status: res.status, rttMs: res.rttMs };
     });
   }
@@ -507,21 +475,6 @@ export class ClioTransport {
       this.busy = false;
       this.closeSession();
     }
-  }
-
-  async sendLiveRoad({ weather = null, incidents = [], clearFirst = false } = {}) {
-    return this._runBurst(async () => {
-      const packets = this._buildLiveRoadPackets({ weather, incidents, clearFirst });
-      if (!packets.length) return { ok: true, status: "empty", sent: 0 };
-      await this._openSession(packets[0], Math.max(8, packets.length * 4));
-      let sent = 0;
-      for (const pkt of packets) {
-        if (this.cancelled) break;
-        const res = await this._sendOne(pkt, { ackTimeoutMs: 1400 });
-        if (res.status === "ack") sent++;
-      }
-      return { ok: sent > 0, status: sent === packets.length ? "ack" : "partial", sent, total: packets.length };
-    });
   }
 
   async _waitTimed(ms, onProgress) {

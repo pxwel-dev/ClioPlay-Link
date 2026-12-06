@@ -10,11 +10,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ClioPlay Link">
-  <link rel="manifest" href="./manifest.webmanifest?v=4.0.1">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4.0.1">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.1">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4.0.1">
-  <link rel="stylesheet" href="./styles.css?v=4.0.1">
+  <link rel="manifest" href="./manifest.webmanifest?v=4.0.2">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4.0.2">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.2">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4.0.2">
+  <link rel="stylesheet" href="./styles.css?v=4.0.2">
   <title>ClioPlay Link</title>
 </head>
 <body>
@@ -42,44 +42,17 @@
             </svg>
             <span data-i18n="install">Install</span>
           </button>
-          <button id="btStatusPill" class="status-pill ready" type="button" aria-live="polite">
+          <span id="btStatusPill" class="status-pill ready" role="status">
             <span class="status-dot" aria-hidden="true"></span>
             <span id="btStatusText" data-i18n="status_ready">Ready</span>
-          </button>
+          </span>
         </div>
       </div>
     </header>
 
     <main class="app-content">
       <!-- Smart Release Notice (only auto-shown if release.json > synced car version) -->
-      <section id="releaseNotice" class="release-notice" aria-label="ClioPlay release announcement" hidden>
-        <div class="release-row">
-          <button id="releaseToggle" class="release-toggle" type="button" aria-expanded="false" aria-controls="releaseDetails">
-            <svg class="release-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
-            </svg>
-            <span class="release-label">
-              <strong id="releaseHeading"></strong>
-              <small id="releaseToggleHint">See what's new</small>
-            </span>
-            <svg class="release-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <button id="releaseDismiss" class="release-dismiss" type="button" aria-label="Dismiss">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-          </button>
-        </div>
-        <div id="releaseDetails" class="release-details" hidden>
-          <ul id="releaseFeatures"></ul>
-          <p class="release-note">Keep your existing maps, settings, saved places and driving history.</p>
-          <div class="release-links">
-            <a id="releaseLink" class="release-primary" target="_blank" rel="noopener noreferrer">View release ↗</a>
-            <a id="releaseGuide" target="_blank" rel="noopener noreferrer">How to update ↗</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 1: NAVIGATE -->
-      <section id="viewNavigate" class="app-view" role="tabpanel" aria-labelledby="navNavigate">
+      <section id="viewNavigate" class="app-view navigate-view" role="tabpanel" aria-labelledby="navNavigate">
         <div class="view-header">
           <h1 id="sendHeading" tabindex="-1" data-i18n="nav_heading">Destination</h1>
           <div class="view-header-actions">
@@ -95,7 +68,7 @@
               <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
             </svg>
             <input id="destinationInput" class="omnibox-input" type="search" autocomplete="off" spellcheck="false"
-              data-i18n-placeholder="omnibox_placeholder" placeholder="Search place, paste map link, or enter coords">
+              data-i18n-placeholder="omnibox_placeholder" placeholder="Search or paste a link">
             <button id="pasteButton" class="omnibox-inline-btn" type="button" data-i18n-aria="btn_paste" data-i18n-title="btn_paste" title="Paste">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
@@ -112,7 +85,7 @@
 
           <div class="status-row">
             <span id="expandSpinner" class="spinner" aria-hidden="true" hidden></span>
-            <div id="parseMessage" class="message" role="status" data-i18n="prompt_idle">Search a place, paste any map link, or tap a saved spot.</div>
+            <div id="parseMessage" class="message" role="status"></div>
           </div>
 
           <div id="outOfMapBanner" class="out-of-map-banner" hidden>
@@ -146,32 +119,13 @@
           <div id="quickPlacesList" class="quick-chips"></div>
         </section>
 
-        <!-- Compact 1-Line Live Weather & Road Bar (shown only when Mini-Map is closed) -->
-        <section id="liveRoadIdleBar" class="surface live-idle-bar" aria-label="Live weather and road closures">
-          <div class="live-idle-copy">
-            <span id="liveIdleWeatherText" class="live-idle-text" data-i18n="live_weather_tap_block">Live weather &amp; road closures</span>
-          </div>
-          <button id="idleBlockRoadBtn" class="chip-button" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>
-            </svg>
-            <span data-i18n="live_block_road">Block road</span>
-          </button>
-        </section>
-
-        <!-- Interactive Mini-Map + Integrated Live Weather & Road Footer -->
+        <!-- Interactive route preview -->
         <section id="miniMapCard" class="surface map-card" hidden>
           <div class="mini-map-stage">
             <canvas id="miniMapCanvas" class="mini-map-canvas" aria-label="Interactive route preview map"></canvas>
             <div class="map-overlay-bar">
               <span id="mapHintPill" class="map-hint-pill" data-i18n="map_drag_hint">Drag pin or tap map to adjust</span>
               <div class="map-overlay-tools">
-                <button id="blockRoadToggleBtn" class="map-tool-btn" type="button" aria-pressed="false">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>
-                  </svg>
-                  <span id="blockRoadToggleLabel" data-i18n="live_block_road">Block road</span>
-                </button>
                 <button id="mapFitButton" class="map-fit-btn" type="button" title="Fit route" aria-label="Fit route">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
@@ -181,27 +135,16 @@
             </div>
           </div>
 
-          <div id="liveRoadFooter" class="map-live-footer">
-            <div class="map-live-top">
-              <div class="map-live-weather">
-                <span id="liveWeatherPill" class="live-weather-pill" data-i18n="live_weather_tap_block">Live weather &amp; road closures</span>
-                <div id="liveHazardBadges" class="live-hazard-badges" hidden></div>
-              </div>
-              <button id="refreshLiveRoadBtn" class="icon-mini-btn" type="button" data-i18n-aria="live_refresh" data-i18n-title="live_refresh" title="Refresh">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5"/>
-                </svg>
-              </button>
-            </div>
-
-            <div id="liveIncidentsWrap" class="live-inc-wrap" hidden>
-              <ul id="liveIncidentsList" class="live-inc-chips"></ul>
-              <button id="clearIncidentsBtn" class="live-clear-link" type="button" data-i18n="live_clear_blocks" hidden>Clear closures</button>
-            </div>
-
-            <div id="liveSyncHint" class="live-sync-hint" data-i18n="live_auto_sync_hint">Sent automatically with your next route or car sync</div>
-          </div>
+          <footer class="map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></footer>
         </section>
+
+        <aside id="weatherCard" class="weather-card" aria-label="Weather" hidden>
+          <div class="weather-readout">
+            <strong id="liveWeatherPill"></strong>
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+          </div>
+          <div id="liveHazardBadges" class="live-hazard-badges" hidden></div>
+        </aside>
 
         <!-- Active Destination Preview Card -->
         <section id="destinationCard" class="surface destination-card" hidden>
@@ -284,7 +227,7 @@
         </section>
 
         <!-- Docked / Sticky Smart Send Action Bar -->
-        <section id="sendDock" class="send-dock">
+        <section id="sendDock" class="send-dock" hidden>
           <div id="actionSection" class="action-switch" role="group" aria-label="Send mode" hidden>
             <button id="routeNewButton" class="action-option selected" type="button" aria-pressed="true">
               <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -312,9 +255,8 @@
             </span>
             <span class="send-copy">
               <strong id="sendLabel" data-i18n="send_to_car">Send to ClioPlay</strong>
-              <small id="sendSubtext" data-i18n="send_choose_first">Choose a destination first</small>
+              <small id="sendSubtext"></small>
             </span>
-            <span id="sendDurationBadge" class="send-duration-badge">CLP3</span>
             <span class="send-progress" aria-hidden="true"><span id="sendProgressFill" class="send-progress-fill"></span></span>
           </button>
 
@@ -333,44 +275,6 @@
         <div class="view-header">
           <h1 data-i18n="places_heading">Places</h1>
         </div>
-
-        <!-- Bidirectional Car Sync Bar -->
-        <div class="sync-bar">
-          <button id="syncPlacesToCarBtn" class="pill-action pill-action-primary" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 19V5m-5 5 5-5 5 5"/>
-            </svg>
-            <span id="syncPlacesToCarLabel" data-i18n="btn_sync_to_car_clean">Sync to Car</span>
-          </button>
-          <button id="syncPlacesFromCarBtn" class="pill-action" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
-              <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3z"/>
-            </svg>
-            <span data-i18n="btn_sync_from_car">Sync from Car</span>
-          </button>
-        </div>
-
-        <!-- Where I Parked Card -->
-        <section id="parkedCard" class="surface parked-card" aria-label="Where I Parked">
-          <div class="parked-top">
-            <span class="parked-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>
-              </svg>
-            </span>
-            <div class="parked-copy">
-              <strong id="parkedTitle" data-i18n="parked_title">Where I Parked</strong>
-              <small id="parkedMeta" data-i18n="parked_empty">Save your phone's GPS spot when you park.</small>
-            </div>
-          </div>
-          <div class="parked-actions">
-            <button id="parkHereButton" class="pill-action" type="button" data-i18n="btn_park_here">Park here</button>
-            <a id="walkBackLink" class="pill-action pill-action-primary" target="_blank" rel="noopener noreferrer" hidden data-i18n="btn_walk_back">Walk back</a>
-            <button id="loadParkedButton" class="pill-action" type="button" hidden data-i18n="btn_load">Route</button>
-            <button id="clearParkedButton" class="pill-action pill-action-danger" type="button" hidden data-i18n="btn_clear">Clear</button>
-          </div>
-        </section>
 
         <!-- Home & Work Pinned Cards -->
         <div class="pinned-grid">
@@ -395,10 +299,10 @@
         </div>
 
         <!-- Saved / Presets / Recent Sub-tabs -->
-        <div class="segmented-bar" role="tablist" aria-label="Place lists">
+        <div id="placesTabs" class="segmented-bar" role="tablist" aria-label="Place lists">
           <button id="savedTabButton" class="segmented-tab selected" type="button" role="tab" aria-selected="true" data-i18n="subtab_saved">Saved</button>
-          <button id="presetsTabButton" class="segmented-tab" type="button" role="tab" aria-selected="false" data-i18n="subtab_presets">Presets</button>
-          <button id="recentTabButton" class="segmented-tab" type="button" role="tab" aria-selected="false" data-i18n="subtab_recent">Recent</button>
+          <button id="recentTabButton" class="segmented-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-i18n="subtab_recent">Recent</button>
+          <button id="presetsTabButton" class="segmented-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-i18n="subtab_presets">Presets</button>
         </div>
 
         <div class="places-toolbar">
@@ -421,13 +325,33 @@
           <p class="scenic-summary" data-i18n="scenic_hint">Import a .gpx or .kml scenic drive — automatically simplified into up to 22 via-points for ClioPlay.</p>
           <ul id="scenicDrivesList" class="insight-list" hidden></ul>
         </section>
+        <!-- Where I Parked Card -->
+        <section id="parkedCard" class="surface parked-card" aria-label="Where I Parked">
+          <div class="parked-top">
+            <span class="parked-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>
+              </svg>
+            </span>
+            <div class="parked-copy">
+              <strong id="parkedTitle" data-i18n="parked_title">Where I Parked</strong>
+              <small id="parkedMeta" data-i18n="parked_empty">Save your phone's GPS spot when you park.</small>
+            </div>
+          </div>
+          <div class="parked-actions">
+            <button id="parkHereButton" class="pill-action" type="button" data-i18n="btn_park_here">Park here</button>
+            <a id="walkBackLink" class="pill-action pill-action-primary" target="_blank" rel="noopener noreferrer" hidden data-i18n="btn_walk_back">Walk back</a>
+            <button id="loadParkedButton" class="pill-action" type="button" hidden data-i18n="btn_load">Route</button>
+            <button id="clearParkedButton" class="pill-action pill-action-danger" type="button" hidden data-i18n="btn_clear">Clear</button>
+          </div>
+        </section>
+
       </section>
 
-      <!-- TAB 3: CAR -->
+      <!-- Car sync and driving history -->
       <section id="viewCar" class="app-view" role="tabpanel" aria-labelledby="navCar" hidden>
         <div class="view-header">
-          <h1 data-i18n="car_heading">Car</h1>
-          <button id="carSyncFromBtn" class="chip-button" type="button" data-i18n="btn_sync_from_car">Sync from Car</button>
+          <h1 id="carHeading" tabindex="-1" data-i18n="car_heading">Car</h1>
         </div>
 
         <!-- Pinned Head-Unit Hero Card -->
@@ -435,45 +359,78 @@
           <div class="car-hero-top">
             <div class="car-hero-meta">
               <strong data-i18n="car_hero_title">ClioPlay Head Unit</strong>
-              <small id="carHeroSubtitle" data-i18n="car_not_synced">Not synced yet — tap Sync from Car or scan QR on your car screen.</small>
+              <small id="carHeroSubtitle" data-i18n="car_not_synced">Use Sync from Car to read the head-unit QR.</small>
             </div>
             <span id="carVersionBadge" class="value-pill" hidden></span>
           </div>
 
-          <div class="car-hero-actions">
-            <button id="pingCarBtn" class="pill-action" type="button" data-i18n="btn_ping_car">Test Link</button>
-            <button id="scanConnectQrBtn" class="pill-action" type="button" data-i18n="btn_scan_qr">Scan QR</button>
-            <button id="syncClockBtn" class="pill-action" type="button" data-i18n="btn_sync_clock">Sync Clock</button>
+          <p id="carSyncStatusStrip" class="sync-status-strip" hidden><span id="carSyncStatusText"></span></p>
+          <div class="sync-bar car-sync-actions">
+            <button id="syncPlacesToCarBtn" class="pill-action pill-action-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5m-5 5 5-5 5 5"/>
+              </svg>
+              <span id="syncPlacesToCarLabel" data-i18n="btn_sync_to_car_clean">Sync to Car</span>
+            </button>
+            <button id="syncPlacesFromCarBtn" class="pill-action" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3z"/>
+              </svg>
+              <span data-i18n="btn_sync_from_car">Sync from Car</span>
+            </button>
           </div>
 
-          <div id="carSyncStatusStrip" class="sync-status-strip" hidden>
-            <span id="carSyncStatusText"></span>
-            <button id="carQuickSyncBtn" class="chip-button active" type="button" hidden></button>
+        </section>
+
+        <section id="releaseNotice" class="release-notice" aria-label="ClioPlay release announcement" hidden>
+          <div class="release-row">
+            <button id="releaseToggle" class="release-toggle" type="button" aria-expanded="false" aria-controls="releaseDetails">
+              <svg class="release-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+              </svg>
+              <span class="release-label">
+                <strong id="releaseHeading"></strong>
+                <small id="releaseToggleHint">See what's new</small>
+              </span>
+              <svg class="release-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button id="releaseDismiss" class="release-dismiss" type="button" aria-label="Dismiss">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <div id="releaseDetails" class="release-details" hidden>
+            <ul id="releaseFeatures"></ul>
+            <p class="release-note">Keep your existing maps, settings, saved places and driving history.</p>
+            <div class="release-links">
+              <a id="releaseLink" class="release-primary" target="_blank" rel="noopener noreferrer">View release ↗</a>
+              <a id="releaseGuide" target="_blank" rel="noopener noreferrer">How to update ↗</a>
+            </div>
           </div>
         </section>
 
-        <!-- 3-Way Car Sub-Tab Switcher: Insights · Car Settings · App -->
-        <div id="carSubtabs" class="segmented-bar car-subtabs" role="tablist" aria-label="Car sections">
-          <button id="carTabInsights" class="segmented-tab selected" type="button" role="tab" aria-selected="true" aria-controls="carPanelInsights" data-i18n="car_subtab_insights">Insights</button>
-          <button id="carTabSettings" class="segmented-tab" type="button" role="tab" aria-selected="false" aria-controls="carPanelSettings">
-            <span data-i18n="car_subtab_settings">Settings</span>
-            <span id="carTabSettingsBadge" class="subtab-badge" hidden></span>
-          </button>
-          <button id="carTabApp" class="segmented-tab" type="button" role="tab" aria-selected="false" aria-controls="carPanelApp" data-i18n="car_subtab_app">App</button>
+        <!-- TAB 1: NAVIGATE -->
+        <button id="releaseReopen" class="release-reopen" type="button" hidden>Latest release</button>
+
+        <section class="surface insights-card" aria-labelledby="insightsTitle">
+          <div class="section-head">
+            <h2 id="insightsTitle" data-i18n="insights_heading">Driving Insights</h2>
+          </div>
+          <div id="insightsContainer"></div>
+        </section>
+      </section>
+
+      <section id="viewSettings" class="app-view" role="tabpanel" aria-labelledby="navSettings" hidden>
+        <div class="view-header">
+          <h1 data-i18n="tab_settings">Settings</h1>
+        </div>
+        <div id="settingsTabs" class="segmented-bar settings-switch" role="tablist" aria-label="Settings">
+          <button id="settingsTabCar" class="segmented-tab selected" type="button" role="tab" aria-selected="true" aria-controls="settingsPanelCar" data-i18n="tab_car">Car</button>
+          <button id="settingsTabPhone" class="segmented-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="settingsPanelPhone" data-i18n="car_subtab_app">App</button>
         </div>
 
-        <!-- CAR PANEL 1: DRIVING INSIGHTS & TRIP RECEIPTS -->
-        <div id="carPanelInsights" class="car-subpanel" role="tabpanel" aria-labelledby="carTabInsights">
-          <section class="surface insights-card" aria-labelledby="insightsTitle">
-            <div class="section-head">
-              <h3 id="insightsTitle" data-i18n="insights_heading">Driving Insights</h3>
-            </div>
-            <div id="insightsContainer"></div>
-          </section>
-        </div>
-
-        <!-- CAR PANEL 2: CATEGORISED CAR SETTINGS (5 ClioPlay v4.0 Head-Unit Categories) -->
-        <div id="carPanelSettings" class="car-subpanel" role="tabpanel" aria-labelledby="carTabSettings" hidden>
+        <!-- Head-unit preferences -->
+        <div id="settingsPanelCar" class="settings-panel" role="tabpanel" aria-labelledby="settingsTabCar">
           <!-- 1. Display -->
           <details class="surface settings-accordion" data-cat="display" open>
             <summary class="accordion-summary">
@@ -688,8 +645,9 @@
           </div>
         </div>
 
-        <!-- CAR PANEL 3: APP PREFERENCES, BACKUP, SHARE & LEGACY -->
-        <div id="carPanelApp" class="car-subpanel" role="tabpanel" aria-labelledby="carTabApp" hidden>
+
+        <!-- Phone preferences and utilities -->
+        <div id="settingsPanelPhone" class="settings-panel" role="tabpanel" aria-labelledby="settingsTabPhone" hidden>
           <section class="surface settings-group" aria-labelledby="appPrefsTitle">
             <div class="section-head"><h3 id="appPrefsTitle" data-i18n="app_prefs_heading">App Preferences</h3></div>
 
@@ -730,7 +688,7 @@
             <div id="iosShareCard">
               <p class="release-note" data-i18n="share_ios_hint">Add an Apple Shortcut with "Receive URLs/Text" → "Open URLs" using this prefix:</p>
               <div class="shortcut-box">
-                <code id="shortcutUrlPreview">https://pxwel-dev.github.io/ClioPlay-Send/?text=</code>
+                <code id="shortcutUrlPreview">https://pxwel-dev.github.io/ClioPlay-Link/?text=</code>
                 <button id="copyShortcutUrlButton" class="chip-button" type="button" data-i18n="btn_copy">Copy</button>
               </div>
             </div>
@@ -757,7 +715,6 @@
                   <button class="duration-pill" type="button" data-duration="5">5s</button>
                   <button class="duration-pill" type="button" data-duration="8">8s</button>
                 </div>
-                <button id="releaseReopen" class="pill-action" type="button" hidden>Latest release</button>
               </div>
             </details>
           </section>
@@ -766,29 +723,33 @@
     </main>
   </div>
 
-  <!-- Model-Neutral 3-Tab Bottom Navigation: Navigate · Places · Car -->
   <nav class="bottom-nav" aria-label="Main navigation">
-    <div class="bottom-nav-inner" role="tablist">
+    <div id="primaryTabs" class="bottom-nav-inner" role="tablist">
       <button id="navNavigate" class="nav-tab selected" type="button" role="tab" aria-selected="true" aria-controls="viewNavigate">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3 4.5 20l7.5-3.6L19.5 20 12 3Z"/>
         </svg>
         <span data-i18n="tab_navigate">Navigate</span>
       </button>
-      <button id="navPlaces" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="viewPlaces">
+      <button id="navPlaces" class="nav-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="viewPlaces">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/>
         </svg>
         <span data-i18n="tab_places">Places</span>
-        <span id="placesBadge" class="nav-badge" hidden></span>
       </button>
-      <button id="navCar" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="viewCar">
+      <button id="navCar" class="nav-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="viewCar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 17h14M6 17l1.5-6.5A2 2 0 0 1 9.4 9h5.2a2 2 0 0 1 1.9 1.5L18 17M4 17v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2m8 0v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2"/>
           <circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/>
         </svg>
         <span data-i18n="tab_car">Car</span>
         <span id="carBadge" class="nav-badge warn" hidden></span>
+      </button>
+      <button id="navSettings" class="nav-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="viewSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/><path d="M8 5v4m8 1v4m-6 1v4"/>
+        </svg>
+        <span data-i18n="tab_settings">Settings</span>
       </button>
     </div>
   </nav>
@@ -813,6 +774,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
   <audio id="txAudio" playsinline preload="none"></audio>
 
-  <script type="module" src="./app.js?v=4.0.1"></script>
+  <script type="module" src="./app.js?v=4.0.2"></script>
 </body>
 </html>

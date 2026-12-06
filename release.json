@@ -1,13 +1,12 @@
 {
-  "version": "4.0.1",
-  "title": "ClioPlay 4.0.1 Bug-Fix Release",
+  "version": "4.0.2",
+  "title": "ClioPlay 4.0.2",
   "features": [
-    "Pre-processed moving-car Trips Preview and v4.0 animations so camera and frosted-glass transitions play out smoothly while driving.",
-    "Trips Preview camera now continuously follows the moving car once entered — centring the car when idle and keeping the live car->stop/destination route centred (leaving future stop->stop legs untouched).",
-    "Fixed Shutdown Trip Summary looping rapidly when arriving and turning the car off immediately with the key.",
-    "Cleaner ClioPlay Link layout with a sticky Send bar, GPX / KML Scenic Drives moved into Places -> Presets, and Car organised into Insights, Settings (5 collapsible groups) and App.",
-    "Unified Live Weather and Tap-to-Block road closures pipeline so all weather and closure updates ride automatically inside Send to Car, Send trip and Sync to Car in one Bluetooth session."
+    "ClioPlay Link now has four tabs: Navigate, Places, Car and Settings.",
+    "Auto Night reacts instantly to headlights and follows the solar or custom schedule when they turn off.",
+    "Usual Parking and Usual Stop open an on-map route comparison with live ETAs.",
+    "Works with existing 2.1.8–4.0.1 maps, saved driving history, favourites and settings."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.0.1",
-  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/README.md#updating-an-existing-install"
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.0.2",
+  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }

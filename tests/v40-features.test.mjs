@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   DEFAULT_CAR_PREFS, crc16CcittText, crc16CcittBytes, packCarPrefs,
-  buildClp3TripStop, buildClp3Weather, buildClp3Incident, buildClp3ClearIncidents
+  buildClp3TripStop, buildClp3Weather
 } from "../protocol.js";
 import { decodeSyncBundle } from "../qr-sync.js";
 import {
@@ -11,11 +11,8 @@ import {
   loadScenicDrives, saveScenicDrive, deleteScenicDrive
 } from "../gpx-import.js";
 import {
-  wmoToClioWeather, fetchOpenMeteoWeather,
-  loadBlockedRoads, saveBlockedRoads, closuresSignature,
-  getClosuresSyncState, markBlockedRoadsSynced,
-  BLOCKED_ROADS_KEY, LW_COND, LW_HAZ
-} from "../live-road.js";
+  wmoToClioWeather, fetchOpenMeteoWeather, LW_COND, LW_HAZ
+} from "../weather.js";
 import { ClioTransport } from "../transport.js";
 
 function memoryStorage() {
@@ -113,7 +110,7 @@ test("GPX & KML Scenic Drive importer simplifies dense tracks to <=24 via-points
   assert.equal(loadScenicDrives(store).length, 0);
 });
 
-test("CLP3:T via flag, CLP3:W weather, and CLP3:I road closure packets carry valid CRC-16-CCITT", () => {
+test("CLP3:T via flag and CLP3:W weather packets carry valid CRC-16-CCITT", () => {
   const verify = pkt => {
     assert.equal(pkt.album, "CLIOPLAY-NAV");
     const i = pkt.title.lastIndexOf(":");
@@ -131,14 +128,6 @@ test("CLP3:T via flag, CLP3:W weather, and CLP3:I road closure packets carry val
   verify(wPkt);
   assert.match(wPkt.title, /^CLP3:W:7:-2:64:1:19:60:0102:[0-9A-F]{4}$/);
 
-  const iPkt = buildClp3Incident({ lat: 54.9783, lon: -1.6178, sev: 3, radM: 250, ttlMin: 90, label: "A1 Closed" }, 0, 0x103);
-  verify(iPkt);
-  assert.match(iPkt.title, /^CLP3:I:0:3:250:90:5497830:-161780:0103:[0-9A-F]{4}$/);
-  assert.equal(iPkt.artist, "A1 Closed");
-
-  const cPkt = buildClp3ClearIncidents(0x104);
-  verify(cPkt);
-  assert.match(cPkt.title, /^CLP3:I:8:0:250:60:0:0:0104:[0-9A-F]{4}$/);
 });
 
 test("Global Open-Meteo WMO mapper detects ice, fog, storm, heavy rain, wind & clear weather accurately", () => {
@@ -163,7 +152,7 @@ test("Global Open-Meteo WMO mapper detects ice, fog, storm, heavy rain, wind & c
   assert.equal(clear.hazMask, 0);
 });
 
-test("Open-Meteo fetcher and manual road closure persistence", async () => {
+test("Open-Meteo fetcher decodes current conditions", async () => {
   const mockWeatherFetch = async () => Response.json({
     current: { temperature_2m: 4, weather_code: 65, wind_speed_10m: 35, wind_gusts_10m: 50, visibility: 4000, precipitation: 6.2 }
   });
@@ -171,45 +160,9 @@ test("Open-Meteo fetcher and manual road closure persistence", async () => {
   assert.equal(w.cond, LW_COND.HEAVY_RAIN);
   assert.equal(w.tempC, 4);
 
-  // Blocked road local storage persistence
-  const store = memoryStorage();
-  saveBlockedRoads(store, [{ lat: 54.97, lon: -1.61, sev: 3, radM: 250, ttlMin: 60, label: "Tyne Bridge Closed" }]);
-  const loaded = loadBlockedRoads(store);
-  assert.equal(loaded.length, 1);
-  assert.equal(loaded[0].label, "Tyne Bridge Closed");
-
-  assert.equal(loaded[0].source, "manual");
-  assert.throws(() => buildClp3Incident({ ...loaded[0], sev: 2 }, 0, 1), RangeError);
-
-  store.setItem(BLOCKED_ROADS_KEY, JSON.stringify([
-    { lat: "54.97", lon: "-1.61", label: "Older saved closure" },
-    { lat: 54.97, lon: -1.61, sev: 2 },
-    { lat: 54.97, lon: -1.61, sev: 3, source: "external" }
-  ]));
-  const legacy = loadBlockedRoads(store);
-  assert.equal(legacy.length, 1);
-  assert.match(buildClp3Incident(legacy[0], 0, 1).title, /^CLP3:I:0:3:/);
 });
 
-test("clearing road closures sends a clear packet even without weather or closures", async () => {
-  const packets = [];
-  const transport = {
-    _runBurst: fn => fn(),
-    _buildLiveRoadPackets: ClioTransport.prototype._buildLiveRoadPackets,
-    nextSeq: () => 1,
-    _openSession: async () => {},
-    _sendOne: async packet => {
-      packets.push(packet);
-      return { status: "ack" };
-    }
-  };
-  const result = await ClioTransport.prototype.sendLiveRoad.call(transport, { clearFirst: true });
-  assert.equal(result.status, "ack");
-  assert.equal(packets.length, 1);
-  assert.match(packets[0].title, /^CLP3:I:8:0:/);
-});
-
-test("unified live-road pipeline rides inside sendDestination, sendTrip & syncChanges in one session", async () => {
+test("weather rides inside sendDestination, sendTrip & syncChanges in one session", async () => {
   const makeMockTransport = () => {
     let seq = 1;
     const sent = [];
@@ -226,8 +179,7 @@ test("unified live-road pipeline rides inside sendDestination, sendTrip & syncCh
       _runBurst: fn => fn(),
       _openSession: async () => { opens++; },
       _maybeSyncClockInOpenSession: async () => {},
-      _buildLiveRoadPackets: ClioTransport.prototype._buildLiveRoadPackets,
-      _sendLiveRoadInOpenSession: ClioTransport.prototype._sendLiveRoadInOpenSession,
+      _sendWeatherInOpenSession: ClioTransport.prototype._sendWeatherInOpenSession,
       _sendOne: async pkt => {
         sent.push(pkt.title);
         return { status: "ack", rttMs: 42 };
@@ -236,86 +188,66 @@ test("unified live-road pipeline rides inside sendDestination, sendTrip & syncCh
     return { tx, sent, getOpens: () => opens };
   };
 
-  const liveRoad = {
-    weather: { cond: 3, tempC: 11, windKmh: 22, visKm: 9, hazMask: 0, ttlMin: 60, summary: "Rain" },
-    incidents: [{ lat: 54.97, lon: -1.61, sev: 3, radM: 250, ttlMin: 90, label: "Bridge Closed" }],
-    clearFirst: true
-  };
+  const weather = { cond: 3, tempC: 11, windKmh: 22, visKm: 9, hazMask: 0, ttlMin: 60, summary: "Rain" };
 
-  // 1. sendDestination delivers Dest + Weather + Clear + Closure in ONE session!
+  // 1. sendDestination delivers Dest + Weather in ONE session!
   {
     const { tx, sent, getOpens } = makeMockTransport();
-    const res = await ClioTransport.prototype.sendDestination.call(tx, 54.98, -1.62, "Quayside", "N", { liveRoad });
+    const res = await ClioTransport.prototype.sendDestination.call(tx, 54.98, -1.62, "Quayside", "N", { weather });
     assert.equal(res.ok, true);
     assert.equal(getOpens(), 1);
-    assert.equal(sent.length, 4);
+    assert.equal(sent.length, 2);
     assert.match(sent[0], /^CLP3:N:/);
     assert.match(sent[1], /^CLP3:W:/);
-    assert.match(sent[2], /^CLP3:I:8:0:/);
-    assert.match(sent[3], /^CLP3:I:0:3:/);
   }
 
-  // 2. sendTrip delivers Stops + Weather + Clear + Closure in ONE session!
+  // 2. sendTrip delivers Stops + Weather in ONE session!
   {
     const { tx, sent, getOpens } = makeMockTransport();
     const stops = [
       { name: "Stop 1", lat: 54.97, lon: -1.61 },
       { name: "End", lat: 55.01, lon: -1.69 }
     ];
-    const res = await ClioTransport.prototype.sendTrip.call(tx, stops, { liveRoad });
+    const res = await ClioTransport.prototype.sendTrip.call(tx, stops, { weather });
     assert.equal(res.ok, true);
     assert.equal(getOpens(), 1);
-    assert.equal(sent.length, 5);
+    assert.equal(sent.length, 3);
     assert.match(sent[0], /^CLP3:T:0:2:/);
     assert.match(sent[1], /^CLP3:T:1:2:/);
     assert.match(sent[2], /^CLP3:W:/);
-    assert.match(sent[3], /^CLP3:I:8:0:/);
-    assert.match(sent[4], /^CLP3:I:0:3:/);
   }
 
-  // 3. syncChanges delivers Faves/Prefs + Weather + Closures (or Clear-only!) in ONE session!
+  // 3. syncChanges delivers Faves/Prefs + Weather in ONE session!
   {
     const { tx, sent, getOpens } = makeMockTransport();
     const res = await ClioTransport.prototype.syncChanges.call(tx, {
       faveOps: [{ op: 1, place: { lat: 54.99, lon: -1.60, name: "Home" } }],
       prefs: { ...DEFAULT_CAR_PREFS, bright: 75 },
-      liveRoad
+      weather
     });
     assert.equal(res.ok, true);
     assert.equal(getOpens(), 1);
-    assert.equal(sent.length, 5);
+    assert.equal(sent.length, 3);
     assert.match(sent[0], /^CLP3:F:1:/);
     assert.match(sent[1], /^CLP3:P:/);
     assert.match(sent[2], /^CLP3:W:/);
-    assert.match(sent[3], /^CLP3:I:8:0:/);
-    assert.match(sent[4], /^CLP3:I:0:3:/);
   }
 
-  // 4. Closure sync state tracks additions and clears accurately across sessions
-  const store = memoryStorage();
-  const c1 = saveBlockedRoads(store, [{ lat: 54.97, lon: -1.61, sev: 3, radM: 250, ttlMin: 90, label: "A1" }]);
-  let st = getClosuresSyncState(store, c1);
-  assert.equal(st.dirty, true);
-  assert.equal(st.needsClear, false);
-  markBlockedRoadsSynced(store, c1);
-  st = getClosuresSyncState(store, c1);
-  assert.equal(st.dirty, false);
-  assert.equal(closuresSignature(c1).length > 0, true);
-  const cleared = saveBlockedRoads(store, []);
-  st = getClosuresSyncState(store, cleared);
-  assert.equal(st.dirty, true);
-  assert.equal(st.needsClear, true);
-  markBlockedRoadsSynced(store, cleared);
-  st = getClosuresSyncState(store, cleared);
-  assert.equal(st.dirty, false);
-  assert.equal(st.needsClear, false);
 });
 
-test("clean ClioPlay Link UI relocates GPX out of Navigate, removes standalone road-send button, and groups Car Settings into 5 categories", async () => {
+test("Link has four bottom tabs and keeps sync and preferences in their respective views", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  const appJs = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  assert.equal(html.includes('id="sendLiveRoadBtn"'), false, "standalone road-send button must be removed");
-  assert.equal(appJs.includes('sendLiveRoadBtn'), false, "app.js must not bind standalone road-send button");
+  assert.deepEqual([...html.matchAll(/id="nav(Navigate|Places|Car|Settings)"/g)].map(m => m[1]),
+    ["Navigate", "Places", "Car", "Settings"]);
+  const car = html.slice(html.indexOf('id="viewCar"'), html.indexOf('id="viewSettings"'));
+  assert.match(car, /id="syncPlacesFromCarBtn"/);
+  assert.match(car, /id="syncPlacesToCarBtn"/);
+  assert.doesNotMatch(html, /id="(?:pingCarBtn|scanConnectQrBtn|syncClockBtn|blockRoadToggleBtn)"/);
+  const settings = html.slice(html.indexOf('id="viewSettings"'), html.indexOf("</main>"));
+  assert.match(settings, /id="settingsTabCar"[^>]+aria-selected="true"[\s\S]+id="settingsTabPhone"[^>]+aria-selected="false"/);
+  assert.match(settings, /id="settingsPanelCar"[^>]+aria-labelledby="settingsTabCar">/);
+  assert.match(settings, /id="settingsPanelPhone"[^>]+aria-labelledby="settingsTabPhone" hidden>/);
+  assert.match(html, /id="savedTabButton"[^>]+aria-selected="true"[\s\S]+id="recentTabButton"[\s\S]+id="presetsTabButton"/);
 
   const navIdx = html.indexOf('id="viewNavigate"');
   const placesIdx = html.indexOf('id="viewPlaces"');

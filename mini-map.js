@@ -61,12 +61,11 @@ function xToLon(x) {
 }
 
 export class ClioMiniMap {
-  constructor(canvas, { onPinMoved, onSelectOverlay, onMapTap, isOnlineAllowed, isDarkTheme } = {}) {
+  constructor(canvas, { onPinMoved, onSelectOverlay, isOnlineAllowed, isDarkTheme } = {}) {
     this.canvas = canvas;
     this.ctx = canvas?.getContext("2d") || null;
     this.onPinMoved = onPinMoved || (() => {});
     this.onSelectOverlay = onSelectOverlay || (() => {});
-    this.onMapTap = onMapTap || null;
     this.isOnlineAllowed = isOnlineAllowed || (() => true);
     this.isDarkTheme = isDarkTheme || (() => true);
 
@@ -77,8 +76,6 @@ export class ClioMiniMap {
     this.stops = [];           // [{ lat, lon, name, via? }]
     this.phoneGps = null;      // { lat, lon, heading, accuracy }
     this.overlayPins = [];     // [{ lat, lon, label, kind: "place"|"hazard" }]
-    this.incidents = [];       // [{ lat, lon, sev, radM, label }]
-    this.blockMode = false;
     this.mapBbox = null;       // { minLat, maxLat, minLon, maxLon }
 
     this.tiles = new Map();
@@ -115,16 +112,11 @@ export class ClioMiniMap {
     this.scheduleDraw();
   }
 
-  setState({ pin, stops, phoneGps, overlayPins, incidents, blockMode, mapBbox, fit = false } = {}) {
+  setState({ pin, stops, phoneGps, overlayPins, mapBbox, fit = false } = {}) {
     if (pin !== undefined) this.pin = pin;
     if (stops !== undefined) this.stops = stops || [];
     if (phoneGps !== undefined) this.phoneGps = phoneGps;
     if (overlayPins !== undefined) this.overlayPins = overlayPins || [];
-    if (incidents !== undefined) this.incidents = incidents || [];
-    if (blockMode !== undefined) {
-      this.blockMode = Boolean(blockMode);
-      if (this.canvas) this.canvas.style.cursor = this.blockMode ? "crosshair" : "";
-    }
     if (mapBbox !== undefined) this.mapBbox = mapBbox;
     if (fit) this.fitContents();
     this.scheduleDraw();
@@ -388,29 +380,6 @@ export class ClioMiniMap {
       ctx.restore();
     }
 
-    // 5b. Manually marked road closures
-    for (const inc of this.incidents) {
-      const pt = this.project(inc.lat, inc.lon);
-      ctx.save();
-      // Subtle translucent avoidance halo
-      ctx.fillStyle = "rgba(225, 29, 72, 0.18)";
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 16, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#e11d48";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 8.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(pt.x - 4.5, pt.y - 1.4, 9, 2.8);
-      ctx.restore();
-    }
-
     // 6. Numbered multi-stop itinerary pins & subtle scenic via-points
     let stopNum = 0;
     for (let i = 0; i < this.stops.length; i++) {
@@ -583,11 +552,6 @@ export class ClioMiniMap {
         this.draggingPin = false;
         this.onPinMoved(this.pin.lat, this.pin.lon);
       } else if (!this.moved && pos && this.pointers.size === 0) {
-        if (this.blockMode && this.onMapTap) {
-          const ll = this.unproject(pos.x, pos.y);
-          this.onMapTap(ll.lat, ll.lon);
-          return;
-        }
         // Tap on an overlay pin selects it; otherwise tap nudges active pin if one is shown
         for (const o of this.overlayPins) {
           const p = this.project(o.lat, o.lon);

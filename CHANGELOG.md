@@ -1,5 +1,13 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.0.2
+
+- **Navigate** concentrates search, the map, itinerary planning and sending. Open-Meteo weather appears once, when available.
+- **Places** holds favourites, recents, parking, presets and GPX/KML scenic drives.
+- **Car** houses two-way sync, driving insights and trip receipts. The status indicator is read-only. Removed the standalone Test Link, Scan QR and Sync Clock controls.
+- **Settings** gives app and head-unit preferences their own page. QR scanning opens from Sync from Car and automatic Bluetooth clock updates remain available.
+- Removed manual road closures and simplified the Bluetooth weather transfer. Updated the release guide URL and regenerated the app tour.
+
 ## 6 December 2026 — ClioPlay Link v4.0.1 UI Cleanup & Unified Live-Road Sync
 
 - **Unified Live Weather & Tap-to-Block Road Closures Pipeline (`transport.js`, `live-road.js`, `app.js`):**

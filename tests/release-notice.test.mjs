@@ -6,7 +6,7 @@ import { compareVersions, validRelease, initReleaseNotice } from "../release-not
 const data = JSON.parse(await readFile(new URL("../release.json", import.meta.url), "utf8"));
 const KEY = "clioplay-link-dismissed-release";
 const ids = ["releaseNotice", "releaseToggle", "releaseDismiss", "releaseDetails", "releaseReopen",
-  "releaseHeading", "releaseToggleHint", "releaseFeatures", "releaseLink", "releaseGuide", "sendHeading"];
+  "releaseHeading", "releaseToggleHint", "releaseFeatures", "releaseLink", "releaseGuide", "carHeading"];
 function element() {
   const handlers = {};
   return { hidden: true, textContent: "", attributes: {}, children: [], focused: false,
@@ -66,7 +66,7 @@ test("collapsed by default, expands, collapses, dismisses, and reopens", async (
   n.releaseDismiss.click();
   assert.equal(n.releaseNotice.hidden, true);
   assert.equal(f.values.get(KEY), data.version);
-  assert.equal(n.sendHeading.focused, true);
+  assert.equal(n.carHeading.focused, true);
   n.releaseReopen.click();
   assert.equal(n.releaseNotice.hidden, false);
   assert.equal(n.releaseDetails.hidden, false);

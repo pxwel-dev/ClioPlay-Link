@@ -155,22 +155,6 @@ export function buildClp3Weather(w, seq) {
   return signClp3(`CLP3:W:${cond}:${temp}:${wind}:${vis}:${haz}:${ttl}`, seq, w?.summary || "Weather");
 }
 
-export function buildClp3Incident(inc, slot, seq) {
-  const s = Math.max(0, Math.min(8, Math.round(Number(slot) || 0)));
-  const sev = Number(inc?.sev);
-  if (sev !== 3) throw new RangeError("Expected a road closure");
-  const rad = Math.max(50, Math.min(5000, Math.round(Number(inc?.radM) || 250)));
-  const ttl = Math.max(5, Math.min(360, Math.round(Number(inc?.ttlMin) || 60)));
-  const la = coordInt(inc.lat);
-  const lo = coordInt(inc.lon);
-  if (!validCoords(inc.lat, inc.lon)) throw new RangeError("Invalid incident coordinates");
-  return signClp3(`CLP3:I:${s}:${sev}:${rad}:${ttl}:${la}:${lo}`, seq, inc.label || "Road closed");
-}
-
-export function buildClp3ClearIncidents(seq) {
-  return signClp3("CLP3:I:8:0:250:60:0:0", seq, "Clear closures");
-}
-
 /* Exact 12-byte bit-for-bit match with ClioPlay clio040.c clio_prefs_pack()/unpack(). */
 export function normaliseCarPrefs(raw = {}) {
   const clamp = (v, lo, hi, fb) => {
