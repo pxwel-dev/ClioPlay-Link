@@ -73,6 +73,7 @@ export function renderTripRail(listEl, {
   for (let i = 0; i < stops.length; i++) {
     const stop = stops[i];
     const isFinal = i === stops.length - 1;
+    const isVia = Boolean(stop.via) && !isFinal;
     const isPassed = prog.passedIndices.has(i);
     const isActive = i === prog.activeIndex && !isPassed;
     const isTxDone = completedSendIndices?.has(i);
@@ -80,6 +81,7 @@ export function renderTripRail(listEl, {
 
     const li = document.createElement("li");
     li.className = "rail-row";
+    if (isVia) li.classList.add("is-via");
     if (isPassed) li.classList.add("is-passed");
     if (isActive) li.classList.add("is-active");
     if (isTxDone) li.classList.add("tx-done");
@@ -94,8 +96,9 @@ export function renderTripRail(listEl, {
     topStem.className = `rail-stem top${i === 0 ? " hidden-stem" : ""}${i <= prog.activeIndex ? " travelled" : ""}`;
 
     const node = document.createElement("span");
-    node.className = `rail-node${isFinal ? " final" : ""}${isActive ? " active" : ""}${isPassed || isTxDone ? " done" : ""}`;
+    node.className = `rail-node${isFinal ? " final" : ""}${isVia ? " via" : ""}${isActive ? " active" : ""}${isPassed || isTxDone ? " done" : ""}`;
     if (isPassed || isTxDone) node.textContent = "✓";
+    else if (isVia) node.textContent = "•";
     else if (!isActive) node.textContent = String(i + 1);
 
     const botStem = document.createElement("span");

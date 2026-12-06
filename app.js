@@ -17,6 +17,14 @@ import {
   TRIP_MAX, loadTrip, saveTrip, clearTrip,
   loadParkedSpot, saveParkedSpot, clearParkedSpot
 } from "./trip-store.js";
+import {
+  parseScenicFile, reverseScenicStops, exportStopsToGpx,
+  loadScenicDrives, saveScenicDrive, deleteScenicDrive
+} from "./gpx-import.js";
+import {
+  fetchOpenMeteoWeather, loadBlockedRoads,
+  saveBlockedRoads, weatherGlyphEmoji, LW_HAZ, LIVE_INC_MAX
+} from "./live-road.js";
 import { ClioTransport, mediaSupported } from "./transport.js";
 import { QrScannerController } from "./qr-scanner.js";
 import { ClioMiniMap } from "./mini-map.js";
@@ -88,7 +96,11 @@ const state = {
   completedSendIndices: new Set(),
   latestRelease: null,
   pendingConnectPing: false,
-  overlayPins: []
+  overlayPins: [],
+  liveWeather: null,
+  liveWeatherKey: "",
+  blockedRoads: canStore ? loadBlockedRoads(localStorage) : [],
+  blockRoadMode: false
 };
 
 let deferredInstall = null;
@@ -213,21 +225,144 @@ function requestOneGpsFix() {
   });
 }
 
-/* ==================== Mini-Map Sync ==================== */
+/* ==================== Mini-Map Sync & Live Road Updates ==================== */
+function allActiveIncidents() {
+  return state.blockedRoads.filter(inc => !inc.expiresAt || inc.expiresAt > Date.now()).slice(0, LIVE_INC_MAX);
+}
+
 function syncMiniMap(fit = false) {
   const coords = currentCoords();
-  const hasAny = Boolean(coords || state.tripStops.length || state.overlayPins.length);
+  const incs = allActiveIncidents();
+  const hasAny = Boolean(coords || state.tripStops.length || state.overlayPins.length || incs.length || state.blockRoadMode);
   $("miniMapCard").hidden = !hasAny;
   if (!hasAny || !miniMap) return;
   miniMap.resize();
   miniMap.setState({
-    pin: coords ? { lat: coords.lat, lon: coords.lon, name: $("nameInput").value.trim(), draggable: true } : null,
+    pin: coords ? { lat: coords.lat, lon: coords.lon, name: $("nameInput").value.trim(), draggable: !state.blockRoadMode } : null,
     stops: state.tripStops,
     phoneGps: state.phoneGps,
     overlayPins: state.overlayPins,
+    incidents: incs,
+    blockMode: state.blockRoadMode,
     mapBbox: state.car.mapBbox,
     fit
   });
+  const hint = $("mapHintPill");
+  if (hint) {
+    hint.textContent = state.blockRoadMode ? t("live_block_hint") : t("map_drag_hint");
+    hint.classList.toggle("blocking", state.blockRoadMode);
+  }
+}
+
+function liveRoadAnchor() {
+  const c = currentCoords();
+  if (c) return c;
+  if (state.tripStops.length) return state.tripStops[state.tripStops.length - 1];
+  if (state.phoneGps) return state.phoneGps;
+  return null;
+}
+
+function renderLiveRoad() {
+  const pill = $("liveWeatherPill");
+  const hazBox = $("liveHazardBadges");
+  const list = $("liveIncidentsList");
+  const sendBtn = $("sendLiveRoadBtn");
+  const clearBtn = $("clearIncidentsBtn");
+  const blockBtn = $("blockRoadToggleBtn");
+  if (!pill || !hazBox || !list) return;
+
+  if (blockBtn) {
+    blockBtn.classList.toggle("active", state.blockRoadMode);
+    blockBtn.setAttribute("aria-pressed", String(state.blockRoadMode));
+    blockBtn.textContent = state.blockRoadMode ? t("live_block_done") : t("live_block_road");
+  }
+
+  const w = state.liveWeather;
+  if (w) {
+    const tempTxt = isImperial() ? `${Math.round(w.tempC * 9 / 5 + 32)}°F` : `${w.tempC}°C`;
+    const windTxt = isImperial() ? `${Math.round(w.windKmh * 0.6214)} mph` : `${w.windKmh} km/h`;
+    pill.textContent = `${weatherGlyphEmoji(w.cond)} ${tempTxt} · ${w.summary} · ${windTxt}`;
+    pill.classList.add("loaded");
+    hazBox.replaceChildren();
+    const badges = [
+      [LW_HAZ.ICE, "live_haz_ice", true],
+      [LW_HAZ.STORM, "live_haz_storm", true],
+      [LW_HAZ.FOG, "live_haz_fog", false],
+      [LW_HAZ.HEAVY_RAIN, "live_haz_rain", false],
+      [LW_HAZ.SNOW, "live_haz_snow", false],
+      [LW_HAZ.WIND, "live_haz_wind", false]
+    ];
+    let nHaz = 0;
+    for (const [bit, key, danger] of badges) {
+      if (w.hazMask & bit) {
+        const sp = document.createElement("span");
+        sp.className = `live-hazard-chip${danger ? " danger" : ""}`;
+        sp.textContent = t(key);
+        hazBox.appendChild(sp);
+        nHaz++;
+      }
+    }
+    hazBox.hidden = nHaz === 0;
+  } else {
+    pill.textContent = t("live_weather_idle");
+    pill.classList.remove("loaded");
+    hazBox.hidden = true;
+  }
+
+  const incs = allActiveIncidents();
+  list.replaceChildren();
+  list.hidden = incs.length === 0;
+  for (let i = 0; i < incs.length; i++) {
+    const inc = incs[i];
+    const li = document.createElement("li");
+    li.className = "live-inc-row";
+    const dot = document.createElement("span");
+    dot.className = "live-inc-dot closed";
+    const copy = document.createElement("div");
+    copy.className = "live-inc-copy";
+    const title = document.createElement("strong");
+    title.textContent = inc.label || t("live_road_closed");
+    const meta = document.createElement("small");
+    meta.textContent = `${inc.lat.toFixed(4)}, ${inc.lon.toFixed(4)} · ${inc.radM} m`;
+    copy.append(title, meta);
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "chip-button chip-danger scenic-del-btn";
+    rm.textContent = "×";
+    rm.setAttribute("aria-label", t("btn_delete"));
+    rm.addEventListener("click", () => {
+      state.blockedRoads = saveBlockedRoads(localStorage, state.blockedRoads.filter(x => x !== inc));
+      renderLiveRoad();
+      syncMiniMap(false);
+    });
+    li.append(dot, copy, rm);
+    list.appendChild(li);
+  }
+  if (clearBtn) clearBtn.hidden = incs.length === 0;
+  if (sendBtn) sendBtn.disabled = state.sending || (!w && incs.length === 0) || !mediaSupported();
+}
+
+async function refreshLiveRoad({ force = false } = {}) {
+  if (!state.onlineEnabled) {
+    renderLiveRoad();
+    return;
+  }
+  const anchor = liveRoadAnchor();
+  if (!anchor) {
+    renderLiveRoad();
+    return;
+  }
+  const key = `${anchor.lat.toFixed(2)},${anchor.lon.toFixed(2)}`;
+  const fresh = state.liveWeather && state.liveWeatherKey === key && (Date.now() - state.liveWeather.fetchedAt) < 600000;
+  if (force || !fresh) {
+    const w = await fetchOpenMeteoWeather(anchor.lat, anchor.lon);
+    if (w) {
+      state.liveWeather = w;
+      state.liveWeatherKey = key;
+    }
+  }
+  renderLiveRoad();
+  syncMiniMap(false);
 }
 
 /* ==================== Omnibox: Local + Free OSM Search + Link Parser ==================== */
@@ -490,6 +625,7 @@ function loadDestination(lat, lon, name, provider = "Destination", confidence = 
   updateDestinationCard();
   syncMiniMap(true);
   setMessage(`${provider} · ${Number(lat).toFixed(5)}, ${Number(lon).toFixed(5)}`, "success");
+  refreshLiveRoad().catch(() => {});
 }
 
 function clearDestination() {
@@ -652,6 +788,8 @@ function renderTrip() {
   card.hidden = false;
   $("tripCountPill").textContent = `${state.tripStops.length} / ${TRIP_MAX}`;
   $("optimiseTripButton").hidden = state.tripStops.length < 3 || state.sending;
+  $("reverseTripButton").hidden = state.tripStops.length < 2 || state.sending;
+  $("exportGpxButton").hidden = state.tripStops.length < 2 || state.sending;
   $("savePresetButton").disabled = state.sending;
   $("clearTripButton").disabled = state.sending;
 
@@ -808,6 +946,11 @@ async function handleSend() {
           renderPlaces();
           renderCarTab();
         }
+        // Silently piggyback cached live weather & blocked roads over CLP3 if available!
+        const liveIncs = allActiveIncidents();
+        if (transport.clp3Confirmed && (state.liveWeather || liveIncs.length)) {
+          transport.sendLiveRoad({ weather: state.liveWeather, incidents: liveIncs, clearFirst: false }).catch(() => {});
+        }
         showSendComplete(t("send_confirmed"), `${state.tripStops.length} ${t("trip_heading")}`);
       } else if (res.status === "nack") {
         btn.classList.remove("sending");
@@ -838,6 +981,10 @@ async function handleSend() {
           }
           renderPlaces();
           renderCarTab();
+        }
+        const liveIncs = allActiveIncidents();
+        if (res.status === "ack" && (state.liveWeather || liveIncs.length)) {
+          transport.sendLiveRoad({ weather: state.liveWeather, incidents: liveIncs, clearFirst: false }).catch(() => {});
         }
         showSendComplete(
           t("send_confirmed"),
@@ -1199,9 +1346,10 @@ function renderCarTab() {
     strip.hidden = true;
   }
 
-  // 2. Driving Insights
+  // 2. Driving Insights & Synced Trip Receipts Log
   renderInsights($("insightsContainer"), car.insights, {
     imperial: isImperial(),
+    tripLog: Array.isArray(car.tripLog) ? car.tripLog : [],
     t,
     onPickPoint: pt => {
       state.overlayPins = [{ lat: pt.lat, lon: pt.lon, label: pt.name, kind: pt.kind }];
@@ -1228,6 +1376,13 @@ function renderCarTab() {
   $("prefLearnHistory").setAttribute("aria-checked", String(p.learnHistory));
   $("prefDestPred").setAttribute("aria-checked", String(p.destPred));
   $("prefDiversions").setAttribute("aria-checked", String(p.diversions));
+  $("prefAutoSolar").setAttribute("aria-checked", String(p.autoSolar));
+  $("prefAutoLights").setAttribute("aria-checked", String(p.autoLights));
+  $("prefAvoidMotorways").setAttribute("aria-checked", String(p.avoidMotorways));
+  $("prefAvoidTolls").setAttribute("aria-checked", String(p.avoidTolls));
+  $("prefAvoidFerries").setAttribute("aria-checked", String(p.avoidFerries));
+  $("prefLaneGuidance").setAttribute("aria-checked", String(p.laneGuidance));
+  $("prefTripSummary").setAttribute("aria-checked", String(p.tripSummary));
   $("prefDebug").setAttribute("aria-checked", String(p.debug));
 
   // Highlight modified setting rows + show sticky apply bar
@@ -1345,6 +1500,18 @@ async function applySyncBundle(bundle) {
   state.car.lastSyncAt = Date.now();
   state.car.carPrefs = normaliseCarPrefs(bundle.prefs);
   state.car.insights = bundle.insights;
+  if (bundle.lastTrip) {
+    const prevLog = Array.isArray(state.car.tripLog) ? state.car.tripLog : [];
+    const r = { ...bundle.lastTrip, syncedAt: Date.now() };
+    const dup = prevLog.findIndex(x =>
+      (r.endMs && x.endMs && Math.abs(x.endMs - r.endMs) < 60000) ||
+      (!r.endMs && x.distM === r.distM && x.durS === r.durS && x.name === r.name)
+    );
+    const nextLog = dup >= 0
+      ? [r, ...prevLog.slice(0, dup), ...prevLog.slice(dup + 1)]
+      : [r, ...prevLog];
+    state.car.tripLog = nextLog.slice(0, 30);
+  }
   state.car.snapshot = {
     prefs: normaliseCarPrefs(bundle.prefs),
     favourites: bundle.favourites.map(f => ({ name: f.name, lat: f.lat, lon: f.lon }))
@@ -1454,6 +1621,17 @@ async function init() {
     },
     onSelectOverlay: pt => {
       loadDestination(pt.lat, pt.lon, pt.label || "Place", t("insights_heading"));
+    },
+    onMapTap: (lat, lon) => {
+      if (!state.blockRoadMode) return;
+      state.blockedRoads = saveBlockedRoads(localStorage, [
+        ...state.blockedRoads,
+        { lat, lon, sev: 3, radM: 250, ttlMin: 90, label: t("live_road_closed"), source: "manual" }
+      ]);
+      renderLiveRoad();
+      syncMiniMap(false);
+      vibrate([12, 20, 12]);
+      showToast(t("live_block_added"));
     }
   });
 
@@ -1599,6 +1777,147 @@ async function init() {
     vibrate(12);
     showToast(t("trip_optimise"));
   });
+  $("reverseTripButton").addEventListener("click", () => {
+    if (state.tripStops.length < 2) return;
+    state.tripStops = reverseScenicStops(state.tripStops);
+    state.passedStops.clear();
+    persistTrip();
+    renderTrip();
+    syncMiniMap(true);
+    vibrate(10);
+    showToast(t("scenic_reverse"));
+  });
+  $("exportGpxButton").addEventListener("click", () => {
+    if (state.tripStops.length < 2) return;
+    const gpx = exportStopsToGpx(state.tripStops, state.tripStops[state.tripStops.length - 1].name || "ClioPlay Drive");
+    const blob = new Blob([gpx], { type: "application/gpx+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "clioplay-scenic-drive.gpx";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t("scenic_export_gpx"));
+  });
+
+  // GPX / KML Scenic Drive Importer & Saved Scenic Drives
+  const renderScenicDrives = () => {
+    const list = $("scenicDrivesList");
+    if (!list) return;
+    const drives = canStore ? loadScenicDrives(localStorage) : [];
+    list.replaceChildren();
+    list.hidden = !drives.length;
+    for (const d of drives) {
+      const li = document.createElement("li");
+      li.className = "scenic-row";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "insight-row-btn";
+      const copy = document.createElement("div");
+      copy.className = "insight-drive-copy";
+      const strong = document.createElement("strong");
+      strong.textContent = d.name;
+      const sub = document.createElement("small");
+      sub.textContent = [
+        d.distM ? formatDistance(d.distM, isImperial()) : "",
+        `${d.stops.length} pts`
+      ].filter(Boolean).join(" · ");
+      copy.append(strong, sub);
+      btn.appendChild(copy);
+      btn.addEventListener("click", () => {
+        state.tripStops = saveTrip(localStorage, d.stops);
+        state.passedStops.clear();
+        startGpsWatch();
+        renderTrip();
+        syncMiniMap(true);
+        showToast(`${d.name} (${d.stops.length})`);
+      });
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "chip-button chip-danger scenic-del-btn";
+      del.textContent = "×";
+      del.setAttribute("aria-label", t("btn_delete"));
+      del.addEventListener("click", () => {
+        deleteScenicDrive(localStorage, d.id);
+        renderScenicDrives();
+      });
+      li.append(btn, del);
+      list.appendChild(li);
+    }
+  };
+  $("importGpxButton").addEventListener("click", () => $("gpxFileInput").click());
+  $("gpxFileInput").addEventListener("change", async ev => {
+    const file = ev.target.files?.[0];
+    ev.target.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseScenicFile(text, file.name);
+      if (!parsed || parsed.stops.length < 2) {
+        showToast(t("scenic_invalid"));
+        return;
+      }
+      state.tripStops = saveTrip(localStorage, parsed.stops);
+      state.passedStops.clear();
+      if (canStore) saveScenicDrive(localStorage, parsed);
+      startGpsWatch();
+      renderTrip();
+      renderScenicDrives();
+      syncMiniMap(true);
+      refreshLiveRoad().catch(() => {});
+      vibrate([10, 20, 10]);
+      showToast(`${parsed.name} · ${formatDistance(parsed.distM, isImperial())} (${parsed.stops.length} pts)`, 3400);
+    } catch {
+      showToast(t("scenic_invalid"));
+    }
+  });
+  renderScenicDrives();
+
+  // Live Weather & Road Closures controls
+  $("refreshLiveRoadBtn").addEventListener("click", async () => {
+    await refreshLiveRoad({ force: true });
+    showToast(state.liveWeather ? `${weatherGlyphEmoji(state.liveWeather.cond)} ${state.liveWeather.summary}` : t("live_weather_idle"));
+  });
+  $("blockRoadToggleBtn").addEventListener("click", () => {
+    state.blockRoadMode = !state.blockRoadMode;
+    if (state.blockRoadMode && !currentCoords() && !state.tripStops.length && !state.phoneGps && state.car.mapBbox) {
+      const b = state.car.mapBbox;
+      miniMap?.focusPoint((b.minLat + b.maxLat) / 2, (b.minLon + b.maxLon) / 2, 11);
+    }
+    renderLiveRoad();
+    syncMiniMap(false);
+    if (state.blockRoadMode) showToast(t("live_block_hint"), 3200);
+  });
+  $("sendLiveRoadBtn").addEventListener("click", async () => {
+    if (!transport || !mediaSupported()) return;
+    const incs = allActiveIncidents();
+    if (!state.liveWeather && !incs.length) return;
+    $("sendLiveRoadBtn").disabled = true;
+    setBtStatus("sending", t("status_sending"));
+    try {
+      const res = await transport.sendLiveRoad({
+        weather: state.liveWeather,
+        incidents: incs,
+        clearFirst: incs.length > 0
+      });
+      setBtStatus(res.ok ? "linked" : "ready", res.ok ? t("status_sent") : t("status_ready"));
+      showToast(res.ok ? t("live_sent_ok") : "No reply from car");
+      if (res.ok) vibrate([10, 20, 10]);
+    } finally {
+      renderLiveRoad();
+    }
+  });
+  $("clearIncidentsBtn").addEventListener("click", async () => {
+    state.blockedRoads = saveBlockedRoads(localStorage, []);
+    state.blockRoadMode = false;
+    renderLiveRoad();
+    syncMiniMap(false);
+    if (transport?.clp3Confirmed) {
+      transport.sendLiveRoad({ weather: null, incidents: [], clearFirst: true }).catch(() => {});
+    }
+    showToast(t("live_clear_blocks"));
+  });
+  renderLiveRoad();
   $("savePresetButton").addEventListener("click", () => {
     if (!state.tripStops.length || !canStore) return;
     const defName = `${state.tripStops[0].name} → ${state.tripStops[state.tripStops.length - 1].name}`;
@@ -1699,7 +2018,7 @@ async function init() {
   $("prefTheme").addEventListener("change", e => updateCarPref("theme", Number(e.target.value)));
   $("prefDayStart").addEventListener("change", e => updateCarPref("dayStart", timeInputToMins(e.target.value, 420)));
   $("prefNightStart").addEventListener("change", e => updateCarPref("nightStart", timeInputToMins(e.target.value, 1200)));
-  $("prefUnits").addEventListener("change", e => { updateCarPref("units", Number(e.target.value)); renderTrip(); });
+  $("prefUnits").addEventListener("change", e => { updateCarPref("units", Number(e.target.value)); renderTrip(); renderLiveRoad(); });
   $("prefCameras").addEventListener("change", e => updateCarPref("cameras", Number(e.target.value)));
   $("prefNavChimes").addEventListener("change", e => updateCarPref("navChimes", Number(e.target.value)));
   $("prefLanguage").addEventListener("change", e => updateCarPref("language", Number(e.target.value)));
@@ -1707,7 +2026,11 @@ async function init() {
   const toggleBindings = [
     ["prefAutozoom", "autozoom"], ["prefClockAuto", "clockAuto"], ["prefGpsHud", "gpsHud"],
     ["prefTopSwap", "topSwap"], ["prefBottomSwap", "bottomSwap"], ["prefLearnHistory", "learnHistory"],
-    ["prefDestPred", "destPred"], ["prefDiversions", "diversions"], ["prefDebug", "debug"]
+    ["prefDestPred", "destPred"], ["prefDiversions", "diversions"],
+    ["prefAutoSolar", "autoSolar"], ["prefAutoLights", "autoLights"],
+    ["prefAvoidMotorways", "avoidMotorways"], ["prefAvoidTolls", "avoidTolls"],
+    ["prefAvoidFerries", "avoidFerries"], ["prefLaneGuidance", "laneGuidance"],
+    ["prefTripSummary", "tripSummary"], ["prefDebug", "debug"]
   ];
   for (const [id, key] of toggleBindings) {
     $(id).addEventListener("click", () => updateCarPref(key, !state.car.carPrefs[key]));
@@ -1738,6 +2061,7 @@ async function init() {
     renderTrip();
     renderPlaces();
     renderCarTab();
+    renderLiveRoad();
     updateDestinationCard();
     updateSendDock();
   });

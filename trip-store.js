@@ -3,7 +3,7 @@ import { buildClp3TripStop } from "./protocol.js";
 
 export const TRIP_KEY = "clp-trip-queue";
 export const PARKED_KEY = "clp-parked-spot";
-export const TRIP_MAX = 10; // Matches TRIP_MAX_TARGETS in ClioPlay clio040.c
+export const TRIP_MAX = 24; // Matches TRIP_MAX_TARGETS in ClioPlay clio040.c
 
 function normaliseStop(entry) {
   if (!entry || typeof entry !== "object") return null;
@@ -13,6 +13,7 @@ function normaliseStop(entry) {
   const rawName = typeof entry.name === "string" ? entry.name.trim() : "";
   const name = rawName ? sanitiseAvrcpName(rawName) : "Phone destination";
   const out = { name, lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6)) };
+  if (entry.via) out.via = true;
   if (Number.isFinite(Number(entry.legDistM)) && Number(entry.legDistM) > 0) {
     out.legDistM = Math.round(Number(entry.legDistM));
   }
@@ -135,7 +136,7 @@ export function buildClp3TripPackets(stops, nextSeqFn, batchId = 1) {
     stopIndex: idx,
     stop,
     action: "T",
-    packet: buildClp3TripStop(idx, total, batchId, stop.lat, stop.lon, stop.name, nextSeqFn())
+    packet: buildClp3TripStop(idx, total, batchId, stop.lat, stop.lon, stop.name, nextSeqFn(), Boolean(stop.via && idx < total - 1))
   }));
 }
 

@@ -139,7 +139,7 @@ export function decodeSyncBundle(bytes) {
   const la0 = view.getInt16(9, true), la1 = view.getInt16(11, true);
   const lo0 = view.getInt16(13, true), lo1 = view.getInt16(15, true);
   const hasBbox = Boolean(flags & 1) && !(la0 === 0 && la1 === 0 && lo0 === 0 && lo1 === 0) && la0 < la1 && lo0 < lo1;
-  const prefs = unpackCarPrefs(bytes.subarray(17, 29));
+  const prefs = unpackCarPrefs(bytes.subarray(17, 29), bytes[4] >= 4);
   if (!prefs) return null;
 
   const out = {
@@ -154,7 +154,8 @@ export function decodeSyncBundle(bytes) {
     favourites: [],
     activeTrip: null,
     recents: [],
-    insights: null
+    insights: null,
+    lastTrip: null
   };
 
   let pos = 29;
@@ -286,6 +287,30 @@ export function decodeSyncBundle(bytes) {
         dayCounts, hour2Counts, clsPace, coldPace,
         learnedRoads, learnedParking, learnedStops, learnedHazards,
         brightDay, brightNight, topPlaces, hazards, recentDrives
+      };
+    } else if (tag === 0x05 && blen >= 38) {
+      const fl = sec[0];
+      const distM = sv.getUint32(1, true);
+      const durS = sv.getUint32(5, true);
+      const movingS = sv.getUint32(9, true);
+      const avgMph10 = sv.getUint16(13, true);
+      const maxMph10 = sv.getUint16(15, true);
+      const endEpoch = sv.getUint32(17, true);
+      const startLat = sv.getInt32(21, true) / 1e5;
+      const startLon = sv.getInt32(25, true) / 1e5;
+      const endLat = sv.getInt32(29, true) / 1e5;
+      const endLon = sv.getInt32(33, true) / 1e5;
+      const nlen = sec[37];
+      const name = (38 + nlen <= blen && nlen > 0)
+        ? TEXT_DECODER.decode(sec.subarray(38, 38 + nlen))
+        : "";
+      out.lastTrip = {
+        completed: Boolean(fl & 1),
+        hasCoords: Boolean(fl & 2),
+        hasTime: Boolean(fl & 4),
+        distM, durS, movingS, avgMph10, maxMph10,
+        endMs: (fl & 4) && endEpoch !== 0xffffffff ? EPOCH_2000_MS + endEpoch * 1000 : null,
+        startLat, startLon, endLat, endLon, name
       };
     }
     pos += blen;

@@ -23,6 +23,13 @@ export const DEFAULT_CAR_PREFS = Object.freeze({
   debug: false,
   language: 0,           // 0..17 index into CLIO_LANGUAGES
   gpsHud: false,
+  autoSolar: true,
+  autoLights: true,
+  avoidMotorways: false,
+  avoidTolls: false,
+  avoidFerries: false,
+  tripSummary: true,
+  laneGuidance: true,
   dayStart: 420,         // minutes since midnight (07:00)
   nightStart: 1200,      // minutes since midnight (20:00)
   tzMin: 0               // -720..840 (UTC offset in minutes, east positive)
@@ -81,11 +88,12 @@ export function buildClp3Dest(lat, lon, name, seq, action = "N") {
   return signClp3(`CLP3:${act}:${coordInt(lat)}:${coordInt(lon)}`, seq, name || "Phone destination");
 }
 
-export function buildClp3TripStop(idx, total, batchId, lat, lon, name, seq) {
+export function buildClp3TripStop(idx, total, batchId, lat, lon, name, seq, via = false) {
   if (!validCoords(lat, lon)) throw new RangeError("Invalid coordinates");
-  if (total < 1 || total > 10 || idx < 0 || idx >= total) throw new RangeError("Invalid trip stop index");
+  if (total < 1 || total > 24 || idx < 0 || idx >= total) throw new RangeError("Invalid trip stop index");
+  const batchHex = via ? (0x100 | (batchId & 0xff)).toString(16).toUpperCase() : hex2(batchId);
   return signClp3(
-    `CLP3:T:${idx}:${total}:${hex2(batchId)}:${coordInt(lat)}:${coordInt(lon)}`,
+    `CLP3:T:${idx}:${total}:${batchHex}:${coordInt(lat)}:${coordInt(lon)}`,
     seq,
     name || "Phone destination"
   );
@@ -103,7 +111,7 @@ export function buildClp3Prefs(prefs, seq) {
   const bytes = packCarPrefs(prefs);
   let hex = "";
   for (let i = 0; i < 12; i++) hex += hex2(bytes[i]);
-  return signClp3(`CLP3:P:${hex}`, seq, "Settings");
+  return signClp3(`CLP3:P:${hex}`, seq, "Settings v4");
 }
 
 export function buildClp3Cancel(seq) {
@@ -137,6 +145,32 @@ export function buildClp3Ping(seq) {
   return signClp3("CLP3:H:3", seq, "Ping");
 }
 
+export function buildClp3Weather(w, seq) {
+  const cond = Math.max(0, Math.min(7, Math.round(Number(w?.cond) || 0)));
+  const temp = Math.max(-50, Math.min(60, Math.round(Number(w?.tempC) || 0)));
+  const wind = Math.max(0, Math.min(250, Math.round(Number(w?.windKmh) || 0)));
+  const vis = Math.max(0, Math.min(50, Math.round(Number(w?.visKm ?? 10))));
+  const haz = Math.max(0, Math.min(255, Math.round(Number(w?.hazMask) || 0)));
+  const ttl = Math.max(5, Math.min(240, Math.round(Number(w?.ttlMin) || 60)));
+  return signClp3(`CLP3:W:${cond}:${temp}:${wind}:${vis}:${haz}:${ttl}`, seq, w?.summary || "Weather");
+}
+
+export function buildClp3Incident(inc, slot, seq) {
+  const s = Math.max(0, Math.min(8, Math.round(Number(slot) || 0)));
+  const sev = Number(inc?.sev);
+  if (sev !== 3) throw new RangeError("Expected a road closure");
+  const rad = Math.max(50, Math.min(5000, Math.round(Number(inc?.radM) || 250)));
+  const ttl = Math.max(5, Math.min(360, Math.round(Number(inc?.ttlMin) || 60)));
+  const la = coordInt(inc.lat);
+  const lo = coordInt(inc.lon);
+  if (!validCoords(inc.lat, inc.lon)) throw new RangeError("Invalid incident coordinates");
+  return signClp3(`CLP3:I:${s}:${sev}:${rad}:${ttl}:${la}:${lo}`, seq, inc.label || "Road closed");
+}
+
+export function buildClp3ClearIncidents(seq) {
+  return signClp3("CLP3:I:8:0:250:60:0:0", seq, "Clear closures");
+}
+
 /* Exact 12-byte bit-for-bit match with ClioPlay clio040.c clio_prefs_pack()/unpack(). */
 export function normaliseCarPrefs(raw = {}) {
   const clamp = (v, lo, hi, fb) => {
@@ -148,7 +182,7 @@ export function normaliseCarPrefs(raw = {}) {
     bright: clamp(raw.bright, 10, 100, DEFAULT_CAR_PREFS.bright),
     theme: clamp(raw.theme, 0, 2, DEFAULT_CAR_PREFS.theme),
     units: clamp(raw.units, 0, 2, DEFAULT_CAR_PREFS.units),
-    cameras: clamp(raw.cameras, 0, 2, DEFAULT_CAR_PREFS.cameras),
+    cameras: clamp(raw.cameras, 0, 3, DEFAULT_CAR_PREFS.cameras),
     navChimes: clamp(raw.navChimes, 0, 2, DEFAULT_CAR_PREFS.navChimes),
     autozoom: raw.autozoom !== undefined ? Boolean(raw.autozoom) : DEFAULT_CAR_PREFS.autozoom,
     clockAuto: raw.clockAuto !== undefined ? Boolean(raw.clockAuto) : DEFAULT_CAR_PREFS.clockAuto,
@@ -160,6 +194,13 @@ export function normaliseCarPrefs(raw = {}) {
     debug: raw.debug !== undefined ? Boolean(raw.debug) : DEFAULT_CAR_PREFS.debug,
     language: clamp(raw.language, 0, CLIO_LANGUAGES.length - 1, DEFAULT_CAR_PREFS.language),
     gpsHud: raw.gpsHud !== undefined ? Boolean(raw.gpsHud) : DEFAULT_CAR_PREFS.gpsHud,
+    autoSolar: raw.autoSolar !== undefined ? Boolean(raw.autoSolar) : DEFAULT_CAR_PREFS.autoSolar,
+    autoLights: raw.autoLights !== undefined ? Boolean(raw.autoLights) : DEFAULT_CAR_PREFS.autoLights,
+    avoidMotorways: raw.avoidMotorways !== undefined ? Boolean(raw.avoidMotorways) : DEFAULT_CAR_PREFS.avoidMotorways,
+    avoidTolls: raw.avoidTolls !== undefined ? Boolean(raw.avoidTolls) : DEFAULT_CAR_PREFS.avoidTolls,
+    avoidFerries: raw.avoidFerries !== undefined ? Boolean(raw.avoidFerries) : DEFAULT_CAR_PREFS.avoidFerries,
+    tripSummary: raw.tripSummary !== undefined ? Boolean(raw.tripSummary) : DEFAULT_CAR_PREFS.tripSummary,
+    laneGuidance: raw.laneGuidance !== undefined ? Boolean(raw.laneGuidance) : DEFAULT_CAR_PREFS.laneGuidance,
     dayStart: clamp(raw.dayStart, 0, 1439, DEFAULT_CAR_PREFS.dayStart),
     nightStart: clamp(raw.nightStart, 0, 1439, DEFAULT_CAR_PREFS.nightStart),
     tzMin: clamp(raw.tzMin, -720, 840, DEFAULT_CAR_PREFS.tzMin)
@@ -182,7 +223,15 @@ export function packCarPrefs(raw) {
     (p.diversions ? 64 : 0) |
     (p.debug ? 128 : 0);
   out[4] = p.language & 0xff;
-  out[5] = p.gpsHud ? 1 : 0;
+  out[5] =
+    (p.gpsHud ? 1 : 0) |
+    (p.autoSolar ? 2 : 0) |
+    (p.autoLights ? 4 : 0) |
+    (p.avoidMotorways ? 8 : 0) |
+    (p.avoidTolls ? 16 : 0) |
+    (p.avoidFerries ? 32 : 0) |
+    (p.tripSummary ? 64 : 0) |
+    (p.laneGuidance ? 128 : 0);
   out[6] = p.dayStart & 0xff;
   out[7] = (p.dayStart >> 8) & 0xff;
   out[8] = p.nightStart & 0xff;
@@ -193,7 +242,7 @@ export function packCarPrefs(raw) {
   return out;
 }
 
-export function unpackCarPrefs(bytes) {
+export function unpackCarPrefs(bytes, isV4 = false) {
   if (!bytes || bytes.length < 12 || bytes[0] !== 1) return null;
   const bright = bytes[1];
   const theme = bytes[2] & 3;
@@ -201,13 +250,14 @@ export function unpackCarPrefs(bytes) {
   const cameras = (bytes[2] >> 4) & 3;
   const navChimes = (bytes[2] >> 6) & 3;
   const language = bytes[4];
-  const gpsHud = bytes[5];
+  const f5 = bytes[5];
+  const hasV4 = isV4 || (f5 & 0xfe) !== 0;
   const dayStart = bytes[6] | (bytes[7] << 8);
   const nightStart = bytes[8] | (bytes[9] << 8);
   let tzMin = bytes[10] | (bytes[11] << 8);
   if (tzMin >= 0x8000) tzMin -= 0x10000;
-  if (bright < 10 || bright > 100 || theme > 2 || units > 2 || cameras > 2 || navChimes > 2 ||
-      language >= CLIO_LANGUAGES.length || gpsHud > 1 || dayStart >= 1440 || nightStart >= 1440 ||
+  if (bright < 10 || bright > 100 || theme > 2 || units > 2 || cameras > 3 || navChimes > 2 ||
+      language >= CLIO_LANGUAGES.length || dayStart >= 1440 || nightStart >= 1440 ||
       tzMin < -720 || tzMin > 840) {
     return null;
   }
@@ -227,7 +277,14 @@ export function unpackCarPrefs(bytes) {
     diversions: Boolean(f & 64),
     debug: Boolean(f & 128),
     language,
-    gpsHud: Boolean(gpsHud),
+    gpsHud: Boolean(f5 & 1),
+    autoSolar: hasV4 ? Boolean(f5 & 2) : DEFAULT_CAR_PREFS.autoSolar,
+    autoLights: hasV4 ? Boolean(f5 & 4) : DEFAULT_CAR_PREFS.autoLights,
+    avoidMotorways: hasV4 ? Boolean(f5 & 8) : DEFAULT_CAR_PREFS.avoidMotorways,
+    avoidTolls: hasV4 ? Boolean(f5 & 16) : DEFAULT_CAR_PREFS.avoidTolls,
+    avoidFerries: hasV4 ? Boolean(f5 & 32) : DEFAULT_CAR_PREFS.avoidFerries,
+    tripSummary: hasV4 ? Boolean(f5 & 64) : DEFAULT_CAR_PREFS.tripSummary,
+    laneGuidance: hasV4 ? Boolean(f5 & 128) : DEFAULT_CAR_PREFS.laneGuidance,
     dayStart,
     nightStart,
     tzMin

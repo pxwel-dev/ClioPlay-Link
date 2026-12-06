@@ -1313,3 +1313,35 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   text-align: center;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
+
+/* === v4.0 Scenic Drive / GPX Importer & Live Road === */
+.scenic-card, .live-road-card { margin-top: 12px; }
+.scenic-summary { margin: 8px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+.scenic-row { display: flex; align-items: center; gap: 6px; }
+.scenic-row .insight-row-btn { flex: 1; }
+.scenic-del-btn { min-width: 30px; padding: 6px 8px; }
+.rail-node.via { width: 16px; height: 16px; font-size: 11px; opacity: 0.82; border-style: dashed; }
+.rail-row.is-via .rail-copy strong { font-weight: 500; opacity: 0.88; }
+.live-weather-row { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.live-weather-pill { font-size: 0.84rem; color: var(--muted); line-height: 1.4; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.live-weather-pill.loaded { color: var(--ink); font-weight: 600; }
+.live-hazard-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.live-hazard-chip {
+  font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 22%, transparent);
+  color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+}
+.live-hazard-chip.danger {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+.live-inc-list { margin-top: 8px; }
+.live-inc-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--panel2); font-size: 0.82rem; }
+.live-inc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.live-inc-dot.closed { background: #e11d48; box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.25); }
+.live-inc-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.live-inc-copy strong { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-inc-copy small { font-size: 0.72rem; color: var(--muted); }
+.live-road-actions { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.live-road-actions .pill-action { flex: 1; }
+.map-hint-pill.blocking { background: #e11d48; color: #ffffff; border-color: #ffffff; }

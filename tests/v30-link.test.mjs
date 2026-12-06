@@ -77,7 +77,10 @@ test("12-byte car prefs packer matches ClioPlay clio_prefs_pack()/unpack() bit-f
     bright: 65, theme: 1, units: 2, cameras: 2, navChimes: 2,
     autozoom: false, clockAuto: false, topSwap: true, bottomSwap: true,
     learnHistory: false, destPred: false, diversions: false, debug: true,
-    language: 17, gpsHud: true, dayStart: 390, nightStart: 1290, tzMin: -300
+    language: 17, gpsHud: true,
+    autoSolar: false, autoLights: true, avoidMotorways: true,
+    avoidTolls: true, avoidFerries: false, tripSummary: true, laneGuidance: true,
+    dayStart: 390, nightStart: 1290, tzMin: -300
   };
   const bytes = packCarPrefs(sample);
   assert.equal(bytes.length, 12);
@@ -86,10 +89,10 @@ test("12-byte car prefs packer matches ClioPlay clio_prefs_pack()/unpack() bit-f
   assert.equal(bytes[2], 1 | (2 << 2) | (2 << 4) | (2 << 6));
   assert.equal(bytes[3], 4 | 8 | 128);
   assert.equal(bytes[4], 17);
-  assert.equal(bytes[5], 1);
-  assert.deepEqual(unpackCarPrefs(bytes), sample);
+  assert.equal(bytes[5], 1 | 4 | 8 | 16 | 64 | 128);
+  assert.deepEqual(unpackCarPrefs(bytes, true), sample);
   assert.equal(unpackCarPrefs(new Uint8Array(12)), null); // version 0 invalid
-  assert.deepEqual(diffCarPrefs(sample, { ...sample, bright: 80, units: 1 }), ["bright", "units"]);
+  assert.deepEqual(diffCarPrefs(sample, { ...sample, bright: 80, units: 1, avoidTolls: false }), ["bright", "units", "avoidTolls"]);
 });
 
 test("Connect QR parser, CS1 stacked assembler, binary decoder & out-of-map bbox work end-to-end", () => {

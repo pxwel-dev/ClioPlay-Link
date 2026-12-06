@@ -8,15 +8,24 @@
   <img src="./demo/clioplay-link-tour.gif" alt="ClioPlay Link v3.0 interactive tour — Navigate mini-map and live itinerary rail, instant CLP3 send, Places sync, Driving Insights, Car Settings, Carminat Day theme, and Arabic RTL" width="320">
 </p>
 
-## Highlights in v3.0
+## Highlights in v4.0
 
+- **GPX & KML Scenic Drive Importer (up to 24 stops & silent via-points):** Import `.gpx` or `.kml` scenic loops directly on your phone; curvature-weighted Douglas-Peucker simplification automatically shapes up to 22 silent via-points plus start/destination, with one-tap **Reverse**, **Export GPX**, and a **Saved Scenic Drives** library.
+- **Live weather & Tap-to-Block over Bluetooth:** Open-Meteo supplies current weather and hazards. Mark a closed road on the mini-map and send it to the car to route around it.
+- **Trip Receipts Log (Shutdown QR Sync):** Scan ClioPlay's end-of-trip QR screen to save completed trip receipts (distance, duration, moving time, average/max speed, destination) into your phone's Car tab log.
 - **Three clean tabs (`Navigate · Places · Car`):**
-  - **Navigate:** Unified Omnibox (free OpenStreetMap search + Google/Apple/CoMaps/Waze/OSM link & coordinate parser + instant local matches), 60 fps zero-dependency Canvas Mini-Map with drag-to-nudge pin and pre-drive map-coverage check, Carminat-style vertical itinerary progress rail with live phone GPS position, offline 2-opt stop optimiser, and compact remote Cancel Route / Skip Stop controls.
+  - **Navigate:** Unified Omnibox (free OpenStreetMap search + Google/Apple/CoMaps/Waze/OSM link & coordinate parser + instant local matches), 60 fps zero-dependency Canvas Mini-Map with drag-to-nudge pin, Tap-to-Block closures, scenic via-points and pre-drive map-coverage check, Carminat-style vertical itinerary progress rail with live phone GPS position, offline 2-opt stop optimiser, Scenic Drive importer, Live Weather & Road card, and remote Cancel Route / Skip Stop controls.
   - **Places:** Symmetrical **↑ Sync to Car** & **↓ Sync from Car**, Where I Parked (with Walk Back directions), pinned **Home & Work** cards, **Saved** (with `Phone only` pending-sync dots), **Trip Presets**, and **Recent** sends.
-  - **Car:** Head-Unit status hero with live Link Ping & smart update badge, **`mobility.h` / `mobility_ml.h` Driving Insights** visualiser (odometer totals, 7-day & 24h driving rhythm, learned road-class & cold-weather pace, top places & slowdown hotspots), full **18-field Car Settings (`prefs.ini`)** editor with sticky `Apply N changes to Car` bar, 1-tap Restore Full Profile, 1-file JSON Backup & Restore, and OS-specific Share from Maps setup.
-- **Instant Bidirectional `CLP3` Bluetooth Link:** Confirmed ~0.3 s delivery via AVRCP `ACK`/`NACK` on ClioPlay v3.0, with automatic fallback to timed `CLP2` windows on ClioPlay v2.2.x.
-- **Zero-Menu Optical QR Sync:** Tap **Sync from Car** to pop up a compact frosted-glass QR pill right on ClioPlay's map screen and transfer your car's favourites, active trip, recents, settings, map coverage and driving insights in ~2 seconds — powered by native `BarcodeDetector` on Android Chrome and a zero-dependency offline pure-JS QR decoder (`qr-decode.js`) on iOS Safari.
+  - **Car:** Head-Unit status hero with live Link Ping & smart update badge, **Driving Insights & Trip Receipts Log**, full **25-field Car Settings (`prefs.ini`)** editor (including Solar Dawn/Dusk, Headlight Night Mode, Avoid Motorways/Tolls/Ferries, Highway Lane Guidance, and Shutdown Trip Summary) with sticky `Apply N changes to Car` bar, 1-tap Restore Full Profile, 1-file JSON Backup & Restore, and OS-specific Share from Maps setup.
+- **Instant Bidirectional Bluetooth Link & Optical QR Sync:** Confirmed ~0.3 s delivery over Bluetooth AVRCP (`ACK`/`NACK`) with automatic legacy fallback, plus optical QR sync powered by native `BarcodeDetector` on Android Chrome and a zero-dependency offline pure-JS QR decoder (`qr-decode.js`) on iOS Safari.
 - **Exact ClioPlay Day/Night UI & 18 Languages:** Exact RGB565 Day & Night palettes from ClioPlay with `System / Dark / Light` themes, and full localisation across all **18 ClioPlay languages** (`en, fr, es, de, it, pt, nl, pl, tr, el, uk, ru, ar, zh-Hans, ja, ko, hi, he`) including native RTL (`dir="rtl"`) for Arabic and Hebrew.
+
+## Sync from Car
+
+In **Places**, tap **Sync from Car** to request the QR code from the head unit.
+ClioPlay can show it in driving mode or in **MAP**. Open Settings and MAP
+drawers close before the code appears. If **Trip Summary** is already open
+at power-off, scan its QR code to save the receipt in **Car → Trip Receipts**.
 
 ## Host & Test
 

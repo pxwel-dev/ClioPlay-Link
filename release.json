@@ -1,12 +1,13 @@
 {
-  "version": "3.0.2",
-  "title": "ClioPlay 3.0.2 Bug-Fix Release",
+  "version": "4.0.0",
+  "title": "ClioPlay 4.0.0 Major Release",
   "features": [
-    "Fixed Sync from Car QR pill closing immediately after Frame 0 was scanned due to an unsigned timestamp underflow on the head unit.",
-    "Pipelined optical QR scanner ACKs immediately when the next frame is scanned before the prior Bluetooth ACK returns, cutting full multi-frame sync time.",
-    "Floating Sync from Car QR pill sits clear of active Turn and Next-Turn HUD directions and holds Frame 0 still until ClioPlay Link confirms the first scan.",
-    "Crisper V5 (37x37) QR sync frames paired with HD reticle scanning, upgraded offline QR decoder, and faster AVRCP metadata polling during active QR sync."
+    "Automatic Route Preview with up to 3 route alternatives and Avoid Motorways / Tolls / Ferries options.",
+    "True Astronomical Solar Dawn/Dusk & CAN headlight-driven instant tunnel Night mode, plus sleek centred inset turn chevrons.",
+    "Along-route POI search ('On my route') and optional OEM country-coloured highway signboards & lane guidance (guidance.cpg).",
+    "Shutdown-initiated Trip Summary screen with one-scan QR sync into ClioPlay Link's Trip Receipts Log.",
+    "GPX / KML Scenic Drive importer (up to 24 silent via-points) plus global Open-Meteo live weather & Tap-to-Block road closures over Bluetooth."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v3.0.2",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.0.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/README.md#updating-an-existing-install"
 }

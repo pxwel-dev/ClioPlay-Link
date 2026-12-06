@@ -1,4 +1,4 @@
-const CACHE = "clioplay-link-3.0.2";
+const CACHE = "clioplay-link-4.0.0-closures";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js", "./parser.js", "./short-links.js",
   "./protocol.js", "./qr-sync.js", "./qr-decode.js", "./qr-scanner.js", "./transport.js",
   "./mini-map.js", "./trip-rail.js", "./insights.js", "./i18n.js",
+  "./gpx-import.js", "./live-road.js",
   "./places-store.js", "./trip-store.js", "./release-notice.js", "./release.json",
   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",

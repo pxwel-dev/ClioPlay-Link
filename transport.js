@@ -2,7 +2,7 @@ import { buildPacket } from "./parser.js";
 import {
   buildClp3Dest, buildClp3Prefs, buildClp3Fave, buildClp3Cancel,
   buildClp3SkipStop, buildClp3Clock, buildClp3QrStart, buildClp3QrAck,
-  buildClp3QrDone, buildClp3Ping
+  buildClp3QrDone, buildClp3Ping, buildClp3Weather, buildClp3Incident, buildClp3ClearIncidents
 } from "./protocol.js";
 import { buildTripPackets, buildClp3TripPackets } from "./trip-store.js";
 
@@ -470,6 +470,27 @@ export class ClioTransport {
       this.busy = false;
       this.closeSession();
     }
+  }
+
+  async sendLiveRoad({ weather = null, incidents = [], clearFirst = false } = {}) {
+    return this._runBurst(async () => {
+      const packets = [];
+      if (weather) packets.push(buildClp3Weather(weather, this.nextSeq()));
+      const closures = Array.isArray(incidents) ? incidents.slice(0, 8) : [];
+      if (clearFirst || closures.length) packets.push(buildClp3ClearIncidents(this.nextSeq()));
+      for (let i = 0; i < closures.length; i++) {
+        packets.push(buildClp3Incident(closures[i], i, this.nextSeq()));
+      }
+      if (!packets.length) return { ok: true, status: "empty", sent: 0 };
+      await this._openSession(packets[0], Math.max(8, packets.length * 4));
+      let sent = 0;
+      for (const pkt of packets) {
+        if (this.cancelled) break;
+        const res = await this._sendOne(pkt, { ackTimeoutMs: 1400 });
+        if (res.status === "ack") sent++;
+      }
+      return { ok: sent > 0, status: sent === packets.length ? "ack" : "partial", sent, total: packets.length };
+    });
   }
 
   async _waitTimed(ms, onProgress) {

@@ -10,11 +10,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ClioPlay Link">
-  <link rel="manifest" href="./manifest.webmanifest?v=3.0.2">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=3.0.2">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=3.0.2">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3.0.2">
-  <link rel="stylesheet" href="./styles.css?v=3.0.2">
+  <link rel="manifest" href="./manifest.webmanifest?v=4.0.0">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4.0.0">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.0.0">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4.0.0">
+  <link rel="stylesheet" href="./styles.css?v=4.0.0">
   <title>ClioPlay Link</title>
 </head>
 <body>
@@ -150,7 +150,7 @@
         <section id="miniMapCard" class="surface map-card" hidden>
           <canvas id="miniMapCanvas" class="mini-map-canvas"></canvas>
           <div class="map-overlay-bar">
-            <span class="map-hint-pill" data-i18n="map_drag_hint">Drag pin or tap map to adjust</span>
+            <span id="mapHintPill" class="map-hint-pill" data-i18n="map_drag_hint">Drag pin or tap map to adjust</span>
             <button id="mapFitButton" class="map-fit-btn" type="button" aria-label="Fit map">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
@@ -206,15 +206,54 @@
           <div class="trip-header">
             <div class="trip-title-wrap">
               <h2 id="tripHeading" data-i18n="trip_heading">Itinerary</h2>
-              <span id="tripCountPill" class="value-pill">0 / 10</span>
+              <span id="tripCountPill" class="value-pill">0 / 24</span>
             </div>
             <div class="trip-header-actions">
               <button id="optimiseTripButton" class="chip-button" type="button" hidden data-i18n="trip_optimise">Optimise</button>
+              <button id="reverseTripButton" class="chip-button" type="button" hidden data-i18n="scenic_reverse">Reverse</button>
+              <button id="exportGpxButton" class="chip-button" type="button" hidden data-i18n="scenic_export_gpx">Export GPX</button>
               <button id="savePresetButton" class="chip-button" type="button" data-i18n="trip_save_preset">Save preset</button>
               <button id="clearTripButton" class="chip-button chip-danger" type="button" data-i18n="btn_clear">Clear</button>
             </div>
           </div>
           <ol id="tripList" class="trip-rail-list"></ol>
+        </section>
+
+        <!-- Scenic Drive / GPX & KML Importer -->
+        <section id="scenicCard" class="surface scenic-card" aria-labelledby="scenicHeading">
+          <div class="trip-header">
+            <div class="trip-title-wrap">
+              <h2 id="scenicHeading" data-i18n="scenic_heading">Scenic drive (GPX / KML)</h2>
+            </div>
+            <div class="trip-header-actions">
+              <input id="gpxFileInput" type="file" accept=".gpx,.kml,.xml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
+              <button id="importGpxButton" class="chip-button" type="button" data-i18n="scenic_import_btn">Import GPX / KML</button>
+            </div>
+          </div>
+          <p id="scenicSummary" class="scenic-summary" data-i18n="scenic_hint">Import a .gpx or .kml scenic drive — automatically simplified into up to 22 via-points for ClioPlay.</p>
+          <ul id="scenicDrivesList" class="insight-list" hidden></ul>
+        </section>
+
+        <!-- Live Weather & Road Closures (Open-Meteo and Tap-to-Block) -->
+        <section id="liveRoadCard" class="surface live-road-card" aria-labelledby="liveRoadHeading">
+          <div class="trip-header">
+            <div class="trip-title-wrap">
+              <h2 id="liveRoadHeading" data-i18n="live_road_heading">Live weather &amp; road</h2>
+            </div>
+            <div class="trip-header-actions">
+              <button id="refreshLiveRoadBtn" class="chip-button" type="button" data-i18n="live_refresh">Refresh</button>
+              <button id="blockRoadToggleBtn" class="chip-button" type="button" aria-pressed="false" data-i18n="live_block_road">Block road</button>
+            </div>
+          </div>
+          <div id="liveWeatherRow" class="live-weather-row">
+            <span id="liveWeatherPill" class="live-weather-pill" data-i18n="live_weather_idle">Choose a destination or GPS spot for live weather &amp; road closures.</span>
+            <div id="liveHazardBadges" class="live-hazard-badges" hidden></div>
+          </div>
+          <ul id="liveIncidentsList" class="insight-list live-inc-list" hidden></ul>
+          <div class="live-road-actions">
+            <button id="sendLiveRoadBtn" class="pill-action pill-action-primary" type="button" disabled data-i18n="live_send_btn">Send road updates</button>
+            <button id="clearIncidentsBtn" class="chip-button chip-danger" type="button" hidden data-i18n="live_clear_blocks">Clear closures</button>
+          </div>
         </section>
 
         <!-- Route / Stop Switch (single-destination mode only) -->
@@ -491,6 +530,41 @@
             <button id="prefDiversions" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
           </div>
 
+          <div class="setting-row" data-pref-key="autoSolar">
+            <span class="setting-label"><strong data-i18n="pref_auto_solar">Solar dawn &amp; dusk</strong></span>
+            <button id="prefAutoSolar" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+          </div>
+
+          <div class="setting-row" data-pref-key="autoLights">
+            <span class="setting-label"><strong data-i18n="pref_auto_lights">Headlight night mode</strong></span>
+            <button id="prefAutoLights" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+          </div>
+
+          <div class="setting-row" data-pref-key="avoidMotorways">
+            <span class="setting-label"><strong data-i18n="pref_avoid_motorways">Avoid motorways</strong></span>
+            <button id="prefAvoidMotorways" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="setting-row" data-pref-key="avoidTolls">
+            <span class="setting-label"><strong data-i18n="pref_avoid_tolls">Avoid tolls</strong></span>
+            <button id="prefAvoidTolls" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="setting-row" data-pref-key="avoidFerries">
+            <span class="setting-label"><strong data-i18n="pref_avoid_ferries">Avoid ferries</strong></span>
+            <button id="prefAvoidFerries" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="setting-row" data-pref-key="laneGuidance">
+            <span class="setting-label"><strong data-i18n="pref_lane_guidance">Highway lane guidance</strong></span>
+            <button id="prefLaneGuidance" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+          </div>
+
+          <div class="setting-row" data-pref-key="tripSummary">
+            <span class="setting-label"><strong data-i18n="pref_trip_summary">Shutdown trip summary</strong></span>
+            <button id="prefTripSummary" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+          </div>
+
           <div class="setting-row" data-pref-key="debug">
             <span class="setting-label"><strong data-i18n="pref_debug">Debug log</strong></span>
             <button id="prefDebug" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
@@ -634,6 +708,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
   <audio id="txAudio" playsinline preload="none"></audio>
 
-  <script type="module" src="./app.js?v=3.0.2"></script>
+  <script type="module" src="./app.js?v=4.0.0"></script>
 </body>
 </html>

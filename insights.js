@@ -4,9 +4,16 @@ import { formatDistance, formatDuration } from "./protocol.js";
  * Render the mobility.h + mobility_ml.h Driving Insights visualiser inside the Car tab.
  * Every place / hotspot / drive card is tappable to plot on the Mini-Map & route in 1 tap.
  */
-export function renderInsights(container, insights, { imperial = false, t, onPickPoint } = {}) {
+function formatSpeedFromMph10(mph10, imperial) {
+  if (!Number.isFinite(mph10) || mph10 <= 0) return "";
+  if (imperial) return `${Math.round(mph10 / 10)} mph`;
+  return `${Math.round((mph10 * 1.60934) / 10)} km/h`;
+}
+
+export function renderInsights(container, insights, { imperial = false, tripLog = [], t, onPickPoint } = {}) {
   if (!container) return;
-  if (!insights || !insights.journeyCount) {
+  const hasLog = Array.isArray(tripLog) && tripLog.length > 0;
+  if ((!insights || !insights.journeyCount) && !hasLog) {
     container.replaceChildren();
     const empty = document.createElement("div");
     empty.className = "insights-empty";
@@ -16,6 +23,50 @@ export function renderInsights(container, insights, { imperial = false, t, onPic
   }
 
   container.replaceChildren();
+
+  // 0. Synced Trip Receipts Log (from ClioPlay v4.0 shutdown/on-demand QR TLV 0x05)
+  if (hasLog) {
+    const sec = document.createElement("div");
+    sec.className = "insight-block";
+    const h = document.createElement("h4");
+    h.textContent = t("insights_recent_drives");
+    sec.appendChild(h);
+    const ul = document.createElement("ul");
+    ul.className = "insight-list";
+    for (const tr of tripLog.slice(0, 10)) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "insight-row-btn";
+      const left = document.createElement("div");
+      left.className = "insight-drive-copy";
+      const strong = document.createElement("strong");
+      strong.textContent = tr.name || (tr.hasCoords ? `${tr.endLat.toFixed(4)}, ${tr.endLon.toFixed(4)}` : t("insights_recent_drives"));
+      const sub = document.createElement("small");
+      const when = tr.endMs
+        ? new Date(tr.endMs).toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+        : "";
+      const avg = formatSpeedFromMph10(tr.avgMph10, imperial);
+      const top = formatSpeedFromMph10(tr.maxMph10, imperial);
+      const spd = avg ? (top ? `${avg} · max ${top}` : avg) : "";
+      sub.textContent = [when, formatDistance(tr.distM, imperial), formatDuration(tr.durS), spd].filter(Boolean).join(" · ");
+      left.append(strong, sub);
+      btn.appendChild(left);
+      if (tr.hasCoords) {
+        btn.addEventListener("click", () => onPickPoint?.({
+          lat: tr.endLat, lon: tr.endLon,
+          name: tr.name || `${tr.endLat.toFixed(4)}, ${tr.endLon.toFixed(4)}`,
+          kind: "place"
+        }));
+      }
+      li.appendChild(btn);
+      ul.appendChild(li);
+    }
+    sec.appendChild(ul);
+    container.appendChild(sec);
+  }
+
+  if (!insights || !insights.journeyCount) return;
 
   // 1. Odometer Glass Grid (4 KPI tiles)
   const kpiGrid = document.createElement("div");

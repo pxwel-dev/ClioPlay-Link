@@ -1,5 +1,19 @@
 # ClioPlay Link changes
 
+## 5 December 2026 — ClioPlay Link v4.0.0 Major Release
+
+- **GPX / KML Scenic Drive Importer (`gpx-import.js`, `trip-store.js`, `trip-rail.js`, `mini-map.js`):**
+  - Client-side `.gpx` and `.kml` import with curvature-weighted Douglas-Peucker simplification into up to 22 silent shaping via-points + start/finish (`TRIP_MAX = 24`), one-tap **Reverse**, **Export GPX**, subtle via-point mini-map pins & itinerary rail styling, and a persistent **Saved Scenic Drives** library.
+  - Extended `CLP3:T` transfer with via-point flag bit 8 for seamless silent advance on ClioPlay v4.0.
+- **Global Live Weather & Road Closures (`live-road.js`, `protocol.js`, `transport.js`, `mini-map.js`):**
+  - Zero-key global **Open-Meteo** weather & automotive hazard detection (ice, fog, heavy rain, snow, high winds, storm) with `CLP3:W` Bluetooth transfer and silent piggybacking on route sends.
+  - **Tap-to-Block** pins a manual road closure on the map and sends it to the car over Bluetooth. **Clear closures** also clears the car when connected.
+- **Shutdown Trip Receipts Log (`qr-sync.js`, `insights.js`, `app.js`):**
+  - Decodes `CS1` **`TLV 0x05`** trip receipts from ClioPlay's shutdown/standby QR screen and persists up to 30 deduplicated trip receipts in the Car tab even when Driving History learning is off.
+- **25-Field v4.0 Car Settings Sync & 18-Language Parity (`protocol.js`, `index.html`, `app.js`, `locales/*.json`):**
+  - Extended the 12-byte packed `CLP3:P` / `CS1` car settings codec (100% v3.0.2 backwards-compatible) with all 7 new v4.0 toggles: Solar Dawn & Dusk, Headlight Night Mode, Avoid Motorways/Tolls/Ferries, Highway Lane Guidance, and Shutdown Trip Summary across all 18 languages.
+  - Updated `release.json` to **ClioPlay 4.0.0**, precached `gpx-import.js` and `live-road.js` in `sw.js` (`clioplay-link-4.0.0-closures`), and added `tests/v40-features.test.mjs`.
+
 ## 28 November 2026 — ClioPlay Link v3.0.2 Bug-Fix Release
 
 - **Pipelined Optical QR Sync ACKs (`qr-scanner.js`):**
@@ -19,13 +33,8 @@
 
 ## 28 November 2026 — ClioPlay Link v3.0.0 Ecosystem Redesign
 
-<<<<<<< Updated upstream
-- **Rebrand & Exact Carminat Glass UI (`index.html`, `styles.css`, `manifest.webmanifest`, `app.js`):**
-  - Rebranded from ClioPlay Send to **ClioPlay Link** while preserving the existing GitHub Pages URL (`https://pxwel-dev.github.io/ClioPlay-Send/`) and all existing iOS Shortcuts & bookmarks.
-=======
 - **Exact Carminat Glass UI (`index.html`, `styles.css`, `manifest.webmanifest`, `app.js`):**
-  - Launched **ClioPlay Link** (`https://pxwel-dev.github.io/ClioPlay-Link/`) with relative asset/PWA paths so both GitHub Pages hosting and local testing work identically.
->>>>>>> Stashed changes
+  - Launched **ClioPlay Link** with relative asset/PWA paths so both GitHub Pages hosting and local testing work identically while preserving existing bookmarks and iOS Shortcuts.
   - Exact ClioPlay `clio040.c` RGB565 Day & Night palettes, frosted-glass surfaces (`hud_glass.h` 1 px specular top rim), `System / Dark / Light` theme selector, and model-neutral 3-tab bottom bar (**Navigate · Places · Car**).
 - **Bidirectional `CLP3` Bluetooth Transport (`protocol.js`, `transport.js`):**
   - Instant AVRCP `nexttrack` (`ACK`) / `previoustrack` (`NACK`) delivery confirmation (~0.3 s/packet) with automatic fallback to ClioPlay v2.2 timed windows.
