@@ -1,12 +1,13 @@
 {
-  "version": "4.0.2",
-  "title": "ClioPlay 4.0.2",
+  "version": "4.1.1",
+  "title": "ClioPlay 4.1.1",
   "features": [
-    "ClioPlay Link now has four tabs: Navigate, Places, Car and Settings.",
-    "Auto Night reacts instantly to headlights and follows the solar or custom schedule when they turn off.",
-    "Usual Parking and Usual Stop open an on-map route comparison with live ETAs.",
-    "Works with existing 2.1.8–4.0.1 maps, saved driving history, favourites and settings."
+    "Menus, drawers and Trips Preview HUD animations now play first before map camera transitions, making navigation menus feel much faster.",
+    "Opt-in Fast wake in Settings → System uses Suspend-to-RAM for faster restarts, with a configurable 15m–7d Sleep timeout to protect the battery.",
+    "BT CTRL now persists across menus and modals and resumes automatically on the driving map when Bluetooth audio is active.",
+    "Streamlined Renault console controls: DEST opens Explore, INFO toggles BT CTRL and REPEAT toggles the GPS HUD.",
+    "Works with existing 2.1.8–4.1.0 maps, saved driving history, favourites and settings."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.0.2",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.1.1",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }

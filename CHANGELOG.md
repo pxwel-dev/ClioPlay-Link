@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.1.1
+
+- Updated the in-app release notice (`release.json`) for **ClioPlay 4.1.1**, covering HUD-first menu/Trips Preview animations, opt-in Fast wake with Sleep timeout, persistent BT CTRL, streamlined Renault console controls and 2.1.8–4.1.0 map compatibility.
+- Bumped the service worker cache (`clioplay-link-4.1.1`) and asset query strings (`?v=4.1.1`) so installed PWAs refresh cleanly.
+
 ## ClioPlay Link v4.0.2
 
 - Link now has four tabs. **Navigate** is for planning and sending trips. **Places** lists **Saved**, **Recent** and **Presets** in that order. **Car** brings sync, driving insights and trip receipts together.
