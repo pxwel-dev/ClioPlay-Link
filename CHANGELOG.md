@@ -2,7 +2,8 @@
 
 ## ClioPlay Link v4.2.0
 
-- Updated the in-app release notice for **ClioPlay 4.2.0** with Fast wake, earlier map display, the Explore transition, simpler route confirmation and the slimmer compass.
+- Updated the in-app release notice for **ClioPlay 4.2.0** with Fast wake, earlier map display, Debug-only wake diagnostics, smoother Explore transitions, the slimmer compass and the final Trips Preview controls.
+- The notice explains persistent alternatives, independent confirmed-route underlines, OK to apply without leaving, MAP/BACK to return to driving and removal of the normal Start / Update button.
 - Updated the service worker cache and asset versions so installed copies pick up the new notice.
 
 ## ClioPlay Link v4.1.1

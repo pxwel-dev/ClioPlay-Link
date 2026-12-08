@@ -2,12 +2,14 @@
   "version": "4.2.0",
   "title": "ClioPlay 4.2.0",
   "features": [
-    "Fast wake resumes an active trip after a short sleep and shows the map while vehicle services reconnect.",
-    "The parked map appears earlier on both cold boot and Fast wake.",
-    "Explore transitions draw complete frames before switching on supported Carminat displays, reducing screen tearing.",
-    "Press OK on a route choice in Trips Preview to apply the whole itinerary.",
-    "The GPS compass has a slimmer needle in the full dial and compact badge.",
-    "Works with existing 2.1.8–4.1.1 maps, saved trips, driving history, favourites and settings."
+    "Fast wake resumes the active trip after a short sleep, with a themed splash while the SD card remounts.",
+    "The parked map appears earlier on cold boot and Fast wake, while audio and vehicle services reconnect. Wake diagnostics are now limited to Debug mode.",
+    "Trips Preview keeps up to three available route alternatives for both the next stop and upcoming stops.",
+    "The magenta underline marks the confirmed route, independently of the highlighted option. Press OK to apply your choices without leaving the preview.",
+    "Return to driving using MAP or BACK. The redundant Start / Update button is gone from normal previews; hands-free phone-start countdowns remain available.",
+    "Explore transitions display complete camera frames on supported Carminat units, reducing screen tearing.",
+    "The GPS compass has a slimmer needle in both the full dial and compact badge.",
+    "Works with existing Global maps from 2.1.8–4.1.1 and preserves saved trips, driving history, places, settings and Bluetooth pairings."
   ],
   "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.2.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
