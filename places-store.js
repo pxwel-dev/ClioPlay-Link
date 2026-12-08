@@ -1,3 +1,4 @@
+import { validAppearance } from "./appearance.js";
 import { validCoords, sanitiseAvrcpName } from "./parser.js";
 import { DEFAULT_CAR_PREFS, normaliseCarPrefs } from "./protocol.js";
 
@@ -255,7 +256,8 @@ export function buildBackupPayload(storage) {
     exportedAt: new Date().toISOString(),
     savedPlaces: loadPlaces(storage, SAVED_KEY, SAVED_MAX),
     presets: loadPresets(storage),
-    carPrefs: loadCarState(storage).carPrefs
+    carPrefs: loadCarState(storage).carPrefs,
+    appearance: loadCarState(storage).appearance || null
   };
 }
 
@@ -275,5 +277,6 @@ export function restoreBackupPayload(storage, rawText) {
     carState.carPrefs = normaliseCarPrefs(parsed.carPrefs);
     saveCarState(storage, carState);
   }
+  if(validAppearance(parsed.appearance)){carState.appearance=parsed.appearance;carState.appearanceBase=null;carState.appearanceConflict=false;saveCarState(storage,carState);}
   return { savedPlaces: saved, presets, carState };
 }

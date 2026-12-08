@@ -46,3 +46,7 @@ node --test tests/*.test.mjs
 ```
 
 Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
+
+## Personalisation (v4.3 development)
+
+Use Settings → Car → Personalisation for appearance and HUD layout. Scan Sync from Car before applying a palette. A newer car-side edit is never overwritten automatically. The same profile drives Link and the head unit; map colours remain independent.

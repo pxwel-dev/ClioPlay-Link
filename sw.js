@@ -1,4 +1,4 @@
-const CACHE = "clioplay-link-4.2.0";
+const CACHE = "clioplay-link-4.3-dev";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",
@@ -9,7 +9,7 @@ const ASSETS = [
   "./protocol.js", "./qr-sync.js", "./qr-decode.js", "./qr-scanner.js", "./transport.js",
   "./mini-map.js", "./trip-rail.js", "./insights.js", "./i18n.js",
   "./gpx-import.js", "./weather.js",
-  "./places-store.js", "./trip-store.js", "./release-notice.js", "./release.json",
+  "./places-store.js", "./trip-store.js", "./release-notice.js", "./release.json", "./appearance.js", "./appearance-editor.js",
   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
   ...LOCALES.map(code => `./locales/${code}.json`)

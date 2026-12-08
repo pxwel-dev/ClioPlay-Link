@@ -1537,3 +1537,34 @@ details[open] > summary .accordion-chevron {
 @media (prefers-reduced-motion: reduce) {
   .nav-tab, .send-dock, .send-button, .segmented-tab { transition: none; }
 }
+
+/* Personalisation: existing ClioPlay glass geometry and controls, new colour roles. */
+:root[data-custom-appearance="1"] .bottom-nav-inner,
+:root[data-custom-appearance="1"] .send-dock.is-docked {background:color-mix(in srgb,var(--hud-glass) 88%,transparent)}
+:root[data-custom-appearance="1"] .nav-tab.selected {background:var(--active-bg);color:var(--active-ink)}
+:root[data-custom-appearance="1"] .nav-tab.selected svg {color:var(--active-ink)}
+:root[data-custom-appearance="1"] .nav-tab.selected::after {content:"";position:absolute;bottom:2px;inset-inline:20%;height:2px;border-radius:2px;background:var(--selection-line)}
+:root[data-custom-appearance="1"] :is(.bar-pill-accent,.pill-action-accent,.release-links a.release-primary) {color:var(--accent-ink)}
+:root[data-custom-appearance="1"] .send-button:not(.sending):not(.sent) {background:var(--cyan);color:var(--accent-ink)}
+.appearance-editor {display:grid;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--border)}
+.ap-controls {display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:650;font-size:13px}
+.ap-controls select {max-width:55%;min-height:38px;background:var(--panel2);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:6px 8px}
+.ap-mode {display:flex;gap:4px;background:var(--panel2);border-radius:12px;padding:4px}
+.ap-mode button {flex:1;border-radius:9px;padding:9px;color:var(--muted);font-weight:600}
+.ap-mode button.selected {background:var(--active-bg);color:var(--active-ink)}
+.ap-preview {border-radius:16px;padding:12px;display:grid;gap:9px;background:repeating-linear-gradient(33deg,#aebac1 0 2px,#cbd4d8 2px 15px);border:1px solid var(--border)}
+.ap-preview-hud,.ap-preview-menu {padding:9px;border-radius:12px;border:1px solid var(--ap-border);color:var(--ap-text);backdrop-filter:blur(12px)}
+.ap-preview-hud {display:flex;justify-content:space-between;background:color-mix(in srgb,var(--ap-hud) 88%,transparent);font-weight:650}
+.ap-preview-hud span+span {color:var(--ap-accent)}
+.ap-preview-menu {display:grid;gap:7px;background:color-mix(in srgb,var(--ap-menu) 88%,transparent)}
+.ap-preview-menu small {color:var(--ap-muted)}
+.ap-preview-tabs {display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.ap-preview-tabs span {position:relative;padding:8px 2px;text-align:center;border-radius:5px;color:var(--ap-muted);font-size:13px}
+.ap-preview-tabs .confirmed {color:var(--ap-text)}
+.ap-preview-tabs .confirmed::after {content:"";position:absolute;height:2px;bottom:2px;inset-inline:6px;background:var(--ap-line);border-radius:2px}
+.ap-preview-tabs .focused {background:var(--ap-focus);color:var(--ap-focus-text)}
+.ap-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ap-field {display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;min-width:0;min-height:42px;padding:4px 6px;border:1px solid var(--border);border-radius:9px}
+.ap-field input {width:36px;height:34px;padding:1px;border:0;background:transparent;flex-shrink:0;cursor:pointer}
+.ap-actions {display:flex;flex-wrap:wrap;gap:5px}.ap-actions[hidden]{display:none}.ap-actions button {flex:1;min-height:38px}.ap-actions button:disabled {opacity:.45}
+.ap-status {margin:0;color:var(--muted);font-size:12px}.ap-status.invalid{color:var(--warn)}
