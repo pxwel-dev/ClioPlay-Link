@@ -1,3 +1,4 @@
+import { unpackAppearance } from "./appearance.js";
 import { crc16CcittBytes, unpackCarPrefs, diffCarPrefs, normaliseCarPrefs } from "./protocol.js";
 import { samePlace } from "./places-store.js";
 
@@ -155,7 +156,8 @@ export function decodeSyncBundle(bytes) {
     activeTrip: null,
     recents: [],
     insights: null,
-    lastTrip: null
+    lastTrip: null,
+    appearance: null
   };
 
   let pos = 29;
@@ -288,6 +290,10 @@ export function decodeSyncBundle(bytes) {
         learnedRoads, learnedParking, learnedStops, learnedHazards,
         brightDay, brightNight, topPlaces, hazards, recentDrives
       };
+    } else if (tag === 0x06) {
+      if (out.appearance) return null;
+      out.appearance = unpackAppearance(sec);
+      // An unsupported appearance section never invalidates legacy data.
     } else if (tag === 0x05 && blen >= 38) {
       const fl = sec[0];
       const distM = sv.getUint32(1, true);

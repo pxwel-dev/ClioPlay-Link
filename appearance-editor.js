@@ -1,0 +1,216 @@
+import {
+  ROLES, PRESETS, CUSTOM_PRESET, preset, presetIndex, toHex, fromHex, validAppearance,
+  equalAppearance, cloneAppearance, appearanceIssues, focusNeedsMark, previewColours
+} from "./appearance.js";
+
+export function mountAppearanceEditor(root, { getState, change, send, scan, t }) {
+  if (!root) return { render() {} };
+  const tr = (key, args) => t("ap_" + key, args);
+  const labels = [];
+  function element(tag, parent, className) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    parent.append(node);
+    return node;
+  }
+  function label(node, key) {
+    labels.push([node, key]);
+    return node;
+  }
+  function button(parent, key, className) {
+    const node = element("button", parent, className);
+    node.type = "button";
+    return label(node, key);
+  }
+
+  const switches = element("div", root, "ap-switches");
+  const modeGroup = element("div", switches, "ap-mode");
+  modeGroup.setAttribute("role", "group");
+  const modeButtons = ["Day", "Night"].map(key => button(modeGroup, key));
+  const viewGroup = element("div", switches, "ap-mode");
+  viewGroup.setAttribute("role", "group");
+  const viewButtons = ["Driving", "Route preview"].map(key => button(viewGroup, key));
+
+  const figure = element("figure", root, "ap-preview-figure");
+  const preview = element("div", figure, "ap-preview");
+  preview.setAttribute("role", "img");
+  const instruments = element("div", preview, "ap-preview-instruments");
+  const statusPill = element("span", instruments, "ap-preview-status");
+  const btIcon = element("span", statusPill, "ap-preview-bt");
+  btIcon.textContent = "BT";
+  const statusCaption = label(element("span", statusPill), "Navigation");
+  const clock = element("span", instruments, "ap-preview-clock");
+  clock.textContent = "13:35";
+  const temperature = element("span", clock);
+  temperature.textContent = "18°C";
+  temperature.setAttribute("aria-hidden", "true");
+  const dock = element("div", preview, "ap-preview-dock");
+  for (const [index, className] of ["confirmed", "focused", "muted"].entries()) {
+    element("span", dock, "ap-preview-" + className).textContent = `${index + 10} min`;
+  }
+  label(element("span", dock, "ap-preview-trip"), "Trip");
+  const driving = element("div", preview, "ap-preview-driving");
+  const speed = element("span", driving, "ap-preview-speed");
+  speed.textContent = "24";
+  element("span", speed, "ap-preview-speed-limit").textContent = "30";
+  const turn = element("span", driving, "ap-preview-turn");
+  element("span", turn).textContent = "↱";
+  element("span", turn).textContent = "200 m";
+  const credit = element("a", element("figcaption", figure, "ap-map-credit"));
+  credit.href = "https://www.openstreetmap.org/copyright";
+  credit.target = "_blank";
+  credit.rel = "noopener noreferrer";
+  credit.textContent = "© OpenStreetMap";
+
+  const presetGroup = element("div", root, "ap-presets");
+  presetGroup.setAttribute("role", "group");
+  const presetButtons = PRESETS.map((key, index) => {
+    const node = element("button", presetGroup, "ap-preset");
+    node.type = "button";
+    const swatches = element("span", node, "ap-swatches");
+    swatches.setAttribute("aria-hidden", "true");
+    const dots = [0, 4, 6].map(() => element("span", swatches));
+    label(element("span", node), key);
+    node.addEventListener("click", () => {
+      const custom = getState().appearanceCustom;
+      working = index === CUSTOM_PRESET ? cloneAppearance(custom) : preset(index, working.revision);
+      working.revision = source.revision;
+      render();
+    });
+    return { node, dots };
+  });
+
+  const advanced = element("details", root, "ap-advanced");
+  label(element("summary", advanced), "Edit colours");
+  const fields = element("div", advanced, "ap-fields");
+  const inputs = ROLES.map((key, index) => {
+    const row = element("label", fields, "ap-field");
+    label(element("span", row), key);
+    const input = element("input", row);
+    input.type = "color";
+    input.addEventListener("input", () => {
+      working.enabled = true;
+      working.colors[mode][index] = fromHex(input.value);
+      paint(false);
+    });
+    input.addEventListener("change", () => paint());
+    return input;
+  });
+  const reset = button(advanced, "Reset this palette", "ap-reset");
+  reset.addEventListener("click", () => {
+    working.colors[mode] = preset().colors[mode];
+    working.enabled = true;
+    paint();
+  });
+
+  const message = element("p", root, "ap-status");
+  message.setAttribute("role", "status");
+  const actions = element("div", root, "ap-actions");
+  const discard = button(actions, "Discard edits", "pill-action");
+  const save = button(actions, "Save on phone", "pill-action pill-action-primary");
+  const apply = button(actions, "Apply to car", "pill-action pill-action-accent");
+  const scanCar = button(actions, "Sync from Car", "pill-action");
+  scanCar.addEventListener("click", () => scan());
+  const conflict = element("div", root, "ap-actions");
+  const useCar = button(conflict, "Use car appearance", "pill-action");
+  const usePhone = button(conflict, "Keep phone appearance", "pill-action");
+
+  let mode = 0;
+  let view = 0;
+  let source, working;
+  function paint(updateInputs = true) {
+    const car = getState();
+    const issues = appearanceIssues(working);
+    const issue = issues.find(item => item.mode === mode) || issues[0];
+    const dirty = !equalAppearance(working, source);
+    const hasBase = validAppearance(car.appearanceBase);
+    const pending = hasBase ? !equalAppearance(source, car.appearanceBase) : source.enabled || car.appearanceUnpairedEdit;
+    const palette = previewColours(working, mode);
+
+    preview.dataset.palette = mode ? "night" : "day";
+    preview.toggleAttribute("data-top-swap", Boolean(car.carPrefs?.topSwap));
+    preview.toggleAttribute("data-bottom-swap", Boolean(car.carPrefs?.bottomSwap));
+    preview.toggleAttribute("data-focus-mark", working.enabled && focusNeedsMark(palette));
+    driving.hidden = view !== 0;
+    dock.hidden = view !== 1;
+    statusCaption.hidden = view !== 0;
+    preview.setAttribute("aria-label", tr("Dashboard preview"));
+    ["hud", "menu", "text", "muted", "focus", "focus-text", "accent", "line", "border"].forEach((name, i) =>
+      preview.style.setProperty("--ap-" + name, toHex(palette[i]))
+    );
+    const selected = presetIndex(working);
+    modeButtons.forEach((node, index) => node.setAttribute("aria-pressed", String(mode === index)));
+    viewButtons.forEach((node, index) => node.setAttribute("aria-pressed", String(view === index)));
+    presetButtons.forEach(({ node, dots }, index) => {
+      const profile = index === CUSTOM_PRESET
+        ? (selected === index ? working : car.appearanceCustom)
+        : preset(index);
+      node.hidden = !validAppearance(profile) && selected !== index;
+      node.disabled = index === CUSTOM_PRESET && !validAppearance(car.appearanceCustom);
+      node.setAttribute("aria-pressed", String(selected === index));
+      if (index === selected || validAppearance(profile)) {
+        const swatch = previewColours(profile, mode);
+        dots.forEach((dot, i) => { dot.style.backgroundColor = toHex(swatch[[0, 4, 6][i]]); });
+      }
+    });
+    inputs.forEach((input, index) => {
+      if (updateInputs) input.value = toHex(working.colors[mode][index]);
+      input.setAttribute("aria-invalid", String(issues.some(item => item.mode === mode && item.role === index)));
+    });
+
+    const busy = Boolean(car.appearanceSending);
+    save.hidden = discard.hidden = !dirty;
+    save.disabled = issues.length > 0 || busy;
+    apply.hidden = dirty || !hasBase || (!pending && !busy) || Boolean(car.appearanceConflict);
+    apply.disabled = busy || !pending;
+    scanCar.hidden = busy || dirty || (hasBase && car.appearanceStatus !== "Car rejected colours");
+    conflict.hidden = !car.appearanceConflict;
+    useCar.disabled = usePhone.disabled = busy;
+    message.classList.toggle("invalid", Boolean(issue || car.appearanceConflict || car.appearanceStatus));
+    if (issue?.type === "contrast") {
+      message.textContent = tr("Contrast detail", {
+        mode: tr(issue.mode ? "Night" : "Day"),
+        colour: tr(ROLES[issue.role]),
+        surface: tr(ROLES[issue.surface])
+      });
+    } else if (issue?.type === "glass") {
+      message.textContent = tr(issue.mode ? "Dark glass required" : "Light glass required");
+    } else {
+      message.textContent = tr(issue ? "Low contrast" : busy ? "Applying to car" :
+        car.appearanceConflict ? "Car appearance changed" : dirty ? "Unsaved edits" :
+          car.appearanceStatus || (!hasBase ? "Scan Sync from Car first" : pending ? "Pending sync" : "In sync"));
+    }
+  }
+
+  function render() {
+    const car = getState();
+    const profile = car.appearance || preset();
+    if (source !== profile) {
+      working = !working || equalAppearance(working, source) || equalAppearance(working, profile)
+        ? cloneAppearance(profile)
+        : { ...working, revision: profile.revision };
+      source = profile;
+    }
+    for (const [node, key] of labels) node.textContent = tr(key);
+    modeGroup.setAttribute("aria-label", tr("Preview theme"));
+    presetGroup.setAttribute("aria-label", tr("Appearance profile"));
+    viewGroup.setAttribute("aria-label", tr("Preview view"));
+    paint();
+  }
+
+  modeButtons.forEach((node, index) => node.addEventListener("click", () => { mode = index; paint(); }));
+  viewButtons.forEach((node, index) => node.addEventListener("click", () => { view = index; paint(); }));
+  save.addEventListener("click", () => { if (validAppearance(working)) change(cloneAppearance(working)); });
+  discard.addEventListener("click", () => { working = cloneAppearance(source); paint(); });
+  apply.addEventListener("click", () => send());
+  useCar.addEventListener("click", () => {
+    const profile = getState().appearanceBase;
+    if (validAppearance(profile)) {
+      working = cloneAppearance(profile);
+      change(cloneAppearance(profile), true);
+    }
+  });
+  usePhone.addEventListener("click", () => change(cloneAppearance(source), true));
+  render();
+  return { render };
+}

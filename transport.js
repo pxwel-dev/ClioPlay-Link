@@ -1,6 +1,6 @@
 import { buildPacket } from "./parser.js";
 import {
-  buildClp3Dest, buildClp3Prefs, buildClp3Fave, buildClp3Cancel,
+  buildClp3Dest, buildClp3Prefs, buildClp3Appearance, buildClp3Fave, buildClp3Cancel,
   buildClp3SkipStop, buildClp3Clock, buildClp3QrStart, buildClp3QrAck,
   buildClp3QrDone, buildClp3Ping, buildClp3Weather
 } from "./protocol.js";
@@ -359,7 +359,7 @@ export class ClioTransport {
     });
   }
 
-  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, weather = null, onProgress } = {}) {
+  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, weather = null, appearance = null, onProgress } = {}) {
     return this._runBurst(async () => {
       const packets = [];
       if (clearAllFaves) packets.push({ kind: "fave", packet: buildClp3Fave(4, 0, 0, "CLEAR", this.nextSeq()) });
@@ -372,6 +372,7 @@ export class ClioTransport {
       }
       if (prefs) packets.push({ kind: "prefs", packet: buildClp3Prefs(prefs, this.nextSeq()) });
       if (weather) packets.push({ kind: "weather", packet: buildClp3Weather(weather, this.nextSeq()) });
+      if (appearance) packets.push({ kind: "appearance", packet: buildClp3Appearance(appearance, this.nextSeq()) });
       if (!packets.length) return { ok: true, status: "noop", sent: 0 };
 
       await this._openSession(packets[0].packet, Math.max(10, packets.length * 2 + 4));
@@ -380,7 +381,9 @@ export class ClioTransport {
         if (this.cancelled) return { ok: false, status: "cancelled", sent };
         onProgress?.(i, packets.length);
         const res = await this._sendOne(packets[i].packet, { ackTimeoutMs: 1500, retryOnce: true });
-        if (res.status !== "ack") return { ok: false, status: res.status, sent };
+        if (res.status !== "ack") {
+          return { ok: false, status: res.status, sent, failedKind: packets[i].kind };
+        }
         sent++;
       }
       onProgress?.(packets.length, packets.length);

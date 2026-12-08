@@ -27,6 +27,20 @@ Use the same map to build a trip with several stops. Reorder them before sending
 
 **Settings** opens on **Car**, where you can change head-unit preferences such as the display, navigation and driving history. Switch to **App** for the phone's theme and language, backup and restore, or instructions for sharing destinations from Maps.
 
+## Personalise the display
+
+In **Settings → Car → Personalisation**, choose **Glacier**, **Amber** or
+**Amethyst**. Preview the driving HUD or route controls in Day and Night,
+including the pill order you’ve chosen. Open **Edit colours** to adjust a
+palette. Link points out any colours that are too close to read comfortably
+on the Carminat. Your last **Custom** palette stays available when you try
+another preset.
+
+**Save on phone** keeps the palette in Link. To use it on the Carminat, scan
+**Sync from Car** the first time and choose **Apply to car** while parked.
+If both devices have edits, Link asks which palette to keep.
+[ClioPlay personalisation guide](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md)
+
 ## What works offline
 
 Once Link has loaded, you can work with saved places, enter coordinates or import a GPX or KML file offline. Sending the trip uses Bluetooth. Online search, map tiles and weather need a connection, as do most short links when you first expand them. When weather is available, Link can include it in a destination, trip or **Sync to Car** transfer. [Weather by Open-Meteo](https://open-meteo.com/)

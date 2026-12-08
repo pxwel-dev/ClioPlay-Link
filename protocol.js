@@ -1,3 +1,4 @@
+import { packAppearance } from "./appearance.js";
 import { sanitiseAvrcpName, validCoords } from "./parser.js";
 
 export const ALBUM_ID = "CLIOPLAY-NAV";
@@ -105,6 +106,11 @@ export function buildClp3Fave(op, lat, lon, name, seq) {
   const lo = op === 4 ? 0 : coordInt(lon);
   if (op !== 4 && !validCoords(lat, lon)) throw new RangeError("Invalid coordinates");
   return signClp3(`CLP3:F:${op}:${la}:${lo}`, seq, op === 4 ? "CLEAR" : (name || "Saved place"));
+}
+
+export function buildClp3Appearance(appearance, seq) {
+  const hex = Array.from(packAppearance(appearance), b => b.toString(16).toUpperCase().padStart(2, "0")).join("");
+  return signClp3(`CLP3:A:${hex}`, seq, "Appearance v1");
 }
 
 export function buildClp3Prefs(prefs, seq) {

@@ -1,5 +1,15 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.3.0
+
+- **Settings → Car → Personalisation** now previews the driving HUD and route
+  choices in both themes. Choose Glacier, Amber or Amethyst, or edit your palette
+  with colour-specific contrast feedback. Link remembers the last custom palette.
+- **Save on phone** and **Apply to car** are separate. When the car rejects a
+  palette, Link can start a fresh scan to pick up its current appearance.
+- Backups include both the active and last custom palettes. Updated the offline
+  cache and the in-app release notice.
+
 ## ClioPlay Link v4.2.0
 
 - Updated the in-app release notice for **ClioPlay 4.2.0** with Fast wake, earlier map display, Debug-only wake diagnostics, smoother Explore transitions, the slimmer compass and the final Trips Preview controls.
