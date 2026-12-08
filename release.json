@@ -1,13 +1,16 @@
 {
-  "version": "4.1.1",
-  "title": "ClioPlay 4.1.1",
+  "version": "4.2.0",
+  "title": "ClioPlay 4.2.0",
   "features": [
-    "Menus, drawers and Trips Preview HUD animations now play first before map camera transitions, making navigation menus feel much faster.",
-    "Opt-in Fast wake in Settings → System uses Suspend-to-RAM for faster restarts, with a configurable 15m–7d Sleep timeout to protect the battery.",
-    "BT CTRL now persists across menus and modals and resumes automatically on the driving map when Bluetooth audio is active.",
-    "Streamlined Renault console controls: DEST opens Explore, INFO toggles BT CTRL and REPEAT toggles the GPS HUD.",
-    "Works with existing 2.1.8–4.1.0 maps, saved driving history, favourites and settings."
+    "Fast wake resumes the active trip after a short sleep, with a themed splash while the SD card remounts.",
+    "The parked map appears earlier on cold boot and Fast wake, while audio and vehicle services reconnect. Wake diagnostics are now limited to Debug mode.",
+    "Trips Preview keeps up to three available route alternatives for both the next stop and upcoming stops.",
+    "The magenta underline marks the confirmed route, independently of the highlighted option. Press OK to apply your choices without leaving the preview.",
+    "Return to driving using MAP or BACK. The redundant Start / Update button is gone from normal previews; hands-free phone-start countdowns remain available.",
+    "Explore transitions display complete camera frames on supported Carminat units, reducing screen tearing.",
+    "The GPS compass has a slimmer needle in both the full dial and compact badge.",
+    "Works with existing Global maps from 2.1.8–4.1.1 and preserves saved trips, driving history, places, settings and Bluetooth pairings."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.1.1",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.2.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }
