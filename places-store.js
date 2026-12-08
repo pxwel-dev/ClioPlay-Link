@@ -251,13 +251,15 @@ export function saveCarState(storage, state) {
 
 /* 1-File JSON Backup & Restore */
 export function buildBackupPayload(storage) {
+  const car = loadCarState(storage);
   return {
     schema: "clioplay-link-backup-v1",
     exportedAt: new Date().toISOString(),
     savedPlaces: loadPlaces(storage, SAVED_KEY, SAVED_MAX),
     presets: loadPresets(storage),
-    carPrefs: loadCarState(storage).carPrefs,
-    appearance: loadCarState(storage).appearance || null
+    carPrefs: car.carPrefs,
+    appearance: validAppearance(car.appearance) ? car.appearance : null,
+    appearanceCustom: validAppearance(car.appearanceCustom) ? car.appearanceCustom : null
   };
 }
 
@@ -275,8 +277,16 @@ export function restoreBackupPayload(storage, rawText) {
   const carState = loadCarState(storage);
   if (parsed.carPrefs && typeof parsed.carPrefs === "object") {
     carState.carPrefs = normaliseCarPrefs(parsed.carPrefs);
-    saveCarState(storage, carState);
   }
-  if(validAppearance(parsed.appearance)){carState.appearance=parsed.appearance;carState.appearanceBase=null;carState.appearanceConflict=false;saveCarState(storage,carState);}
+  if (validAppearance(parsed.appearance)) {
+    carState.appearance = parsed.appearance;
+    carState.appearanceBase = null;
+    carState.appearanceConflict = false;
+    carState.appearanceUnpairedEdit = true;
+  }
+  if (validAppearance(parsed.appearanceCustom) && parsed.appearanceCustom.enabled) {
+    carState.appearanceCustom = parsed.appearanceCustom;
+  }
+  saveCarState(storage, carState);
   return { savedPlaces: saved, presets, carState };
 }

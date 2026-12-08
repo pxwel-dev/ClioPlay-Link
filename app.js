@@ -1,4 +1,7 @@
-import { preset, validAppearance, equalAppearance, mergeAppearance, applyAppearance } from "./appearance.js";
+import {
+  CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
+  equalAppearance, mergeAppearance, applyAppearance
+} from "./appearance.js";
 import { mountAppearanceEditor } from "./appearance-editor.js";
 import { parseDestination, parseShareParams, sanitiseAvrcpName, validCoords } from "./parser.js";
 import { expandMapLink } from "./short-links.js";
@@ -131,8 +134,20 @@ function resolveDarkTheme() {
 }
 
 let appearanceEditor = null;
-function appearancePending() {const p=state.car.appearance,b=state.car.appearanceBase;return validAppearance(p) && (validAppearance(b)?!equalAppearance(p,b):p.enabled);}
-function renderAppearance() {appearanceEditor?.render();}
+let appearanceSending = false;
+let appearanceStatus = "";
+function appearancePending() {
+  const { appearance, appearanceBase } = state.car;
+  return validAppearance(appearance) && (validAppearance(appearanceBase)
+    ? !equalAppearance(appearance, appearanceBase) : appearance.enabled || Boolean(state.car.appearanceUnpairedEdit));
+}
+function rememberCustomAppearance() {
+  const { appearance } = state.car;
+  if (validAppearance(appearance) && presetIndex(appearance) === CUSTOM_PRESET) {
+    state.car.appearanceCustom = cloneAppearance(appearance);
+  }
+}
+function renderAppearance() { appearanceEditor?.render(); }
 function applyTheme() {
   const dark = resolveDarkTheme();
   document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -1369,11 +1384,8 @@ function renderCarTab() {
     }
   }
   const stickyBar = $("stickyApplyBar");
-  const showApply = car.snapshot ? changedSet.size > 0 || (appearancePending() && !!car.appearanceBase && !car.appearanceConflict) : false;
-  stickyBar.hidden = !showApply;
-  if (showApply) {
-    $("applyCarPrefsBtn").textContent = t("apply_changes_car", { n: changedSet.size + (appearancePending() && !!car.appearanceBase && !car.appearanceConflict ? 1 : 0) });
-  }
+  stickyBar.hidden = !car.snapshot || changedSet.size === 0;
+  if (!stickyBar.hidden) $("applyCarPrefsBtn").textContent = t("apply_changes_car", { n: changedSet.size });
 
   // 4. App Preferences
   $("appThemeSelect").value = state.appTheme;
@@ -1398,18 +1410,19 @@ function updateCarPref(key, value) {
   renderCarTab();
 }
 
-async function pushPendingDelta({ prefsOnly = false, fullRestore = false } = {}) {
+async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appearanceOnly = false } = {}) {
   if (!transport || !mediaSupported()) {
     showToast(t("status_unsupported"));
     return;
   }
+  if (appearanceSending) return;
   const delta = getDelta();
   const faveOps = [];
   if (fullRestore) {
     for (const p of state.savedPlaces) {
       faveOps.push({ op: p.role === "home" ? 1 : p.role === "work" ? 2 : 0, place: p });
     }
-  } else if (!prefsOnly) {
+  } else if (!prefsOnly && !appearanceOnly) {
     if (state.car.snapshot) {
       for (const item of delta.toAddOrRename) faveOps.push(item);
       for (const item of delta.toDelete) faveOps.push(item);
@@ -1419,34 +1432,60 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false } = {})
       }
     }
   }
-  const sendPrefs = fullRestore || delta.prefsDirty || (prefsOnly && !appearancePending());
-  const ap = appearancePending() && validAppearance(state.car.appearanceBase) && !state.car.appearanceConflict
-    ? {...state.car.appearance, revision:state.car.appearanceBase.revision} : null;
-  setBtStatus("sending", t("status_sending"));
-  const weather = await prepareWeatherForSend();
-  if (!faveOps.length && !sendPrefs && !weather && !ap) {
-    setBtStatus(transport?.clp3Confirmed ? "linked" : "ready", transport?.clp3Confirmed ? t("status_linked") : t("status_ready"));
-    showToast(t("car_in_sync"));
-    return;
+  const prefs = !appearanceOnly && (fullRestore || delta.prefsDirty)
+    ? normaliseCarPrefs(state.car.carPrefs) : null;
+  const ap = !prefsOnly && appearancePending() && validAppearance(state.car.appearanceBase) &&
+    !state.car.appearanceConflict
+    ? { ...cloneAppearance(state.car.appearance), revision: state.car.appearanceBase.revision }
+    : null;
+  if (appearanceOnly && !ap) return;
+  if (ap) {
+    appearanceSending = true;
+    appearanceStatus = "";
+    renderAppearance();
   }
+  setBtStatus("sending", t("status_sending"));
+  try {
+    const weather = appearanceOnly ? null : await prepareWeatherForSend();
+    if (!faveOps.length && !prefs && !weather && !ap) {
+      setBtStatus(transport.clp3Confirmed ? "linked" : "ready", t(transport.clp3Confirmed ? "status_linked" : "status_ready"));
+      showToast(t("car_in_sync"));
+      return;
+    }
+    const result = await transport.syncChanges({
+      faveOps,
+      clearAllFaves: fullRestore,
+      prefs,
+      appearance: ap,
+      weather,
+      onProgress: (done, total) => setBtStatus("sending", `${done}/${total}`)
+    });
+    if (!result.ok) {
+      setBtStatus("ready", t("status_ready"));
+      if (ap && result.failedKind === "appearance" && result.status === "nack") {
+        appearanceStatus = "Car rejected colours";
+      } else if (appearanceOnly) {
+        appearanceStatus = result.status === "busy" ? "Bluetooth is busy" : "No appearance reply";
+      } else {
+        showToast(t("appearance_sync_failed"));
+      }
+      if (appearanceStatus) showToast(t("ap_" + appearanceStatus));
+      return;
+    }
 
-  const res = await transport.syncChanges({
-    faveOps,
-    clearAllFaves: fullRestore,
-    prefs: sendPrefs ? state.car.carPrefs : null,
-    appearance: ap,
-    weather,
-    onProgress: (done, tot) => setBtStatus("sending", `${done}/${tot}`)
-  });
-  if (res.ok) {
     state.car.lastLinkAt = Date.now();
-    if(ap){const confirmed={...ap,revision:ap.revision+1};state.car.appearanceBase=confirmed;if(equalAppearance(state.car.appearance,ap))state.car.appearance=confirmed;state.car.appearanceConflict=false;}
-    if (faveOps.length || sendPrefs || fullRestore) {
+    if (ap) {
+      const confirmed = { ...ap, revision: ap.revision + 1 };
+      state.car.appearanceBase = confirmed;
+      if (equalAppearance(state.car.appearance, ap)) state.car.appearance = confirmed;
+      state.car.appearanceConflict = false;
+    }
+    if (faveOps.length || prefs || fullRestore) {
       state.car.snapshot = {
-        prefs: sendPrefs ? normaliseCarPrefs(state.car.carPrefs) : (state.car.snapshot?.prefs || normaliseCarPrefs(state.car.carPrefs)),
-        favourites: (!prefsOnly || fullRestore)
-          ? state.savedPlaces.map(p => ({ name: p.name, lat: p.lat, lon: p.lon }))
-          : (state.car.snapshot?.favourites || [])
+        prefs: prefs || state.car.snapshot?.prefs || normaliseCarPrefs(state.car.carPrefs),
+        favourites: prefsOnly
+          ? (state.car.snapshot?.favourites || [])
+          : state.savedPlaces.map(p => ({ name: p.name, lat: p.lat, lon: p.lon }))
       };
     }
     saveCarState(localStorage, state.car);
@@ -1454,11 +1493,17 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false } = {})
     renderWeather();
     renderPlaces();
     renderCarTab();
-    showToast(t("scanner_synced"));
+    showToast(t(appearanceOnly ? "ap_Colours applied" : "scanner_synced"));
     vibrate([12, 30, 12]);
-  } else {
+  } catch {
     setBtStatus("ready", t("status_ready"));
-    showToast("Could not reach ClioPlay over Bluetooth");
+    if (appearanceOnly) appearanceStatus = "No appearance reply";
+    showToast(t(appearanceOnly ? "ap_No appearance reply" : "appearance_sync_failed"));
+  } finally {
+    if (ap) {
+      appearanceSending = false;
+      renderAppearance();
+    }
   }
 }
 
@@ -1489,10 +1534,18 @@ async function applySyncBundle(bundle) {
   state.car.lastSyncAt = Date.now();
   state.car.carPrefs = normaliseCarPrefs(bundle.prefs);
   if(bundle.appearance){
-    const merged=mergeAppearance(state.car.appearance,state.car.appearanceBase,bundle.appearance);
-    state.car.appearance=merged.draft;state.car.appearanceBase=merged.base;state.car.appearanceConflict=merged.conflict;
+    const merged=mergeAppearance(state.car.appearance, state.car.appearanceBase, bundle.appearance, state.car.appearanceUnpairedEdit);
+    state.car.appearance = merged.draft;
+    state.car.appearanceBase = merged.base;
+    state.car.appearanceConflict = merged.conflict;
+    state.car.appearanceUnpairedEdit = false;
+    rememberCustomAppearance();
     applyTheme();
-  }else{state.car.appearanceBase=null;state.car.appearanceConflict=false;}
+  } else {
+    state.car.appearanceBase = null;
+    state.car.appearanceConflict = false;
+  }
+  appearanceStatus = "";
   state.car.insights = bundle.insights;
   if (bundle.lastTrip) {
     const prevLog = Array.isArray(state.car.tripLog) ? state.car.tripLog : [];
@@ -1586,12 +1639,27 @@ function handleIncomingUrlParams() {
 }
 
 async function init() {
-  if(!validAppearance(state.car.appearance))state.car.appearance=preset();
-  if(!validAppearance(state.car.appearanceBase))state.car.appearanceBase=null;
-  appearanceEditor=mountAppearanceEditor($("appearanceEditor"),{
-    getState:()=>state.car,
-    change:(draft,resolve=false)=>{state.car.appearance=draft;if(resolve)state.car.appearanceConflict=false;saveCarState(localStorage,state.car);applyTheme();renderCarTab();},
-    send:()=>pushPendingDelta({prefsOnly:true}),t
+  if (!validAppearance(state.car.appearance)) state.car.appearance = preset();
+  if (!validAppearance(state.car.appearanceBase)) state.car.appearanceBase = null;
+  if (!validAppearance(state.car.appearanceCustom)) {
+    state.car.appearanceCustom = null;
+    rememberCustomAppearance();
+  }
+  appearanceEditor = mountAppearanceEditor($("appearanceEditor"), {
+    getState: () => ({ ...state.car, appearanceSending, appearanceStatus }),
+    change: (draft, resolve = false) => {
+      state.car.appearance = draft;
+      state.car.appearanceUnpairedEdit = !validAppearance(state.car.appearanceBase);
+      if (resolve) state.car.appearanceConflict = false;
+      appearanceStatus = "";
+      rememberCustomAppearance();
+      saveCarState(localStorage, state.car);
+      applyTheme();
+      renderCarTab();
+    },
+    send: () => pushPendingDelta({ appearanceOnly: true }),
+    scan: () => scanner.open({ triggerCarPill: true }),
+    t
   });
   applyTheme();
   populateLanguageSelects();

@@ -381,7 +381,9 @@ export class ClioTransport {
         if (this.cancelled) return { ok: false, status: "cancelled", sent };
         onProgress?.(i, packets.length);
         const res = await this._sendOne(packets[i].packet, { ackTimeoutMs: 1500, retryOnce: true });
-        if (res.status !== "ack") return { ok: false, status: res.status, sent };
+        if (res.status !== "ack") {
+          return { ok: false, status: res.status, sent, failedKind: packets[i].kind };
+        }
         sent++;
       }
       onProgress?.(packets.length, packets.length);
