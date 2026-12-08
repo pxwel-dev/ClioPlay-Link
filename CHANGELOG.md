@@ -1,5 +1,18 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.3.1
+
+- Added Graphite, Apex, Viridian, Petrol, Voltage and Rally, each with its own
+  Day and Night palette. The original four built-in appearances are unchanged.
+- Save up to eight named themes in **Settings → Car → Personalisation → Saved
+  themes**. Preview, rename or delete them independently of the active palette.
+- Backups include the saved collection. The previous last Custom palette is
+  migrated on upgrade and remains accessible through the Custom shortcut.
+- Active appearance sync retains the existing revision checks. The saved
+  collections on Link and Carminat are independent; apply and save a palette
+  on the receiving device to transfer it.
+- Updated the offline cache, asset versions and in-app release notice for 4.3.1.
+
 ## ClioPlay Link v4.3.0
 
 - **Settings → Car → Personalisation** now previews the driving HUD and route

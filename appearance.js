@@ -3,7 +3,7 @@ export const ROLES = [
   "HUD glass", "Menu glass", "Primary text", "Secondary text", "Selection box",
   "Selected text", "Accent", "Selection line", "Border"
 ];
-export const PRESETS = ["Factory default", "Glacier", "Amber", "Amethyst", "Custom"];
+export const PRESETS = ["Factory default", "Glacier", "Amber", "Amethyst", "Graphite", "Apex", "Viridian", "Petrol", "Voltage", "Rally", "Custom"];
 export const CUSTOM_PRESET = PRESETS.length - 1;
 export const AP_BYTES = 42;
 
@@ -56,7 +56,156 @@ const tints = [
   ]
 ];
 
+const additionalPresets = [
+  [
+    [
+      "#f6f7f8",
+      "#eceef1",
+      "#161b22",
+      "#3c434d",
+      "#aeb7c1",
+      "#14191f",
+      "#343e4b",
+      "#202832",
+      "#68717d"
+    ],
+    [
+      "#16191e",
+      "#202328",
+      "#f7f9fc",
+      "#c7ced8",
+      "#48515d",
+      "#ffffff",
+      "#d9e2ed",
+      "#f4f7fa",
+      "#818c99"
+    ]
+  ],
+  [
+    [
+      "#fff3f1",
+      "#fff8f6",
+      "#2d1015",
+      "#5b3438",
+      "#f1bdba",
+      "#2e0e14",
+      "#881a2c",
+      "#6a1021",
+      "#b36a70"
+    ],
+    [
+      "#250b12",
+      "#2e1017",
+      "#fff4f4",
+      "#edcbd0",
+      "#651427",
+      "#ffffff",
+      "#ff9da8",
+      "#ffbfc6",
+      "#b06876"
+    ]
+  ],
+  [
+    [
+      "#edf8ed",
+      "#f3faf0",
+      "#112b1d",
+      "#344d37",
+      "#c1d8b7",
+      "#14281c",
+      "#164a28",
+      "#26471d",
+      "#7c986f"
+    ],
+    [
+      "#0b2116",
+      "#11291c",
+      "#f2f9eb",
+      "#cce1cb",
+      "#224f31",
+      "#ffffff",
+      "#a9e8ac",
+      "#d5ed92",
+      "#729b79"
+    ]
+  ],
+  [
+    [
+      "#eaf9f7",
+      "#f0f9fa",
+      "#082d33",
+      "#304d53",
+      "#a4d8d5",
+      "#092d32",
+      "#005260",
+      "#00434e",
+      "#5b9298"
+    ],
+    [
+      "#071f26",
+      "#0d2930",
+      "#effdff",
+      "#bde4e5",
+      "#12505d",
+      "#ffffff",
+      "#65e5da",
+      "#9bf8eb",
+      "#5fadb0"
+    ]
+  ],
+  [
+    [
+      "#f7fae7",
+      "#fbfcef",
+      "#20270c",
+      "#414b20",
+      "#cbe58c",
+      "#202b09",
+      "#435706",
+      "#374701",
+      "#879d46"
+    ],
+    [
+      "#171c10",
+      "#212619",
+      "#f6fce6",
+      "#d8e5ba",
+      "#394c13",
+      "#ffffff",
+      "#d0ff54",
+      "#eaff94",
+      "#90a755"
+    ]
+  ],
+  [
+    [
+      "#eff5ff",
+      "#f6f8ff",
+      "#101d38",
+      "#35435d",
+      "#a9c7fa",
+      "#112340",
+      "#154594",
+      "#943d06",
+      "#6887b4"
+    ],
+    [
+      "#0c1730",
+      "#142341",
+      "#f2f6ff",
+      "#d0def6",
+      "#193e79",
+      "#ffffff",
+      "#9ac7ff",
+      "#ffbb77",
+      "#6e8bb8"
+    ]
+  ]
+];
 export function preset(index = 0, revision = 0) {
+  if (Number.isInteger(index) && index >= 4 && index < CUSTOM_PRESET) {
+    return { revision, enabled: true, colors: additionalPresets[index - 4].map(mode => mode.map(fromHex)) };
+  }
   const colours = factory.map(mode => mode.map(fromHex));
   const overrides = tints[index - 1];
   if (overrides) {
@@ -171,4 +320,47 @@ export function applyAppearance(root, profile, dark) {
   root.style.setProperty("--bg-elev", toHex(mix(palette[1], backdrop, 15)));
   root.style.setProperty("--bg", toHex(mix(palette[1], backdrop, 14)));
   root.style.setProperty("--accent-ink", contrast(palette[6], 0, 45) ? "#000000" : "#ffffff");
+}
+
+// Saved theme snapshots are independent of the revision-checked active palette.
+export const THEME_LIBRARY_MAX = 8;
+export function cleanThemeName(value) {
+  return typeof value === "string"
+    ? Array.from(value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, "").trim()).slice(0, 32).join("") : "";
+}
+export function normaliseThemeLibrary(raw, legacy = null) {
+  const source = Array.isArray(raw) ? raw : (validAppearance(legacy) && legacy.enabled
+    ? [{ id: 1, name: "Custom", profile: legacy }] : []);
+  const result = [];
+  for (const entry of source) {
+    const name = cleanThemeName(entry?.name);
+    if (!name || !Number.isInteger(entry?.id) || entry.id < 1 || entry.id > THEME_LIBRARY_MAX ||
+        !validAppearance(entry.profile) || !entry.profile.enabled ||
+        result.some(item => item.id === entry.id || item.name.toLowerCase() === name.toLowerCase())) continue;
+    result.push({ id: entry.id, name, profile: { revision: 0, enabled: true, colors: entry.profile.colors.map(mode=>mode.slice()) } });
+  }
+  return result.sort((a,b) => a.id - b.id);
+}
+export function addTheme(raw, name, profile) {
+  const entries = normaliseThemeLibrary(raw);
+  name = cleanThemeName(name);
+  if (!validAppearance(profile) || !profile.enabled) return { error: "Choose a custom palette first" };
+  if (!name) return { error: "Theme name" };
+  if (entries.some(item => item.name.toLowerCase() === name.toLowerCase())) return { error: "Theme name already used" };
+  if (entries.length >= THEME_LIBRARY_MAX) return { error: "Theme library full" };
+  const id = Array.from({length: THEME_LIBRARY_MAX},(_,i)=>i+1).find(i=>!entries.some(e=>e.id===i));
+  return { entries: normaliseThemeLibrary([...entries,{id,name,profile}]) };
+}
+export function renameTheme(raw, id, name) {
+  const entries = normaliseThemeLibrary(raw);
+  name = cleanThemeName(name);
+  if (!name) return { error: "Theme name" };
+  if (!entries.some(e=>e.id===id)) return {error:"Could not save theme"};
+  if (entries.some(e=>e.id!==id && e.name.toLowerCase()===name.toLowerCase())) return {error:"Theme name already used"};
+  return { entries: entries.map(e=>e.id===id?{...e,name}:e) };
+}
+export function removeTheme(raw,id) { return normaliseThemeLibrary(raw).filter(e=>e.id!==id); }
+export function loadTheme(raw,id,revision) {
+  const entry=normaliseThemeLibrary(raw).find(e=>e.id===id);
+  return entry ? {...cloneAppearance(entry.profile),revision} : null;
 }

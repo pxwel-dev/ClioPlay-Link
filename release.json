@@ -1,13 +1,13 @@
 {
-  "version": "4.3.0",
-  "title": "ClioPlay 4.3.0",
+  "version": "4.3.1",
+  "title": "ClioPlay 4.3.1",
   "features": [
-    "Choose Glacier, Amber or Amethyst for Day and Night. In the Carminat colour editor, preview the dashboard before keeping your changes.",
-    "Compare the driving HUD and route controls in Link. Edit colours, save your last custom palette, and apply it to the car while parked.",
-    "Press BACK or MAP after starting a trip to drive on the preselected route. Route calculation can finish in the background.",
-    "Fast wake verifies the hardware sleep alarm. GPS reconnects to the receiver after an interruption, and the clock can use the hardware time while GPS starts.",
-    "Works with existing Global maps from 2.1.8 through 4.2.0 and keeps saved trips, driving history, places, settings and Bluetooth pairings."
+    "Six new Day and Night presets: Graphite, Apex, Viridian, Petrol, Voltage and Rally. Choose from ten built-in appearances, including Factory default.",
+    "On Carminat, save up to eight independent palettes in Settings → Personalisation → Saved themes. Load or delete them without overwriting your other themes.",
+    "In Link, name and save up to eight themes, preview, rename or delete them, and include the collection in a JSON backup. Your last Custom palette is retained.",
+    "The active appearance still syncs between car and phone. Saved theme libraries remain separate: apply a theme to the other device, then save it there.",
+    "Existing map and warning colours are unchanged. Works with Global maps from 2.1.8 through 4.2.0 and preserves saved trips, places, history, settings and pairings."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.3.0",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.3.1",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }

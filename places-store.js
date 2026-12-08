@@ -1,4 +1,4 @@
-import { validAppearance } from "./appearance.js";
+import { validAppearance, normaliseThemeLibrary } from "./appearance.js";
 import { validCoords, sanitiseAvrcpName } from "./parser.js";
 import { DEFAULT_CAR_PREFS, normaliseCarPrefs } from "./protocol.js";
 
@@ -213,7 +213,8 @@ export function defaultCarState() {
     lastLinkAt: 0,
     carPrefs: { ...DEFAULT_CAR_PREFS },
     snapshot: null, // { prefs, favourites: [{name,lat,lon}] }
-    insights: null
+    insights: null,
+    appearanceLibrary: []
   };
 }
 
@@ -229,6 +230,7 @@ export function loadCarState(storage) {
       ...base,
       ...parsed,
       carPrefs: normaliseCarPrefs(parsed.carPrefs || base.carPrefs),
+      appearanceLibrary: normaliseThemeLibrary(parsed.appearanceLibrary, parsed.appearanceCustom),
       snapshot: parsed.snapshot && typeof parsed.snapshot === "object"
         ? {
             prefs: parsed.snapshot.prefs ? normaliseCarPrefs(parsed.snapshot.prefs) : null,
@@ -259,7 +261,8 @@ export function buildBackupPayload(storage) {
     presets: loadPresets(storage),
     carPrefs: car.carPrefs,
     appearance: validAppearance(car.appearance) ? car.appearance : null,
-    appearanceCustom: validAppearance(car.appearanceCustom) ? car.appearanceCustom : null
+    appearanceCustom: validAppearance(car.appearanceCustom) ? car.appearanceCustom : null,
+    appearanceLibrary: normaliseThemeLibrary(car.appearanceLibrary, car.appearanceCustom)
   };
 }
 
@@ -287,6 +290,9 @@ export function restoreBackupPayload(storage, rawText) {
   if (validAppearance(parsed.appearanceCustom) && parsed.appearanceCustom.enabled) {
     carState.appearanceCustom = parsed.appearanceCustom;
   }
+  if(Array.isArray(parsed.appearanceLibrary)) carState.appearanceLibrary=normaliseThemeLibrary(parsed.appearanceLibrary);
+  else if(validAppearance(parsed.appearanceCustom)&&parsed.appearanceCustom.enabled&&!carState.appearanceLibrary.length)
+    carState.appearanceLibrary=normaliseThemeLibrary(null,parsed.appearanceCustom);
   saveCarState(storage, carState);
   return { savedPlaces: saved, presets, carState };
 }

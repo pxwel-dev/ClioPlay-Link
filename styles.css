@@ -1629,3 +1629,13 @@ details[open] > summary .accordion-chevron {
 .ap-switches button:focus-visible, .ap-preset:focus-visible, .ap-advanced summary:focus-visible {
   outline: 2px solid var(--cyan); outline-offset: 2px;
 }
+
+/* Personalisation: saved themes use the existing preview/pill vocabulary. */
+.ap-library { margin-block: 10px; }
+.ap-library-list { display: grid; gap: 8px; margin-block: 10px; }
+.ap-library-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 6px; align-items: stretch; }
+.ap-library-load { min-width: 0; overflow-wrap: anywhere; }
+.ap-library-row .pill-action { padding: 6px 9px; min-height: 44px; }
+.ap-library-name { display: grid; gap: 5px; margin-block: 10px; }
+.ap-library-name input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel2); color: var(--ink); }
+@media(max-width: 360px){ .ap-library-row {grid-template-columns: 1fr 1fr;} .ap-library-load{grid-column:1/-1;} }

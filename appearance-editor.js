@@ -1,9 +1,10 @@
 import {
   ROLES, PRESETS, CUSTOM_PRESET, preset, presetIndex, toHex, fromHex, validAppearance,
-  equalAppearance, cloneAppearance, appearanceIssues, focusNeedsMark, previewColours
+  equalAppearance, cloneAppearance, appearanceIssues, focusNeedsMark, previewColours,
+  THEME_LIBRARY_MAX, normaliseThemeLibrary, addTheme, renameTheme, removeTheme, loadTheme
 } from "./appearance.js";
 
-export function mountAppearanceEditor(root, { getState, change, send, scan, t }) {
+export function mountAppearanceEditor(root, { getState, change, send, scan, libraryChange, t }) {
   if (!root) return { render() {} };
   const tr = (key, args) => t("ap_" + key, args);
   const labels = [];
@@ -103,6 +104,62 @@ export function mountAppearanceEditor(root, { getState, change, send, scan, t })
     paint();
   });
 
+
+  const library = element("details", root, "ap-library ap-advanced");
+  label(element("summary", library), "Saved themes");
+  const libraryList = element("div", library, "ap-library-list");
+  const nameRow = element("label", library, "ap-library-name");
+  label(element("span", nameRow), "Theme name");
+  const themeName = element("input", nameRow);
+  themeName.type = "text";
+  themeName.maxLength = 64;
+  themeName.autocomplete = "off";
+  const createTheme = button(library, "Save as new theme", "pill-action pill-action-primary");
+  const libraryMessage = element("p", library, "ap-status");
+  libraryMessage.setAttribute("role", "status");
+  function commitLibrary(result, notice) {
+    if (result.error) { libraryMessage.textContent = tr(result.error); return false; }
+    if (!libraryChange(result.entries)) { libraryMessage.textContent=tr("Could not save theme"); return false; }
+    libraryMessage.textContent = notice ? tr(notice) : "";
+    return true;
+  }
+  createTheme.addEventListener("click", () => {
+    if (getState().appearanceSending) return;
+    if (commitLibrary(addTheme(getState().appearanceLibrary, themeName.value, working), "Theme saved")) themeName.value = "";
+  });
+  function paintLibrary(car) {
+    const entries = normaliseThemeLibrary(car.appearanceLibrary, car.appearanceCustom);
+    const busy = Boolean(car.appearanceSending);
+    createTheme.disabled = busy || !working.enabled || !validAppearance(working) || entries.length >= THEME_LIBRARY_MAX;
+    libraryList.replaceChildren();
+    for (const entry of entries) {
+      const row=element("div",libraryList,"ap-library-row");
+      const choose=element("button",row,"ap-library-load ap-preset");
+      choose.type="button";
+      choose.disabled=busy;
+      choose.setAttribute("aria-pressed",String(equalAppearance(entry.profile,working)));
+      const swatches=element("span",choose,"ap-swatches");
+      swatches.setAttribute("aria-hidden","true");
+      for(const role of [0,4,6]) element("span",swatches).style.backgroundColor=toHex(entry.profile.colors[mode][role]);
+      element("span",choose).textContent=entry.name;
+      choose.addEventListener("click",()=>{
+        const next=loadTheme(getState().appearanceLibrary,entry.id,source.revision);
+        if(next){working=next;paint();}
+      });
+      const rename=element("button",row,"pill-action");rename.type="button";rename.textContent=tr("Rename");rename.disabled=busy;
+      rename.setAttribute("aria-label",`${tr("Rename")}: ${entry.name}`);
+      rename.addEventListener("click",()=>{
+        const value=prompt(tr("Theme name"),entry.name);
+        if(value!==null)commitLibrary(renameTheme(getState().appearanceLibrary,entry.id,value));
+      });
+      const remove=element("button",row,"pill-action pill-action-danger");remove.type="button";remove.textContent=tr("Delete");remove.disabled=busy;
+      remove.setAttribute("aria-label",`${tr("Delete")}: ${entry.name}`);
+      remove.addEventListener("click",()=>{
+        if(confirm(`${tr("Delete saved theme?")} ${entry.name}`))commitLibrary({entries:removeTheme(getState().appearanceLibrary,entry.id)},"Theme deleted");
+      });
+    }
+  }
+
   const message = element("p", root, "ap-status");
   message.setAttribute("role", "status");
   const actions = element("div", root, "ap-actions");
@@ -159,6 +216,8 @@ export function mountAppearanceEditor(root, { getState, change, send, scan, t })
     });
 
     const busy = Boolean(car.appearanceSending);
+    if(updateInputs)paintLibrary(car);
+    else createTheme.disabled = busy || !working.enabled || !validAppearance(working) || normaliseThemeLibrary(car.appearanceLibrary).length >= THEME_LIBRARY_MAX;
     save.hidden = discard.hidden = !dirty;
     save.disabled = issues.length > 0 || busy;
     apply.hidden = dirty || !hasBase || (!pending && !busy) || Boolean(car.appearanceConflict);

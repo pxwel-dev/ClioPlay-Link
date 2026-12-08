@@ -1,6 +1,6 @@
 import {
   CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
-  equalAppearance, mergeAppearance, applyAppearance
+  equalAppearance, mergeAppearance, applyAppearance, normaliseThemeLibrary
 } from "./appearance.js";
 import { mountAppearanceEditor } from "./appearance-editor.js";
 import { parseDestination, parseShareParams, sanitiseAvrcpName, validCoords } from "./parser.js";
@@ -1645,6 +1645,7 @@ async function init() {
     state.car.appearanceCustom = null;
     rememberCustomAppearance();
   }
+  state.car.appearanceLibrary = normaliseThemeLibrary(state.car.appearanceLibrary, state.car.appearanceCustom);
   appearanceEditor = mountAppearanceEditor($("appearanceEditor"), {
     getState: () => ({ ...state.car, appearanceSending, appearanceStatus }),
     change: (draft, resolve = false) => {
@@ -1656,6 +1657,21 @@ async function init() {
       saveCarState(localStorage, state.car);
       applyTheme();
       renderCarTab();
+    },
+    libraryChange: entries => {
+      if (appearanceSending || !canStore) return false;
+      const next = normaliseThemeLibrary(entries);
+      // Write before publishing the new library to the UI; existing saveCarState
+      // is best effort, so confirm the persisted value by reading it back.
+      const candidate = {...state.car, appearanceLibrary:next};
+      try {
+        saveCarState(localStorage,candidate);
+        const persisted = loadCarState(localStorage);
+        if(JSON.stringify(persisted.appearanceLibrary)!==JSON.stringify(next)) return false;
+      } catch { return false; }
+      state.car.appearanceLibrary=next;
+      renderAppearance();
+      return true;
     },
     send: () => pushPendingDelta({ appearanceOnly: true }),
     scan: () => scanner.open({ triggerCarPill: true }),

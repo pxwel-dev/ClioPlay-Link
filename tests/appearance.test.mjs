@@ -55,3 +55,40 @@ test("a backup saves the active and last custom palettes without sync approval",
   assert.ok(carState.appearanceUnpairedEdit);
   assert.deepEqual(carState.appearanceCustom, custom);
 });
+const fullPresetVectors = ["010078563412FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C", "010178563412DFEFDFF7A30867195CAEA3088B096880D263A408C408FFFF5EE7CA19FFFFFF8EDAFCD77C", "010178563412BCFFDDFFA3086719D4F6A30821598069A993A118C220FFFF5EE72159FFFF6EFEEBFDCDBC", "0101785634127FFFBFFFA30867193FDEA308AC38EE50748B64188518FFFF5EE7EC38FFFF1FDE7FE558A4", "010178563412BFF77EEFC410093AB8ADC310E93146218F6BC3100521DFF77BC68B4AFFFF1DDFBFF77384", "0101785634129EFFDEFF8228A759F7F56228C58884684EB342208228BEFF5AEEA460FFFFF5FCF8FD4EB3", "010178563412DDEFDEF743116632D6C6431145122322CD7C02094311DDF719CF6622FFFF55AF72D7CF74", "010178563412DEEFDFF766096A32DAA666098C020902935CE4004609FFEF3CBF8B12FFFF3B67DD9F765D", "010178563412DCF7FDFF2121444231CF4121A0422032E884E2102321FCF737DF623AFFFFEAD7F2EF2A95", "010178563412BFEFDFF7E7100B323FAE08113212E091366CA6080811BFF7FED6EF19FFFF3F9ECEFD576C"];
+
+
+import { PRESETS, CUSTOM_PRESET, normaliseThemeLibrary, addTheme, renameTheme, removeTheme, loadTheme, THEME_LIBRARY_MAX } from '../appearance.js';
+test('all added presets validate, round-trip and stay distinct',()=>{
+  assert.equal(PRESETS.length,11);
+  const signatures=new Set();
+  for(let i=0;i<CUSTOM_PRESET;i++){
+    const p=preset(i,4);assert.ok(validAppearance(p),PRESETS[i]);
+    assert.deepEqual(unpackAppearance(packAppearance(p)),p);
+    assert.equal(hex(preset(i,0x12345678)),fullPresetVectors[i]);
+    signatures.add(hex(p));
+  }
+  assert.equal(signatures.size,10);
+});
+test('library snapshots survive switching, never overwrite, and rebase revision',()=>{
+  const one=preset(4,9),two=preset(5,10);
+  let lib=addTheme([],"My Graphite",one).entries;
+  lib=addTheme(lib,"Red cockpit",two).entries;
+  assert.equal(lib.length,2);
+  assert.equal(addTheme(lib,"my graphite",two).error,"Theme name already used");
+  assert.ok(equalAppearance(loadTheme(lib,1,42),one));assert.equal(loadTheme(lib,1,42).revision,42);
+  one.colors[0][8]=123;assert.notEqual(loadTheme(lib,1,42).colors[0][8],123);
+  lib=renameTheme(lib,1,"Silver cockpit").entries;assert.equal(lib[0].name,"Silver cockpit");
+  lib=removeTheme(lib,1);assert.equal(lib.length,1);assert.equal(loadTheme(lib,1,1),null);
+  assert.equal(normaliseThemeLibrary(undefined,two).length,1);
+  assert.equal(normaliseThemeLibrary([],two).length,0);
+  let full=[];for(let i=0;i<THEME_LIBRARY_MAX;i++)full=addTheme(full,`Theme ${i}`,two).entries;
+  assert.equal(addTheme(full,"Overflow",two).error,"Theme library full");
+});
+test('library backup round trip retains all named entries without sync approval',()=>{
+ const values=new Map(),storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
+ const lib=addTheme(addTheme([],"One",preset(4)).entries,"Two",preset(5)).entries;
+ saveCarState(storage,{...defaultCarState(),appearance:preset(4),appearanceLibrary:lib});
+ const backup=buildBackupPayload(storage);assert.deepEqual(backup.appearanceLibrary,lib);
+ const restored=restoreBackupPayload(storage,backup).carState;assert.deepEqual(restored.appearanceLibrary,lib);assert.equal(restored.appearanceBase,null);
+});
