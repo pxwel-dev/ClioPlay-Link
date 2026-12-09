@@ -108,7 +108,6 @@
   "badge_parking": "{n} usual parking spots",
   "badge_stops": "{n} stop habits",
   "badge_hazards": "{n} slowdown spots",
-  "badge_brightness": "Brightness {day}% / {night}%",
   "insights_top_places": "Top visited places",
   "insights_visits": "{n} visits",
   "insights_hazards": "Repeat slowdown hotspots",

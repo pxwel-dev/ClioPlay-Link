@@ -233,8 +233,7 @@ export function decodeSyncBundle(bytes) {
       const learnedParking = sec[47];
       const learnedStops = sec[48];
       const learnedHazards = sec[49];
-      const brightDay = sec[50];
-      const brightNight = sec[51];
+      // Bytes 50–51 are reserved; older captures may contain retired data.
       let p = 52;
       const topPlaces = [];
       if (p < blen) {
@@ -288,7 +287,7 @@ export function decodeSyncBundle(bytes) {
         journeyCount, totalDistM, totalDurS, longestDistM,
         dayCounts, hour2Counts, clsPace, coldPace,
         learnedRoads, learnedParking, learnedStops, learnedHazards,
-        brightDay, brightNight, topPlaces, hazards, recentDrives
+        topPlaces, hazards, recentDrives
       };
     } else if (tag === 0x06) {
       if (out.appearance) return null;

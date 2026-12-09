@@ -108,7 +108,6 @@
   "badge_parking": "자주 쓰는 주차 {n}곳",
   "badge_stops": "자주 들르는 곳 {n}개",
   "badge_hazards": "감속 지점 {n}곳",
-  "badge_brightness": "밝기 {day}% / {night}%",
   "insights_top_places": "자주 방문한 장소",
   "insights_visits": "{n}회 방문",
   "insights_hazards": "반복 감속 지점",

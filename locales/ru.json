@@ -108,7 +108,6 @@
   "badge_parking": "{n} привычных парковок",
   "badge_stops": "{n} привычных остановок",
   "badge_hazards": "{n} зон замедления",
-  "badge_brightness": "Яркость {day}% / {night}%",
   "insights_top_places": "Частые места",
   "insights_visits": "{n} визитов",
   "insights_hazards": "Зоны частых замедлений",

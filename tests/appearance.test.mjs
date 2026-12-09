@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import { preset, validAppearance, packAppearance, unpackAppearance, mergeAppearance, equalAppearance, focusNeedsMark, appearanceIssues, previewColours } from '../appearance.js';
+import { preset, validAppearance, packAppearance, unpackAppearance, mergeAppearance, equalAppearance, applyAppearance, appearanceIssues, previewColours } from '../appearance.js';
 import { buildClp3Appearance } from '../protocol.js';
 import { buildBackupPayload, restoreBackupPayload, saveCarState, defaultCarState } from '../places-store.js';
 const hex=p=>Buffer.from(packAppearance(p)).toString('hex').toUpperCase();
@@ -10,7 +10,7 @@ test('QR refresh preserves a local edit and flags concurrent car changes',()=>{c
 test('one bounded CLP3 appearance packet',()=>{const p=preset(2,3),pkt=buildClp3Appearance(p,1);assert.match(pkt.title,/^CLP3:A:[0-9A-F]{84}:0001:[0-9A-F]{4}$/);assert.ok(pkt.title.length<193);});
 
 
-test("existing palettes with matching focus and panel colours render a focus marker", () => {
+test("existing palettes with matching focus and panel colours remain compatible", () => {
   const legacy = Uint8Array.from(Buffer.from(
     "010178563412FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C", "hex"));
   const palette = unpackAppearance(legacy);
@@ -18,9 +18,25 @@ test("existing palettes with matching focus and panel colours render a focus mar
   for (const colours of palette.colors) {
     colours[4] = colours[1];
     colours[5] = colours[2];
-    assert.ok(focusNeedsMark(colours));
   }
   assert.ok(validAppearance(palette));
+  const attributes = new Map();
+  const properties = new Map();
+  const root = {
+    style: { setProperty: (key, value) => properties.set(key, value),
+      removeProperty: key => properties.delete(key) },
+    setAttribute: (key, value) => attributes.set(key, value),
+    removeAttribute: key => attributes.delete(key)
+  };
+  for (const dark of [false, true]) {
+    attributes.set("data-appearance-focus-mark", "1");
+    applyAppearance(root, palette, dark);
+    assert.ok(!attributes.has("data-appearance-focus-mark"));
+    assert.ok(attributes.has("data-custom-appearance"));
+    assert.ok(properties.has("--active-bg"));
+    assert.ok(properties.has("--selection-line"));
+  }
+  assert.deepEqual(unpackAppearance(packAppearance(palette)), palette);
   assert.equal(previewColours(preset(), 0)[4], 0x039b);
 });
 

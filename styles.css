@@ -1546,11 +1546,6 @@ details[open] > summary .accordion-chevron {
 :root[data-custom-appearance="1"] :is(.bar-pill-accent,.pill-action-accent,.release-links a.release-primary) {color:var(--accent-ink)}
 :root[data-custom-appearance="1"] .send-button:not(.sending):not(.sent) {background:var(--cyan);color:var(--accent-ink)}
 .appearance-editor {display:grid;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--border)}
-:root[dir="rtl"] { --ap-marker-offset: -3px; --ap-preview-marker-offset: -2px; }
-:root[data-appearance-focus-mark] :is(.nav-tab.selected, .ap-mode button[aria-pressed="true"],
-  .ap-preset[aria-pressed="true"], .duration-pill.selected, .chip-button.active) {
-  box-shadow: inset var(--ap-marker-offset, 3px) 0 var(--active-ink);
-}
 .ap-switches { display: flex; flex-wrap: wrap; gap: 6px; }
 .ap-mode { display: flex; flex: 1 1 auto; gap: 3px; background: var(--panel2); border-radius: 12px; padding: 3px; }
 .ap-mode button {
@@ -1595,7 +1590,6 @@ details[open] > summary .accordion-chevron {
   content: ""; position: absolute; height: 2px; bottom: 1px; inset-inline: 10%; border-radius: 2px; background: var(--ap-line);
 }
 .ap-preview-focused { background: var(--ap-focus); color: var(--ap-focus-text); font-weight: 650; }
-.ap-preview[data-focus-mark] .ap-preview-focused { box-shadow: inset var(--ap-preview-marker-offset, 2px) 0 var(--ap-focus-text); }
 .ap-preview-muted { color: var(--ap-muted); }
 .ap-preview-trip { color: var(--ap-accent); font-weight: 650; }
 

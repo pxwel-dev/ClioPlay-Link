@@ -108,7 +108,6 @@
   "badge_parking": "{n} aparcamientos hab.",
   "badge_stops": "{n} paradas habituales",
   "badge_hazards": "{n} puntos lentos",
-  "badge_brightness": "Brillo {day}% / {night}%",
   "insights_top_places": "Lugares más visitados",
   "insights_visits": "{n} visitas",
   "insights_hazards": "Puntos de retención",
