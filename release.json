@@ -5,6 +5,8 @@
     "Four independent Display settings: Day brightness, Night brightness, Day contrast and Night contrast. Adjust either mode without switching themes.",
     "Software LCD contrast correction improves shadow detail. Brightness is saved directly per mode, replacing automatic brightness learning. Other driving history is retained.",
     "Cleaner selections on Carminat and Link: the vertical side marker is removed; selection colours, saved themes and the confirmed-route underline remain.",
+    "On the Carminat, the Edit colours preview keeps the selected Day or Night palette, including the underline beneath Trip, after the page fades in.",
+    "Fast wake completes shutdown when the sleep timeout wakes the Carminat and the ignition is still off.",
     "Windows Install.cmd now enables the parallel atlas build inside WSL automatically.",
     "Parallel GIF generation and local regression testing shorten the development workflow, with isolated workers and serial options.",
     "Software-only update: compatible Global maps from 2.1.8 through 4.2.0, saved trips, places, themes, settings and pairings are retained."
