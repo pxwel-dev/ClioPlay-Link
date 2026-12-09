@@ -1,4 +1,4 @@
-const CACHE = "clioplay-link-4.3.2-display-calibration";
+const CACHE = "clioplay-link-4.5.1-intelligent-navigation";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",

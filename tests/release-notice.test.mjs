@@ -16,7 +16,7 @@ function element() {
     focus() { this.focused = true; },
     replaceChildren(...children) { this.children = children; } };
 }
-function fixture({ version = data.version, stored = null, response, storage } = {}) {
+function fixture({ version = data.version, stored = null, response, storage, syncedVersion = "" } = {}) {
   const nodes = Object.fromEntries(ids.map(id => [id, element()]));
   const doc = { getElementById: id => nodes[id], createElement: element };
   const values = new Map(stored ? [[KEY, stored]] : []);
@@ -27,7 +27,7 @@ function fixture({ version = data.version, stored = null, response, storage } = 
     if (response instanceof Error) throw response;
     return response ?? { ok: true, json: async () => ({ ...data, version }) };
   };
-  return { nodes, values, calls, start: () => initReleaseNotice({ doc, storage, fetcher }) };
+  return { nodes, values, calls, start: () => initReleaseNotice({ doc, storage, fetcher, getSyncedVersion: () => syncedVersion }) };
 }
 
 test("manifest validates; numeric comparison and unsafe link rejection", () => {
@@ -86,6 +86,21 @@ test("dismissal persists for same or older cached version; newer appears", async
     assert.equal(f.nodes.releaseNotice.hidden, hidden);
     assert.equal(f.nodes.releaseReopen.hidden, false);
   }
+});
+
+test("current release appears after a previous dismissal, but not for an up-to-date car", async () => {
+  const previous = fixture({ stored: "4.3.2", syncedVersion: "4.3.2" });
+  assert.equal(await previous.start(), true);
+  assert.equal(previous.nodes.releaseNotice.hidden, false);
+  previous.nodes.releaseDismiss.click();
+  assert.equal(previous.values.get(KEY), data.version);
+  const dismissed = fixture({ stored: data.version, syncedVersion: "4.3.2" });
+  assert.equal(await dismissed.start(), true);
+  assert.equal(dismissed.nodes.releaseNotice.hidden, true);
+  const updated = fixture({ syncedVersion: data.version });
+  assert.equal(await updated.start(), true);
+  assert.equal(updated.nodes.releaseNotice.hidden, true);
+  assert.equal(updated.nodes.releaseReopen.hidden, false);
 });
 
 test("network, HTTP, malformed and invalid metadata failures are harmless", async () => {

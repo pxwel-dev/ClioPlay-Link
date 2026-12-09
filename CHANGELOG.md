@@ -1,5 +1,13 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.5.1
+
+- Updated the release notice to cover ClioPlay 4.4.0–4.5.1, including
+  Intelligent Navigation 2.0, passive route selection, timed invitations,
+  the unified desktop installer and SD-card recovery.
+- Bumped asset versions and the offline service-worker cache. The existing
+  version-aware notice, Bluetooth transport and settings protocol are unchanged.
+
 ## ClioPlay Link v4.3.2
 
 - Removed the vertical selection marker from selected controls and appearance
