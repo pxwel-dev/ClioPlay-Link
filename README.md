@@ -48,6 +48,13 @@ The car's eight numbered slots and Link's eight named themes are separate
 collections: apply a theme to the other device and save it there to transfer it.
 [ClioPlay personalisation guide](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md)
 
+Brightness calibration is stored per Day/Night mode on compatible head units.
+The legacy Link settings slider sends a single brightness value; scan from
+the car before applying settings. Contrast is calibrated on the Carminat.
+
+Selection uses the configured fill and text colours without a vertical marker.
+Driving insights no longer include the retired brightness-learning summary.
+
 ## What works offline
 
 Once Link has loaded, you can work with saved places, enter coordinates or import a GPX or KML file offline. Sending the trip uses Bluetooth. Online search, map tiles and weather need a connection, as do most short links when you first expand them. When weather is available, Link can include it in a destination, trip or **Sync to Car** transfer. [Weather by Open-Meteo](https://open-meteo.com/)

@@ -108,7 +108,6 @@
   "badge_parking": "定番駐車 {n} 件",
   "badge_stops": "定番経由 {n} 件",
   "badge_hazards": "減速ポイント {n} 箇所",
-  "badge_brightness": "明るさ {day}% / {night}%",
   "insights_top_places": "よく行く場所",
   "insights_visits": "{n} 回",
   "insights_hazards": "よくある減速ポイント",

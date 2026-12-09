@@ -108,7 +108,6 @@
   "badge_parking": "{n} alışılmış park yeri",
   "badge_stops": "{n} durak alışkanlığı",
   "badge_hazards": "{n} yavaşlama noktası",
-  "badge_brightness": "Parlaklık {day}% / {night}%",
   "insights_top_places": "En sık gidilen yerler",
   "insights_visits": "{n} ziyaret",
   "insights_hazards": "Tekrarlanan yavaşlama noktaları",

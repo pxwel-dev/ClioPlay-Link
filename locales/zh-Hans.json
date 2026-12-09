@@ -108,7 +108,6 @@
   "badge_parking": "{n} 个常用车位",
   "badge_stops": "{n} 个常停站点",
   "badge_hazards": "{n} 处减速热点",
-  "badge_brightness": "亮度 {day}% / {night}%",
   "insights_top_places": "常去地点",
   "insights_visits": "{n} 次",
   "insights_hazards": "常发减速热点",

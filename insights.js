@@ -265,10 +265,7 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     insights.learnedRoads > 0 ? t("badge_roads", { n: insights.learnedRoads }) : "",
     insights.learnedParking > 0 ? t("badge_parking", { n: insights.learnedParking }) : "",
     insights.learnedStops > 0 ? t("badge_stops", { n: insights.learnedStops }) : "",
-    insights.learnedHazards > 0 ? t("badge_hazards", { n: insights.learnedHazards }) : "",
-    (insights.brightDay > 0 || insights.brightNight > 0)
-      ? t("badge_brightness", { day: insights.brightDay || "—", night: insights.brightNight || "—" })
-      : ""
+    insights.learnedHazards > 0 ? t("badge_hazards", { n: insights.learnedHazards }) : ""
   ].filter(Boolean);
   if (badges.length) {
     const row = document.createElement("div");

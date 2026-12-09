@@ -1,5 +1,18 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.3.2
+
+- Removed the vertical selection marker from selected controls and appearance
+  previews. Selection fill/text colours, active appearance sync and saved
+  theme collections are unchanged.
+- Removed the retired learned-brightness insight, including its locale strings;
+  other driving insights and existing QR summary layouts remain compatible.
+- The car now stores Day/Night brightness and contrast independently. Link's
+  existing settings packet still carries one brightness value: scan from the
+  car before applying settings to avoid sending a stale value. Adjust both
+  modes and contrast on the Carminat itself.
+- Updated the offline cache, asset versions and release notice for 4.3.2.
+
 ## ClioPlay Link v4.3.1
 
 - Added Graphite, Apex, Viridian, Petrol, Voltage and Rally, each with its own

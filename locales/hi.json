@@ -108,7 +108,6 @@
   "badge_parking": "{n} नियमित पार्किंग",
   "badge_stops": "{n} नियमित स्टॉप",
   "badge_hazards": "{n} धीमे स्थान",
-  "badge_brightness": "चमक {day}% / {night}%",
   "insights_top_places": "सबसे अधिक देखे गए स्थान",
   "insights_visits": "{n} बार",
   "insights_hazards": "बार-बार धीमे होने वाले स्थान",

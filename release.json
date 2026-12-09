@@ -1,13 +1,14 @@
 {
-  "version": "4.3.1",
-  "title": "ClioPlay 4.3.1",
+  "version": "4.3.2",
+  "title": "ClioPlay 4.3.2",
   "features": [
-    "Six new Day and Night presets: Graphite, Apex, Viridian, Petrol, Voltage and Rally. Choose from ten built-in appearances, including Factory default.",
-    "On Carminat, save up to eight independent palettes in Settings → Personalisation → Saved themes. Load or delete them without overwriting your other themes.",
-    "In Link, name and save up to eight themes, preview, rename or delete them, and include the collection in a JSON backup. Your last Custom palette is retained.",
-    "The active appearance still syncs between car and phone. Saved theme libraries remain separate: apply a theme to the other device, then save it there.",
-    "Existing map and warning colours are unchanged. Works with Global maps from 2.1.8 through 4.2.0 and preserves saved trips, places, history, settings and pairings."
+    "Four independent Display settings: Day brightness, Night brightness, Day contrast and Night contrast. Adjust either mode without switching themes.",
+    "Software LCD contrast correction improves shadow detail. Brightness is saved directly per mode, replacing automatic brightness learning. Other driving history is retained.",
+    "Cleaner selections on Carminat and Link: the vertical side marker is removed; selection colours, saved themes and the confirmed-route underline remain.",
+    "Windows Install.cmd now enables the parallel atlas build inside WSL automatically.",
+    "Parallel GIF generation and local regression testing shorten the development workflow, with isolated workers and serial options.",
+    "Software-only update: compatible Global maps from 2.1.8 through 4.2.0, saved trips, places, themes, settings and pairings are retained."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.3.1",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.3.2",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }

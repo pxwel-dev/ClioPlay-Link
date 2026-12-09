@@ -216,12 +216,6 @@ export function preset(index = 0, revision = 0) {
   return { revision, enabled: Boolean(overrides), colors: colours };
 }
 
-export function focusNeedsMark(colours) {
-  return [0, 1].some(surface => [0, 65535].some(backdrop =>
-    !contrast(colours[4], mix(colours[surface], backdrop, 14), 15)
-  ));
-}
-
 export function appearanceIssues(profile) {
   if (!profile || typeof profile.enabled !== "boolean" ||
       !Number.isInteger(profile.revision) || profile.revision < 0 || profile.revision > 0xffffffff ||
@@ -312,7 +306,6 @@ export function applyAppearance(root, profile, dark) {
   const colours = palette.map(toHex);
   keys.forEach((key, i) => root.style.setProperty(key, colours[i]));
   root.setAttribute("data-custom-appearance", "1");
-  if (focusNeedsMark(palette)) root.setAttribute("data-appearance-focus-mark", "1");
   root.style.setProperty("--panel", `color-mix(in srgb, ${colours[1]} 88%, transparent)`);
   const backdrop = dark ? 0 : 65535;
   root.style.setProperty("--panel-solid", colours[1]);

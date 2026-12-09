@@ -1,6 +1,6 @@
 import {
   ROLES, PRESETS, CUSTOM_PRESET, preset, presetIndex, toHex, fromHex, validAppearance,
-  equalAppearance, cloneAppearance, appearanceIssues, focusNeedsMark, previewColours,
+  equalAppearance, cloneAppearance, appearanceIssues, previewColours,
   THEME_LIBRARY_MAX, normaliseThemeLibrary, addTheme, renameTheme, removeTheme, loadTheme
 } from "./appearance.js";
 
@@ -187,7 +187,6 @@ export function mountAppearanceEditor(root, { getState, change, send, scan, libr
     preview.dataset.palette = mode ? "night" : "day";
     preview.toggleAttribute("data-top-swap", Boolean(car.carPrefs?.topSwap));
     preview.toggleAttribute("data-bottom-swap", Boolean(car.carPrefs?.bottomSwap));
-    preview.toggleAttribute("data-focus-mark", working.enabled && focusNeedsMark(palette));
     driving.hidden = view !== 0;
     dock.hidden = view !== 1;
     statusCaption.hidden = view !== 0;
