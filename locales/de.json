@@ -279,5 +279,7 @@
   "ap_Theme library full": "Designbibliothek voll",
   "ap_Load theme": "Design laden",
   "ap_Rename": "Umbenennen",
-  "ap_Delete": "Löschen"
+  "ap_Delete": "Löschen",
+  "insights_saved_receipts": "Gespeicherte Fahrtbelege",
+  "insights_receipt_scope": "Getrennt von den letzten Fahrten des Autos. Einige sind möglicherweise bereits in den Summen enthalten; sie werden nicht erneut addiert."
 }

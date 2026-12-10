@@ -279,5 +279,7 @@
   "ap_Theme library full": "Themabibliotheek vol",
   "ap_Load theme": "Thema laden",
   "ap_Rename": "Hernoemen",
-  "ap_Delete": "Verwijderen"
+  "ap_Delete": "Verwijderen",
+  "insights_saved_receipts": "Opgeslagen ritbewijzen",
+  "insights_receipt_scope": "Los van de recente ritten van de auto. Sommige tellen mogelijk al mee in de totalen; ze worden niet opnieuw opgeteld."
 }

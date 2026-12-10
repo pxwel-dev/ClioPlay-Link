@@ -279,5 +279,7 @@
   "ap_Theme library full": "主题库已满",
   "ap_Load theme": "加载主题",
   "ap_Rename": "重命名",
-  "ap_Delete": "删除"
+  "ap_Delete": "删除",
+  "insights_saved_receipts": "已保存的行程记录",
+  "insights_receipt_scope": "与车辆最近行程快照分开。部分记录可能已计入总计，因此不再重复累加。"
 }

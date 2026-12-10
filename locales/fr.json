@@ -279,5 +279,7 @@
   "ap_Theme library full": "Bibliothèque de thèmes pleine",
   "ap_Load theme": "Charger le thème",
   "ap_Rename": "Renommer",
-  "ap_Delete": "Supprimer"
+  "ap_Delete": "Supprimer",
+  "insights_saved_receipts": "Reçus de trajets enregistrés",
+  "insights_receipt_scope": "Distincts des trajets récents de la voiture. Certains peuvent déjà être compris dans les totaux ; ils ne sont pas ajoutés une seconde fois."
 }

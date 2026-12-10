@@ -279,5 +279,7 @@
   "ap_Theme library full": "테마 라이브러리가 가득 찼습니다",
   "ap_Load theme": "테마 불러오기",
   "ap_Rename": "이름 변경",
-  "ap_Delete": "삭제"
+  "ap_Delete": "삭제",
+  "insights_saved_receipts": "저장된 주행 기록",
+  "insights_receipt_scope": "차량의 최근 주행 목록과 별개입니다. 일부는 이미 합계에 포함되어 있을 수 있으므로 다시 더하지 않습니다."
 }

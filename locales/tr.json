@@ -279,5 +279,7 @@
   "ap_Theme library full": "Tema kitaplığı dolu",
   "ap_Load theme": "Tema yükle",
   "ap_Rename": "Yeniden adlandır",
-  "ap_Delete": "Sil"
+  "ap_Delete": "Sil",
+  "insights_saved_receipts": "Kaydedilen sürüş fişleri",
+  "insights_receipt_scope": "Aracın son sürüşlerinden ayrıdır. Bazıları toplamlara zaten dahil olabilir; yeniden eklenmez."
 }

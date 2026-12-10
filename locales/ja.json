@@ -279,5 +279,7 @@
   "ap_Theme library full": "テーマライブラリがいっぱいです",
   "ap_Load theme": "テーマを読み込む",
   "ap_Rename": "名前を変更",
-  "ap_Delete": "削除"
+  "ap_Delete": "削除",
+  "insights_saved_receipts": "保存済み走行記録",
+  "insights_receipt_scope": "車載機の最近の走行履歴とは別です。一部は集計済みの場合があるため、重複加算しません。"
 }

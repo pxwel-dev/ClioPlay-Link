@@ -1,6 +1,7 @@
 import { unpackAppearance } from "./appearance.js";
 import { crc16CcittBytes, unpackCarPrefs, diffCarPrefs, normaliseCarPrefs } from "./protocol.js";
 import { samePlace } from "./places-store.js";
+import { validDateOffset } from "./drive-insights.js";
 
 const TEXT_DECODER = new TextDecoder("utf-8", { fatal: false });
 const EPOCH_2000_MS = Date.UTC(2000, 0, 1, 0, 0, 0);
@@ -157,10 +158,12 @@ export function decodeSyncBundle(bytes) {
     recents: [],
     insights: null,
     lastTrip: null,
+    dateOffsetDays: null,
     appearance: null
   };
 
   let pos = 29;
+  let journeySerials = [];
   while (pos + 3 <= payloadEnd) {
     const tag = bytes[pos];
     const blen = view.getUint16(pos + 1, true);
@@ -289,6 +292,13 @@ export function decodeSyncBundle(bytes) {
         learnedRoads, learnedParking, learnedStops, learnedHazards,
         topPlaces, hazards, recentDrives
       };
+    } else if (tag === 0x07 && blen >= 4 && sec[0] === 1) {
+      const offset = sv.getInt16(1, true), count = sec[3];
+      // Optional data never invalidates a valid legacy bundle.
+      if (validDateOffset(offset) && count <= 6 && blen === 4 + count * 4) {
+        out.dateOffsetDays = offset;
+        journeySerials = Array.from({ length: count }, (_, i) => sv.getUint32(4 + i * 4, true));
+      }
     } else if (tag === 0x06) {
       if (out.appearance) return null;
       out.appearance = unpackAppearance(sec);
@@ -315,11 +325,15 @@ export function decodeSyncBundle(bytes) {
         hasTime: Boolean(fl & 4),
         distM, durS, movingS, avgMph10, maxMph10,
         endMs: (fl & 4) && endEpoch !== 0xffffffff ? EPOCH_2000_MS + endEpoch * 1000 : null,
-        startLat, startLon, endLat, endLon, name
+        startLat, startLon, endLat, endLon, name,
+        journeySerial: 38 + nlen + 4 === blen ? sv.getUint32(38 + nlen, true) : 0
       };
     }
     pos += blen;
   }
+  if (out.insights) out.insights.recentDrives.forEach((d, i) => {
+    d.journeySerial = journeySerials[i] || 0;
+  });
   return out;
 }
 

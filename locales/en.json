@@ -279,5 +279,7 @@
   "ap_Theme library full": "Theme library full",
   "ap_Load theme": "Load theme",
   "ap_Rename": "Rename",
-  "ap_Delete": "Delete"
+  "ap_Delete": "Delete",
+  "insights_saved_receipts": "Saved trip receipts",
+  "insights_receipt_scope": "Separate from the car’s recent-drive snapshot. Some may already be included in the car’s totals; receipts are not added again."
 }

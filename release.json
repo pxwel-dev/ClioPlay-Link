@@ -1,16 +1,16 @@
 {
-  "version": "4.5.1",
-  "title": "Intelligent Navigation 2.0",
+  "version": "4.5.2",
+  "title": "GPS Date Correction & Driving Insights",
   "features": [
-    "Intelligent Navigation is enabled by default after a one-time notice while stationary. Driving history stays on the Carminat, and learning can be disabled in Settings.",
-    "Confidence-based automatic navigation to familiar destinations, traffic diversions and usual routes, once sufficient evidence is learned. Press BACK to cancel or undo when offered.",
-    "Passive traffic and usual-route alternatives: follow either branch to choose it. The map shows rounded time estimates and distance to the fork. Traffic estimates use driving history, not live traffic.",
-    "Timed invitations for familiar destinations, favourites, parking and stops show a seconds countdown. In BT CTRL, use BACK on the remote or physical console to review without interrupting playback controls.",
-    "Settings → Intelligent Navigation offers Manual, Assisted and Intelligent modes, independent automatic-action switches and history deletion. Stops and parking still require confirmation.",
-    "One unified desktop installer for Windows, macOS and Linux: fresh installs, software-only updates, map builds and resume, with Geofabrik search and parallel regional builds.",
-    "Improved SD-card detection, manual drive letters or mount paths, rejection diagnostics and local-folder export. Resume with compatible completed maps rather than rebuilding.",
-    "Software-only update retains compatible Global maps, trips, saved places, themes, pairings and driving history. See the refreshed night-mode previews and update guide."
+    "Correct incorrect GPS dates on affected Carminat units using Settings → System → GPS date offset.",
+    "Press OK on the new setting to apply the 1,024-week GPS rollover correction. The setting persists across restarts.",
+    "Improved automatic daylight-saving and solar day/night calculations using the corrected GPS date.",
+    "Consistent distance and duration measurements between completed learned journeys and Trip Summary.",
+    "Improved Driving Insights with chronological recent drives, reliable duplicate detection and separately saved trip receipts.",
+    "Existing driving history, learned destinations and intelligent navigation patterns are preserved.",
+    "No recurring phone clock synchronisation is required. Simply use Sync from Car as usual.",
+    "Software-only update retains compatible maps, settings, saved places, themes and Bluetooth pairings."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.5.1",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.5.2",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }

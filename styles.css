@@ -1633,3 +1633,6 @@ details[open] > summary .accordion-chevron {
 .ap-library-name { display: grid; gap: 5px; margin-block: 10px; }
 .ap-library-name input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel2); color: var(--ink); }
 @media(max-width: 360px){ .ap-library-row {grid-template-columns: 1fr 1fr;} .ap-library-load{grid-column:1/-1;} }
+
+/* Receipt archives do not contribute an extra count to the car snapshot. */
+.insight-receipt-note { display: block; font-size: 0.75rem; line-height: 1.4; opacity: 0.8; margin: 0.25rem 0 0.5rem; }

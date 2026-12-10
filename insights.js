@@ -1,9 +1,10 @@
 import { formatDistance, formatDuration } from "./protocol.js";
+import { buildDriveLists, correctedDriveTime, correctedWeekCounts } from "./drive-insights.js";
 
 /**
  * Render the mobility.h + mobility_ml.h Driving Insights visualiser inside the Car tab.
- * Merges v4.0 Shutdown Trip Receipts (CS1 TLV 0x05) and mobility recentDrives into a
- * single clean timeline without duplicate headings.
+ * Enriches authoritative recent drives with matched receipts and keeps
+ * unmatched receipts separate from the aggregate driving-insights snapshot.
  */
 function formatSpeedFromMph10(mph10, imperial) {
   if (!Number.isFinite(mph10) || mph10 <= 0) return "";
@@ -11,47 +12,11 @@ function formatSpeedFromMph10(mph10, imperial) {
   return `${Math.round((mph10 * 1.60934) / 10)} km/h`;
 }
 
-function mergeRecentDrives(tripLog = [], recentDrives = []) {
-  const out = [];
-  for (const tr of Array.isArray(tripLog) ? tripLog : []) {
-    out.push({
-      name: tr.name || "",
-      lat: tr.hasCoords ? tr.endLat : null,
-      lon: tr.hasCoords ? tr.endLon : null,
-      hasCoords: Boolean(tr.hasCoords),
-      whenMs: tr.endMs || null,
-      distM: tr.distM || 0,
-      durS: tr.durS || 0,
-      avgMph10: tr.avgMph10 || 0,
-      maxMph10: tr.maxMph10 || 0
-    });
-  }
-  for (const drv of Array.isArray(recentDrives) ? recentDrives : []) {
-    const dup = out.some(r =>
-      (r.whenMs && drv.departMs && Math.abs(r.whenMs - (drv.departMs + (drv.durS || 0) * 1000)) < 180000) ||
-      (r.name && drv.name && r.name === drv.name && Math.abs((r.distM || 0) - (drv.distM || 0)) < 350)
-    );
-    if (dup) continue;
-    out.push({
-      name: drv.name || "",
-      lat: drv.lat,
-      lon: drv.lon,
-      hasCoords: Number.isFinite(drv.lat) && Number.isFinite(drv.lon),
-      whenMs: drv.departMs || null,
-      distM: drv.distM || 0,
-      durS: drv.durS || 0,
-      avgMph10: 0,
-      maxMph10: 0
-    });
-  }
-  return out;
-}
-
-export function renderInsights(container, insights, { imperial = false, tripLog = [], t, onPickPoint } = {}) {
+export function renderInsights(container, insights, { imperial = false, tripLog = [], dateOffsetDays = 0, t, onPickPoint } = {}) {
   if (!container) return;
-  const unifiedDrives = mergeRecentDrives(tripLog, insights?.recentDrives);
   const hasInsights = Boolean(insights && insights.journeyCount);
-  if (!hasInsights && !unifiedDrives.length) {
+  const { recent, receipts } = buildDriveLists(tripLog, hasInsights ? insights.recentDrives : []);
+  if (!hasInsights && !recent.length && !receipts.length) {
     container.replaceChildren();
     const empty = document.createElement("div");
     empty.className = "insights-empty";
@@ -85,16 +50,23 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     container.appendChild(kpiGrid);
   }
 
-  // 2. Unified Recent Drives & Trip Receipts Timeline (collapsed cleanly past 4 rows)
-  if (unifiedDrives.length) {
+  // 2. One authoritative recent snapshot plus a separately scoped receipt archive.
+  const renderDriveList = (drives, heading, note = null) => {
+    if (!drives.length) return;
     const sec = document.createElement("div");
     sec.className = "insight-block";
     const headRow = document.createElement("div");
     headRow.className = "insight-block-head";
     const h = document.createElement("h4");
-    h.textContent = t("insights_recent_drives");
+    h.textContent = heading;
     headRow.appendChild(h);
     sec.appendChild(headRow);
+    if (note) {
+      const hint = document.createElement("small");
+      hint.className = "insight-receipt-note";
+      hint.textContent = note;
+      sec.appendChild(hint);
+    }
 
     const ul = document.createElement("ul");
     ul.className = "insight-list";
@@ -103,7 +75,7 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
 
     const renderList = () => {
       ul.replaceChildren();
-      const slice = expanded ? unifiedDrives.slice(0, 15) : unifiedDrives.slice(0, limit);
+      const slice = expanded ? drives : drives.slice(0, limit);
       for (const drv of slice) {
         const li = document.createElement("li");
         const btn = document.createElement("button");
@@ -114,8 +86,9 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
         const strong = document.createElement("strong");
         strong.textContent = drv.name || (drv.hasCoords ? `${drv.lat.toFixed(4)}, ${drv.lon.toFixed(4)}` : t("insights_recent_drives"));
         const sub = document.createElement("small");
-        const when = drv.whenMs
-          ? new Date(drv.whenMs).toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+        const corrected = correctedDriveTime(drv.whenMs, dateOffsetDays);
+        const when = corrected !== null
+          ? new Date(corrected).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
           : "";
         const avg = formatSpeedFromMph10(drv.avgMph10, imperial);
         const top = formatSpeedFromMph10(drv.maxMph10, imperial);
@@ -139,14 +112,14 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     renderList();
     sec.appendChild(ul);
 
-    if (unifiedDrives.length > limit) {
+    if (drives.length > limit) {
       const moreBtn = document.createElement("button");
       moreBtn.type = "button";
       moreBtn.className = "insight-more-btn";
       const syncLabel = () => {
         moreBtn.textContent = expanded
           ? t("insights_show_less")
-          : t("insights_show_more", { n: Math.min(15, unifiedDrives.length) });
+          : t("insights_show_more", { n: drives.length });
       };
       syncLabel();
       moreBtn.addEventListener("click", () => {
@@ -157,7 +130,9 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
       sec.appendChild(moreBtn);
     }
     container.appendChild(sec);
-  }
+  };
+  renderDriveList(recent, t("insights_recent_drives"));
+  renderDriveList(receipts, t("insights_saved_receipts"), hasInsights ? t("insights_receipt_scope") : null);
 
   if (!hasInsights) return;
 
@@ -176,9 +151,10 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     t("day_mon"), t("day_tue"), t("day_wed"), t("day_thu"),
     t("day_fri"), t("day_sat"), t("day_sun")
   ];
-  const maxDay = Math.max(1, ...(insights.dayCounts || [0]));
+  const dayCounts = correctedWeekCounts(insights.dayCounts, dateOffsetDays);
+  const maxDay = Math.max(1, ...dayCounts);
   for (let i = 0; i < 7; i++) {
-    const val = insights.dayCounts?.[i] || 0;
+    const val = dayCounts[i];
     const col = document.createElement("div");
     col.className = "bar-col";
     const fill = document.createElement("span");

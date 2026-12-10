@@ -23,6 +23,7 @@ Use the same map to build a trip with several stops. Reorder them before sending
 ## Sync with the car
 
 - **Car → Sync to Car** sends pending changes to your favourites and head-unit settings.
+- **GPS date correction:** set the offset once on the head unit under Settings → System → GPS date offset (OK toggles +7,168 days for a 1,024-week rollover). The next normal Sync from Car transfers this setting. Link does not set the car's clock, rewrite raw timestamps, or require a separate time sync. Headline Driving Insights and recent learned drives describe the same car snapshot; separately saved receipts are not added to those totals.
 - **Car → Sync from Car** opens the scanner. Point it at the QR on the head unit to bring in favourites, settings and driving insights. If the screen already shows **Trip Summary**, scan that QR to save the trip receipt.
 
 **Settings** opens on **Car**, where you can change head-unit preferences such as the display, navigation and driving history. Switch to **App** for the phone's theme and language, backup and restore, or instructions for sharing destinations from Maps.

@@ -1,5 +1,14 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.5.2
+
+- Added support for persistent GPS date correction metadata.
+- Improved journey identification, chronological ordering and deduplication.
+- Separated saved trip receipts from authoritative driving statistics.
+- Preserved backward compatibility with older ClioPlay QR payloads.
+- Added driving-history and QR protocol regression tests.
+- Updated the release notice, asset versions and offline cache.
+
 ## ClioPlay Link v4.5.1
 
 - Updated the release notice to cover ClioPlay 4.4.0–4.5.1, including

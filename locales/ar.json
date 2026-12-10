@@ -279,5 +279,7 @@
   "ap_Theme library full": "مكتبة السمات ممتلئة",
   "ap_Load theme": "تحميل السمة",
   "ap_Rename": "إعادة تسمية",
-  "ap_Delete": "حذف"
+  "ap_Delete": "حذف",
+  "insights_saved_receipts": "إيصالات الرحلات المحفوظة",
+  "insights_receipt_scope": "منفصلة عن رحلات السيارة الأخيرة. قد يكون بعضها مشمولًا بالفعل في الإجماليات؛ لا تُضاف مرة أخرى."
 }

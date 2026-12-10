@@ -279,5 +279,7 @@
   "ap_Theme library full": "Biblioteka motywów pełna",
   "ap_Load theme": "Wczytaj motyw",
   "ap_Rename": "Zmień nazwę",
-  "ap_Delete": "Usuń"
+  "ap_Delete": "Usuń",
+  "insights_saved_receipts": "Zapisane potwierdzenia przejazdów",
+  "insights_receipt_scope": "Oddzielne od ostatnich przejazdów auta. Niektóre mogą być już uwzględnione w sumach; nie są doliczane ponownie."
 }

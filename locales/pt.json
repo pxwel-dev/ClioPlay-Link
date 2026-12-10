@@ -279,5 +279,7 @@
   "ap_Theme library full": "Biblioteca de temas cheia",
   "ap_Load theme": "Carregar tema",
   "ap_Rename": "Renomear",
-  "ap_Delete": "Eliminar"
+  "ap_Delete": "Eliminar",
+  "insights_saved_receipts": "Recibos de viagens guardados",
+  "insights_receipt_scope": "Separados das viagens recentes do carro. Alguns podem já estar incluídos nos totais; não são somados novamente."
 }

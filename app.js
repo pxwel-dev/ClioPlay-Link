@@ -32,6 +32,7 @@ import { QrScannerController } from "./qr-scanner.js";
 import { ClioMiniMap } from "./mini-map.js";
 import { renderTripRail } from "./trip-rail.js";
 import { renderInsights } from "./insights.js";
+import { upsertTripReceipt, validDateOffset } from "./drive-insights.js";
 import {
   LANGUAGES, LANGUAGE_LABELS, detectOsLanguage, languageForIndex, indexForLanguage,
   loadLanguage, getCurrentLanguage, t, applyTranslations
@@ -1328,6 +1329,7 @@ function renderCarTab() {
   renderInsights($("insightsContainer"), car.insights, {
     imperial: isImperial(),
     tripLog: Array.isArray(car.tripLog) ? car.tripLog : [],
+    dateOffsetDays: validDateOffset(car.dateOffsetDays) ? car.dateOffsetDays : 0,
     t,
     onPickPoint: pt => {
       state.overlayPins = [{ lat: pt.lat, lon: pt.lon, label: pt.name, kind: pt.kind }];
@@ -1546,19 +1548,12 @@ async function applySyncBundle(bundle) {
     state.car.appearanceConflict = false;
   }
   appearanceStatus = "";
+  // The latest car snapshot is authoritative; never carry stale aggregates
+  // across a history clear, an opt-out, or an incomplete optional section.
   state.car.insights = bundle.insights;
-  if (bundle.lastTrip) {
-    const prevLog = Array.isArray(state.car.tripLog) ? state.car.tripLog : [];
-    const r = { ...bundle.lastTrip, syncedAt: Date.now() };
-    const dup = prevLog.findIndex(x =>
-      (r.endMs && x.endMs && Math.abs(x.endMs - r.endMs) < 60000) ||
-      (!r.endMs && x.distM === r.distM && x.durS === r.durS && x.name === r.name)
-    );
-    const nextLog = dup >= 0
-      ? [r, ...prevLog.slice(0, dup), ...prevLog.slice(dup + 1)]
-      : [r, ...prevLog];
-    state.car.tripLog = nextLog.slice(0, 30);
-  }
+  // An older firmware has no offset TLV: keep an already configured value.
+  if (validDateOffset(bundle.dateOffsetDays)) state.car.dateOffsetDays = bundle.dateOffsetDays;
+  if (bundle.lastTrip) state.car.tripLog = upsertTripReceipt(state.car.tripLog, bundle.lastTrip);
   state.car.snapshot = {
     prefs: normaliseCarPrefs(bundle.prefs),
     favourites: bundle.favourites.map(f => ({ name: f.name, lat: f.lat, lon: f.lon }))

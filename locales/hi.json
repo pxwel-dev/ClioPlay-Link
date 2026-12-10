@@ -279,5 +279,7 @@
   "ap_Theme library full": "थीम लाइब्रेरी भर गई है",
   "ap_Load theme": "थीम लोड करें",
   "ap_Rename": "नाम बदलें",
-  "ap_Delete": "हटाएँ"
+  "ap_Delete": "हटाएँ",
+  "insights_saved_receipts": "सहेदी गई यात्रा रसीदें",
+  "insights_receipt_scope": "कार की हाल की यात्राओं से अलग। कुछ पहले से कुल में शामिल हो सकती हैं; इन्हें दोबारा नहीं जोड़ा जाता।"
 }
