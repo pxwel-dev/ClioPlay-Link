@@ -189,15 +189,26 @@ function currentCoords() {
 }
 
 function bindTabKeys(listId, buttonIds) {
-  $(listId).addEventListener("keydown", event => {
+  const list = $(listId);
+  if (listId === "primaryTabs" && typeof window.matchMedia === "function") {
+    const landscape = window.matchMedia("(orientation: landscape) and (min-width: 568px)");
+    const updateOrientation = () => list.setAttribute("aria-orientation", landscape.matches ? "vertical" : "horizontal");
+    updateOrientation();
+    if (landscape.addEventListener) landscape.addEventListener("change", updateOrientation);
+    else landscape.addListener?.(updateOrientation);
+  }
+  list.addEventListener("keydown", event => {
     const i = buttonIds.indexOf(event.target.id);
     if (i < 0) return;
     const rtl = document.documentElement.dir === "rtl";
-    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const vertical = list.getAttribute("aria-orientation") === "vertical";
+    const delta = vertical
+      ? (event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0)
+      : (event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0);
     let next;
     if (event.key === "Home") next = 0;
     else if (event.key === "End") next = buttonIds.length - 1;
-    else if (delta) next = (i + (rtl ? -delta : delta) + buttonIds.length) % buttonIds.length;
+    else if (delta) next = (i + (rtl && !vertical ? -delta : delta) + buttonIds.length) % buttonIds.length;
     else return;
     event.preventDefault();
     const button = $(buttonIds[next]);
