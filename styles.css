@@ -1762,3 +1762,96 @@ details[open] > summary .accordion-chevron {
 @media (orientation: landscape) and (min-width: 568px) and (max-height: 360px) {
   .send-dock.is-docked, .sticky-apply-bar { position: static; }
 }
+
+/* Portrait phones: adapt to usable CSS viewport dimensions, not device models
+ * or physical pixel ratios. Keep the document scrollable and text zoomable. */
+@media (orientation: portrait) {
+  .app-frame {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .app-content, .app-view, .app-view > *, .settings-panel > *,
+  .coordinate-grid > *, .kpi-grid > *, .rhythm-grid > *, .pinned-grid > * {
+    min-width: 0;
+  }
+  .app-bar-actions, .view-header, .section-head, .trip-header,
+  .dest-card-footer, .parked-actions, .places-toolbar, .sticky-apply-bar {
+    flex-wrap: wrap;
+  }
+  .app-bar-actions { justify-content: flex-end; min-width: 0; }
+  .status-pill, .bar-pill { max-width: 100%; overflow-wrap: anywhere; }
+  .status-dot, .bar-pill svg { flex-shrink: 0; }
+  .view-header h1, .view-header h2, .setting-label, .accordion-title,
+  .release-label, .kpi-tile, .rhythm-card, .pace-class-detail, .guide-search button {
+    overflow-wrap: anywhere;
+  }
+  .coordinate-grid, .remote-strip, .sync-bar, .pinned-grid, .kpi-grid,
+  .rhythm-grid, .action-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .segmented-bar:not(.settings-switch) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segmented-tab, .toolbar-btn, .parked-actions .pill-action,
+  .action-copy strong, .pill-action { white-space: normal; overflow-wrap: anywhere; }
+  .toolbar-btn, .pill-action { max-width: 100%; }
+  .bottom-nav { padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+  .nav-tab { min-width: 0; min-height: 44px; }
+  .setting-select, .setting-time { min-width: 0; max-width: min(48%, 170px); }
+  .setting-range-wrap { min-width: 0; }
+  .shortcut-box code { min-width: 0; }
+  .pace-row { grid-template-columns: minmax(0, 1fr) minmax(24px, 1fr) auto; }
+  .pace-row > span { overflow-wrap: anywhere; }
+  /* The small viewport height stays stable while browser toolbars expand. */
+  .mini-map-canvas { height: clamp(190px, min(65vw, 40svh), 346px); }
+  .search-results { max-height: min(240px, 38dvh); }
+  .scanner-modal {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    overflow-y: auto;
+  }
+  .scanner-head { gap: 8px; flex-wrap: wrap; }
+  .scanner-viewport { min-height: 120px; }
+  .scanner-video { position: absolute; inset: 0; }
+  .scanner-reticle { width: auto; height: min(70%, 70vw, 250px); aspect-ratio: 1; }
+}
+
+/* Narrow phones (including 320px logical viewports): reflow rather than
+ * shrinking the entire page or forcing horizontally scrolling controls. */
+@media (orientation: portrait) and (max-width: 359px) {
+  .app-content { padding-inline: 10px; }
+  .app-bar-inner { padding-inline: 10px; gap: 6px; flex-wrap: wrap; }
+  .brand { gap: 6px; }
+  .surface:not(.map-card):not(.settings-accordion) { padding: 10px; }
+  .view-header-actions { gap: 4px; }
+  .nav-tab { font-size: 10px; gap: 2px; }
+  .bottom-nav-inner { padding-inline: 3px; gap: 2px; }
+  .omnibox-row { padding-inline: 6px; gap: 4px; }
+  .omnibox-inline-btn { width: 36px; }
+  .rhythm-grid, .coordinate-grid, .action-switch, .ap-fields, .ap-presets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setting-row { flex-wrap: wrap; gap: 6px; }
+  .setting-label { flex: 1 1 100%; }
+  .setting-select, .setting-time { max-width: 100%; }
+  .parked-actions .pill-action { flex: 1 1 100%; }
+  .guide-search { flex-wrap: wrap; }
+  .guide-search input { flex-basis: 100%; width: 100%; }
+}
+
+/* Short portrait viewports: keep actions reachable without a sticky dock
+ * covering the content. This also helps when the software keyboard resizes
+ * the layout viewport. Keep touch targets and input font sizes intact. */
+@media (orientation: portrait) and (max-height: 680px) {
+  .app-bar-inner { padding-block: 6px; }
+  .app-content { padding-block: 10px 14px; gap: 8px; }
+  .app-view { gap: 8px; }
+  .view-header { padding-block: 2px 4px; }
+  .view-header h1, .view-header h2 { font-size: clamp(24px, 6vw, 30px); }
+  .mini-map-canvas { height: clamp(160px, 35svh, 240px); }
+  .send-dock.is-docked, .sticky-apply-bar { position: static; }
+  .scanner-modal { gap: 8px; }
+  .scanner-footer { gap: 5px; }
+}
+
+/* Tall portrait displays (18:9 and taller): use the extra vertical room for
+ * the map, without stretching text, controls or the whole application. */
+@media (orientation: portrait) and (max-aspect-ratio: 1/2) and (min-width: 360px) and (min-height: 740px) {
+  .mini-map-canvas { height: clamp(260px, min(88vw, 43svh), 420px); }
+}
