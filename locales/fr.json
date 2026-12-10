@@ -319,7 +319,7 @@
   "pace_label_journeys": "Trajets contributifs",
   "pace_label_support": "Niveau d’apprentissage",
   "pace_label_unavailable": "Indisponible",
-  "pace_legacy": "Les statistiques détaillées ne sont pas disponibles dans cet instantané. Synchronisez à nouveau avec un logiciel ClioPlay compatible.",
+  "pace_legacy": "Les statistiques détaillées d’allure de conduite ne sont pas encore disponibles, mais arrivent bientôt.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

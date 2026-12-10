@@ -319,7 +319,7 @@
   "pace_label_journeys": "纳入统计的行程",
   "pace_label_support": "学习程度",
   "pace_label_unavailable": "不可用",
-  "pace_legacy": "此快照不包含详细统计数据。请使用兼容的 ClioPlay 固件重新同步。",
+  "pace_legacy": "详细的驾驶节奏统计暂不可用，即将推出。",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

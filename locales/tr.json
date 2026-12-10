@@ -319,7 +319,7 @@
   "pace_label_journeys": "Katkı sağlayan yolculuklar",
   "pace_label_support": "Öğrenme düzeyi",
   "pace_label_unavailable": "Kullanılamıyor",
-  "pace_legacy": "Bu anlık kayıtta ayrıntılı istatistikler yok. Uyumlu ClioPlay yazılımıyla tekrar eşitleyin.",
+  "pace_legacy": "Ayrıntılı sürüş temposu istatistikleri henüz mevcut değil, ancak yakında sunulacak.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

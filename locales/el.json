@@ -319,7 +319,7 @@
   "pace_label_journeys": "Διαδρομές που συνεισφέρουν",
   "pace_label_support": "Επίπεδο μάθησης",
   "pace_label_unavailable": "Μη διαθέσιμο",
-  "pace_legacy": "Τα αναλυτικά στατιστικά δεν είναι διαθέσιμα σε αυτό το στιγμιότυπο. Συγχρονίστε ξανά με συμβατό λογισμικό ClioPlay.",
+  "pace_legacy": "Τα αναλυτικά στατιστικά ρυθμού οδήγησης δεν είναι ακόμη διαθέσιμα, αλλά έρχονται σύντομα.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

@@ -319,7 +319,7 @@
   "pace_label_journeys": "Uwzględnione podróże",
   "pace_label_support": "Poziom uczenia",
   "pace_label_unavailable": "Niedostępne",
-  "pace_legacy": "Szczegółowe statystyki nie są dostępne w tym zapisie. Zsynchronizuj ponownie ze zgodnym oprogramowaniem ClioPlay.",
+  "pace_legacy": "Szczegółowe statystyki tempa jazdy nie są jeszcze dostępne, ale pojawią się wkrótce.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

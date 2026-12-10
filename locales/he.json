@@ -319,7 +319,7 @@
   "pace_label_journeys": "נסיעות שנכללו",
   "pace_label_support": "רמת הלמידה",
   "pace_label_unavailable": "לא זמין",
-  "pace_legacy": "נתונים מפורטים אינם זמינים בתמונת מצב זו. יש לסנכרן שוב עם קושחת ClioPlay תואמת.",
+  "pace_legacy": "נתונים מפורטים על קצב הנהיגה עדיין אינם זמינים, אך יהיו זמינים בקרוב.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

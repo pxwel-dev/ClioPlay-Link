@@ -319,7 +319,7 @@
   "pace_label_journeys": "शामिल यात्राएँ",
   "pace_label_support": "सीखने का स्तर",
   "pace_label_unavailable": "उपलब्ध नहीं",
-  "pace_legacy": "इस स्नैपशॉट में विस्तृत आँकड़े उपलब्ध नहीं हैं। संगत ClioPlay फ़र्मवेयर के साथ दोबारा सिंक करें।",
+  "pace_legacy": "ड्राइविंग की गति के विस्तृत आँकड़े अभी उपलब्ध नहीं हैं, लेकिन जल्द ही उपलब्ध होंगे।",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

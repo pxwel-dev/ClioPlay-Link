@@ -319,7 +319,7 @@
   "pace_label_journeys": "Meegetelde ritten",
   "pace_label_support": "Leerstatus",
   "pace_label_unavailable": "Niet beschikbaar",
-  "pace_legacy": "Gedetailleerde statistieken ontbreken in deze momentopname. Synchroniseer opnieuw met compatibele ClioPlay-firmware.",
+  "pace_legacy": "Gedetailleerde rijtempostatistieken zijn nog niet beschikbaar, maar komen binnenkort.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

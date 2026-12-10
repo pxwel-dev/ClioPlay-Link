@@ -1525,7 +1525,7 @@ details[open] > summary .accordion-chevron {
 .insights-card .section-head { flex-wrap: wrap; }
 .places-toolbar:has(> [hidden]) { display: none; }
 
-.settings-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: flex-start; width: min(100%, 320px); }
+.settings-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: stretch; width: 100%; }
 .settings-panel { gap: 12px; }
 .insights-card .section-head h2 { margin: 0; font-size: 18px; }
 .navigate-view .omnibox-card {
@@ -1854,4 +1854,18 @@ details[open] > summary .accordion-chevron {
  * the map, without stretching text, controls or the whole application. */
 @media (orientation: portrait) and (max-aspect-ratio: 1/2) and (min-width: 360px) and (min-height: 740px) {
   .mini-map-canvas { height: clamp(260px, min(88vw, 43svh), 420px); }
+}
+
+/* Keep hour ticks intact and give both rhythm charts room on portrait phones. */
+.bar-chart.hours .bar-col { min-width: 0; }
+.bar-chart.hours .bar-col small {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .rhythm-grid { grid-template-columns: minmax(0, 1fr); }
+  .bar-chart.hours { gap: 3px; }
 }

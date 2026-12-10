@@ -121,3 +121,24 @@ test('compatible telemetry replaces legacy placeholders and fresh legacy sync re
     assert.equal(all(target,e=>e.className==='pace-class-detail'||e.className==='pace-legacy').length,0);
   } finally {globalThis.document=prior;}
 });
+
+test('parking card stays above all scrollable place lists', () => {
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const parked=html.indexOf('id="parkedCard"');
+  assert.ok(parked>html.indexOf('id="viewPlaces"'));
+  for (const id of ['placesTabs','recentDrivesSection','placesList','scenicSection']) {
+    assert.ok(parked<html.indexOf(`id="${id}"`),id);
+  }
+  assert.equal(html.match(/id="parkedCard"/g).length,1);
+});
+
+test('time-of-day chart retains all twelve buckets and four intact hour ticks', () => {
+  const prior=globalThis.document; globalThis.document={createElement: tag=>new El(tag)};
+  try {
+    const target=new El('div');
+    renderInsights(target,{...snapshot(),hour2Counts:Array.from({length:12},(_,i)=>i)},{t});
+    const hours=all(target,e=>e.className==='bar-chart hours')[0];
+    assert.equal(hours.children.length,12);
+    assert.deepEqual(hours.children.map(col=>col.children[1].textContent),['00','','','06','','','12','','','18','','']);
+  } finally {globalThis.document=prior;}
+});

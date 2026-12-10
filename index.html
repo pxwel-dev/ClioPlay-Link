@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4.5.3">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.5.3">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4.5.3">
-  <link rel="stylesheet" href="./styles.css?v=4.5.3-portrait-5">
+  <link rel="stylesheet" href="./styles.css?v=4.5.3-ui-polish-6">
   <title>ClioPlay Link</title>
 </head>
 <body>
@@ -298,6 +298,27 @@
           </button>
         </div>
 
+        <!-- Where I Parked Card -->
+        <section id="parkedCard" class="surface parked-card" aria-label="Where I Parked">
+          <div class="parked-top">
+            <span class="parked-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>
+              </svg>
+            </span>
+            <div class="parked-copy">
+              <strong id="parkedTitle" data-i18n="parked_title">Where I Parked</strong>
+              <small id="parkedMeta" data-i18n="parked_empty">Save your phone's GPS spot when you park.</small>
+            </div>
+          </div>
+          <div class="parked-actions">
+            <button id="parkHereButton" class="pill-action" type="button" data-i18n="btn_park_here">Park here</button>
+            <a id="walkBackLink" class="pill-action pill-action-primary" target="_blank" rel="noopener noreferrer" hidden data-i18n="btn_walk_back">Walk back</a>
+            <button id="loadParkedButton" class="pill-action" type="button" hidden data-i18n="btn_load">Route</button>
+            <button id="clearParkedButton" class="pill-action pill-action-danger" type="button" hidden data-i18n="btn_clear">Clear</button>
+          </div>
+        </section>
+
         <!-- Saved / Presets / Recent Sub-tabs -->
         <div id="placesTabs" class="segmented-bar" role="tablist" aria-label="Place lists">
           <button id="savedTabButton" class="segmented-tab selected" type="button" role="tab" aria-selected="true" data-i18n="subtab_saved">Saved</button>
@@ -326,26 +347,6 @@
           </div>
           <p class="scenic-summary" data-i18n="scenic_hint">Import a .gpx or .kml scenic drive — automatically simplified into up to 22 via-points for ClioPlay.</p>
           <ul id="scenicDrivesList" class="insight-list" hidden></ul>
-        </section>
-        <!-- Where I Parked Card -->
-        <section id="parkedCard" class="surface parked-card" aria-label="Where I Parked">
-          <div class="parked-top">
-            <span class="parked-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>
-              </svg>
-            </span>
-            <div class="parked-copy">
-              <strong id="parkedTitle" data-i18n="parked_title">Where I Parked</strong>
-              <small id="parkedMeta" data-i18n="parked_empty">Save your phone's GPS spot when you park.</small>
-            </div>
-          </div>
-          <div class="parked-actions">
-            <button id="parkHereButton" class="pill-action" type="button" data-i18n="btn_park_here">Park here</button>
-            <a id="walkBackLink" class="pill-action pill-action-primary" target="_blank" rel="noopener noreferrer" hidden data-i18n="btn_walk_back">Walk back</a>
-            <button id="loadParkedButton" class="pill-action" type="button" hidden data-i18n="btn_load">Route</button>
-            <button id="clearParkedButton" class="pill-action pill-action-danger" type="button" hidden data-i18n="btn_clear">Clear</button>
-          </div>
         </section>
 
       </section>
@@ -794,6 +795,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
   <audio id="txAudio" playsinline preload="none"></audio>
 
-  <script type="module" src="./app.js?v=4.5.3-portrait-5"></script>
+  <script type="module" src="./app.js?v=4.5.3-ui-polish-6"></script>
 </body>
 </html>

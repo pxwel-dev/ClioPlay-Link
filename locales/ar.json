@@ -319,7 +319,7 @@
   "pace_label_journeys": "الرحلات المساهمة",
   "pace_label_support": "مستوى التعلّم",
   "pace_label_unavailable": "غير متاح",
-  "pace_legacy": "الإحصاءات التفصيلية غير متاحة في هذه اللقطة. أعد المزامنة مع برنامج ClioPlay متوافق.",
+  "pace_legacy": "إحصاءات وتيرة القيادة التفصيلية غير متاحة بعد، لكنها ستتوفر قريبًا.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",

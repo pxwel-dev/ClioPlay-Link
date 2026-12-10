@@ -319,7 +319,7 @@
   "pace_label_journeys": "학습에 반영된 주행 횟수",
   "pace_label_support": "학습 수준",
   "pace_label_unavailable": "사용 불가",
-  "pace_legacy": "이 스냅샷에는 상세 통계가 없습니다. 호환되는 ClioPlay 펌웨어로 다시 동기화하세요.",
+  "pace_legacy": "상세 주행 페이스 통계는 아직 제공되지 않지만 곧 제공될 예정입니다.",
   "pace_language_note": "New detailed pace labels are currently in English.",
   "pace_temp_unknown": "Temperature at sync: unavailable; the mild fallback is used when temperature is unknown.",
   "pace_temp_mild": "Temperature at sync: mild (above 3°C).",
