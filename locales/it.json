@@ -281,5 +281,8 @@
   "ap_Rename": "Rinomina",
   "ap_Delete": "Elimina",
   "insights_saved_receipts": "Ricevute viaggi salvate",
-  "insights_receipt_scope": "Separati dai viaggi recenti dell’auto. Alcuni potrebbero essere già inclusi nei totali; non vengono sommati di nuovo."
+  "insights_receipt_scope": "Separati dai viaggi recenti dell’auto. Alcuni potrebbero essere già inclusi nei totali; non vengono sommati di nuovo.",
+  "recent_routes": "Percorsi recenti",
+  "recent_clear_routes": "Cancella percorsi",
+  "recent_drive_scope": "Include le ricevute di viaggio salvate. I totali provengono dall’auto, non da questo elenco."
 }

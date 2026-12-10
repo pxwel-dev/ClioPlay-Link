@@ -1,10 +1,9 @@
 import { formatDistance, formatDuration } from "./protocol.js";
-import { buildDriveLists, correctedDriveTime, correctedWeekCounts } from "./drive-insights.js";
+import { correctedDriveTime, correctedWeekCounts } from "./drive-insights.js";
 
 /**
  * Render the mobility.h + mobility_ml.h Driving Insights visualiser inside the Car tab.
- * Enriches authoritative recent drives with matched receipts and keeps
- * unmatched receipts separate from the aggregate driving-insights snapshot.
+ * Analytics stay here; the chronological journey list is rendered in Places.
  */
 function formatSpeedFromMph10(mph10, imperial) {
   if (!Number.isFinite(mph10) || mph10 <= 0) return "";
@@ -12,45 +11,10 @@ function formatSpeedFromMph10(mph10, imperial) {
   return `${Math.round((mph10 * 1.60934) / 10)} km/h`;
 }
 
-export function renderInsights(container, insights, { imperial = false, tripLog = [], dateOffsetDays = 0, t, onPickPoint } = {}) {
+export function renderRecentDrives(container, history, { imperial = false, dateOffsetDays = 0, t, onPickPoint } = {}) {
   if (!container) return;
-  const hasInsights = Boolean(insights && insights.journeyCount);
-  const { recent, receipts } = buildDriveLists(tripLog, hasInsights ? insights.recentDrives : []);
-  if (!hasInsights && !recent.length && !receipts.length) {
-    container.replaceChildren();
-    const empty = document.createElement("div");
-    empty.className = "insights-empty";
-    empty.textContent = t("insights_empty");
-    container.appendChild(empty);
-    return;
-  }
-
   container.replaceChildren();
-
-  // 1. Odometer Glass Grid (4 headline KPI tiles at top)
-  if (hasInsights) {
-    const kpiGrid = document.createElement("div");
-    kpiGrid.className = "kpi-grid";
-    const kpis = [
-      { label: t("insights_total_dist"), value: formatDistance(insights.totalDistM, imperial) },
-      { label: t("insights_drives"), value: String(insights.journeyCount) },
-      { label: t("insights_time_driven"), value: formatDuration(insights.totalDurS) },
-      { label: t("insights_longest"), value: formatDistance(insights.longestDistM, imperial) }
-    ];
-    for (const k of kpis) {
-      const card = document.createElement("div");
-      card.className = "kpi-tile";
-      const v = document.createElement("strong");
-      v.textContent = k.value;
-      const l = document.createElement("small");
-      l.textContent = k.label;
-      card.append(v, l);
-      kpiGrid.appendChild(card);
-    }
-    container.appendChild(kpiGrid);
-  }
-
-  // 2. One authoritative recent snapshot plus a separately scoped receipt archive.
+  if (!history?.drives.length) return;
   const renderDriveList = (drives, heading, note = null) => {
     if (!drives.length) return;
     const sec = document.createElement("div");
@@ -117,6 +81,7 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
       moreBtn.type = "button";
       moreBtn.className = "insight-more-btn";
       const syncLabel = () => {
+        moreBtn.setAttribute("aria-expanded", String(expanded));
         moreBtn.textContent = expanded
           ? t("insights_show_less")
           : t("insights_show_more", { n: drives.length });
@@ -131,10 +96,48 @@ export function renderInsights(container, insights, { imperial = false, tripLog 
     }
     container.appendChild(sec);
   };
-  renderDriveList(recent, t("insights_recent_drives"));
-  renderDriveList(receipts, t("insights_saved_receipts"), hasInsights ? t("insights_receipt_scope") : null);
+  renderDriveList(history.drives, t("insights_recent_drives"), history.receiptCount ? t("recent_drive_scope") : null);
 
-  if (!hasInsights) return;
+
+}
+
+export function renderInsights(container, insights, { imperial = false, dateOffsetDays = 0, t, onPickPoint } = {}) {
+  if (!container) return;
+  const hasInsights = Boolean(insights && insights.journeyCount);
+  if (!hasInsights) {
+    container.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "insights-empty";
+    empty.textContent = t("insights_empty");
+    container.appendChild(empty);
+    return;
+  }
+
+  container.replaceChildren();
+
+  // 1. Odometer Glass Grid (4 headline KPI tiles at top)
+  if (hasInsights) {
+    const kpiGrid = document.createElement("div");
+    kpiGrid.className = "kpi-grid";
+    const kpis = [
+      { label: t("insights_total_dist"), value: formatDistance(insights.totalDistM, imperial) },
+      { label: t("insights_drives"), value: String(insights.journeyCount) },
+      { label: t("insights_time_driven"), value: formatDuration(insights.totalDurS) },
+      { label: t("insights_longest"), value: formatDistance(insights.longestDistM, imperial) }
+    ];
+    for (const k of kpis) {
+      const card = document.createElement("div");
+      card.className = "kpi-tile";
+      const v = document.createElement("strong");
+      v.textContent = k.value;
+      const l = document.createElement("small");
+      l.textContent = k.label;
+      card.append(v, l);
+      kpiGrid.appendChild(card);
+    }
+    container.appendChild(kpiGrid);
+  }
+
 
   // 3. Weekly & 24h Driving Rhythm Bars
   const rhythmWrap = document.createElement("div");

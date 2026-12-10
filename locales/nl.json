@@ -281,5 +281,8 @@
   "ap_Rename": "Hernoemen",
   "ap_Delete": "Verwijderen",
   "insights_saved_receipts": "Opgeslagen ritbewijzen",
-  "insights_receipt_scope": "Los van de recente ritten van de auto. Sommige tellen mogelijk al mee in de totalen; ze worden niet opnieuw opgeteld."
+  "insights_receipt_scope": "Los van de recente ritten van de auto. Sommige tellen mogelijk al mee in de totalen; ze worden niet opnieuw opgeteld.",
+  "recent_routes": "Recente routes",
+  "recent_clear_routes": "Routes wissen",
+  "recent_drive_scope": "Bevat opgeslagen ritbewijzen. De totalen komen van de auto, niet uit deze lijst."
 }

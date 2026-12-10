@@ -1,16 +1,15 @@
 {
-  "version": "4.5.2",
-  "title": "GPS Date Correction & Driving Insights",
+  "version": "4.5.3",
+  "title": "Settings & HUD usability",
   "features": [
-    "Correct incorrect GPS dates on affected Carminat units using Settings → System → GPS date offset.",
-    "Press OK on the new setting to apply the 1,024-week GPS rollover correction. The setting persists across restarts.",
-    "Improved automatic daylight-saving and solar day/night calculations using the corrected GPS date.",
-    "Consistent distance and duration measurements between completed learned journeys and Trip Summary.",
-    "Improved Driving Insights with chronological recent drives, reliable duplicate detection and separately saved trip receipts.",
-    "Existing driving history, learned destinations and intelligent navigation patterns are preserved.",
-    "No recurring phone clock synchronisation is required. Simply use Sync from Car as usual.",
-    "Software-only update retains compatible maps, settings, saved places, themes and Bluetooth pairings."
+    "Contextual control hints throughout Carminat Settings explain OK and left/right actions.",
+    "Consistent OK controls for switches and options; quick shortcuts for GPS rollover, sleep timeout presets, contrast resets, clock modes and custom schedules.",
+    "The standard GPS date correction now displays +1024 weeks; existing corrections remain saved.",
+    "BT CTRL notifications appear below the playback controls without interrupting the artist line or music progress bar.",
+    "ClioPlay Link: Places → Recent combines recent drives and saved trip receipts in one chronological list, alongside recent routes. Car remains focused on driving analytics.",
+    "Updated all 18 interface languages and refreshed demo GIFs.",
+    "Software-only update retains compatible maps, settings, saved places, themes, Bluetooth pairings and learned driving history."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.5.2",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.5.3",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }

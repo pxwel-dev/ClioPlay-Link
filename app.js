@@ -31,8 +31,8 @@ import { ClioTransport, mediaSupported } from "./transport.js";
 import { QrScannerController } from "./qr-scanner.js";
 import { ClioMiniMap } from "./mini-map.js";
 import { renderTripRail } from "./trip-rail.js";
-import { renderInsights } from "./insights.js";
-import { upsertTripReceipt, validDateOffset } from "./drive-insights.js";
+import { renderInsights, renderRecentDrives } from "./insights.js";
+import { buildDriveHistory, upsertTripReceipt, validDateOffset } from "./drive-insights.js";
 import {
   LANGUAGES, LANGUAGE_LABELS, detectOsLanguage, languageForIndex, indexForLanguage,
   loadLanguage, getCurrentLanguage, t, applyTranslations
@@ -216,6 +216,8 @@ function switchTab(tab) {
   }
   if (tab === "navigate") {
     requestAnimationFrame(() => miniMap?.resize());
+  } else if (tab === "places") {
+    renderPlaces();
   }
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -1080,9 +1082,23 @@ function renderPlaces() {
 
   // Sub-tabs
   const scenicCount = canStore ? loadScenicDrives(localStorage).length : 0;
+  const driveHistory = buildDriveHistory(state.car);
+  const showDrives = state.placesSubtab === "recent" && driveHistory.drives.length > 0;
+  const drivesSection = $("recentDrivesSection");
+  drivesSection.hidden = !showDrives;
+  if (showDrives) {
+    renderRecentDrives(drivesSection, driveHistory, {
+      imperial: isImperial(), dateOffsetDays: validDateOffset(state.car.dateOffsetDays) ? state.car.dateOffsetDays : 0,
+      t, onPickPoint: pt => {
+        state.overlayPins = [{ lat: pt.lat, lon: pt.lon, label: pt.name, kind: pt.kind }];
+        loadDestination(pt.lat, pt.lon, pt.name, t("insights_recent_drives"));
+        switchTab("navigate");
+      }
+    });
+  } else drivesSection.replaceChildren();
   const tabs = [
     ["saved", $("savedTabButton"), state.savedPlaces.length],
-    ["recent", $("recentTabButton"), state.recentPlaces.length],
+    ["recent", $("recentTabButton"), state.recentPlaces.length + driveHistory.drives.length],
     ["presets", $("presetsTabButton"), state.presets.length + scenicCount]
   ];
   for (const [k, btn, cnt] of tabs) {
@@ -1094,6 +1110,7 @@ function renderPlaces() {
     btn.textContent = cnt ? `${base} (${cnt})` : base;
   }
   $("clearRecentsButton").hidden = state.placesSubtab !== "recent" || !state.recentPlaces.length;
+  $("recentRoutesToolbar").hidden = $("clearRecentsButton").hidden;
   $("scenicSection").hidden = state.placesSubtab !== "presets";
 
   const ul = $("placesList");
@@ -1151,7 +1168,7 @@ function renderPlaces() {
   const isSaved = state.placesSubtab === "saved";
   const list = isSaved ? state.savedPlaces : state.recentPlaces;
   if (!list.length) {
-    emptyEl.hidden = false;
+    emptyEl.hidden = showDrives;
     $("placesEmptyTitle").textContent = isSaved ? t("empty_saved") : t("empty_recent");
     $("placesEmptyText").textContent = "";
     updatePendingBadges();
@@ -1325,10 +1342,10 @@ function renderCarTab() {
   strip.hidden = !car.snapshot || delta.totalChanges === 0;
   if (!strip.hidden) $("carSyncStatusText").textContent = t("car_pending_changes", { n: delta.totalChanges });
 
-  // 2. Driving Insights & Unified Trip Receipts Log
+  // 2. Driving Insights (journey history lives in Places > Recent).
+  $("viewRecentDrivesButton").hidden = !buildDriveHistory(car).drives.length;
   renderInsights($("insightsContainer"), car.insights, {
     imperial: isImperial(),
-    tripLog: Array.isArray(car.tripLog) ? car.tripLog : [],
     dateOffsetDays: validDateOffset(car.dateOffsetDays) ? car.dateOffsetDays : 0,
     t,
     onPickPoint: pt => {
@@ -2016,6 +2033,10 @@ async function init() {
   $("savedTabButton").addEventListener("click", () => { state.placesSubtab = "saved"; renderPlaces(); });
   $("presetsTabButton").addEventListener("click", () => { state.placesSubtab = "presets"; renderPlaces(); });
   $("recentTabButton").addEventListener("click", () => { state.placesSubtab = "recent"; renderPlaces(); });
+  $("viewRecentDrivesButton").addEventListener("click", () => {
+    state.placesSubtab = "recent";
+    switchTab("places");
+  });
   $("clearRecentsButton").addEventListener("click", () => {
     state.recentPlaces = clearRecents(localStorage);
     renderPlaces();

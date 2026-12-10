@@ -281,5 +281,8 @@
   "ap_Rename": "Renombrar",
   "ap_Delete": "Eliminar",
   "insights_saved_receipts": "Recibos de viajes guardados",
-  "insights_receipt_scope": "Separados de los viajes recientes del coche. Algunos pueden estar ya incluidos en los totales; no se vuelven a sumar."
+  "insights_receipt_scope": "Separados de los viajes recientes del coche. Algunos pueden estar ya incluidos en los totales; no se vuelven a sumar.",
+  "recent_routes": "Rutas recientes",
+  "recent_clear_routes": "Borrar rutas",
+  "recent_drive_scope": "Incluye los recibos de viajes guardados. Los totales proceden del coche, no de esta lista."
 }

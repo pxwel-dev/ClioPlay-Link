@@ -281,5 +281,8 @@
   "ap_Rename": "Yeniden adlandır",
   "ap_Delete": "Sil",
   "insights_saved_receipts": "Kaydedilen sürüş fişleri",
-  "insights_receipt_scope": "Aracın son sürüşlerinden ayrıdır. Bazıları toplamlara zaten dahil olabilir; yeniden eklenmez."
+  "insights_receipt_scope": "Aracın son sürüşlerinden ayrıdır. Bazıları toplamlara zaten dahil olabilir; yeniden eklenmez.",
+  "recent_routes": "Son rotalar",
+  "recent_clear_routes": "Rotaları temizle",
+  "recent_drive_scope": "Kaydedilen sürüş fişlerini içerir. Toplamlar bu listeden değil, araçtan gelir."
 }

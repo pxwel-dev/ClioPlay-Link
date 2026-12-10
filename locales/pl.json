@@ -281,5 +281,8 @@
   "ap_Rename": "Zmień nazwę",
   "ap_Delete": "Usuń",
   "insights_saved_receipts": "Zapisane potwierdzenia przejazdów",
-  "insights_receipt_scope": "Oddzielne od ostatnich przejazdów auta. Niektóre mogą być już uwzględnione w sumach; nie są doliczane ponownie."
+  "insights_receipt_scope": "Oddzielne od ostatnich przejazdów auta. Niektóre mogą być już uwzględnione w sumach; nie są doliczane ponownie.",
+  "recent_routes": "Ostatnie trasy",
+  "recent_clear_routes": "Wyczyść trasy",
+  "recent_drive_scope": "Obejmuje zapisane potwierdzenia przejazdów. Sumy pochodzą z auta, a nie z tej listy."
 }

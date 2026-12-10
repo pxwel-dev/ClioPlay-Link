@@ -91,6 +91,13 @@ export function buildDriveLists(tripLog = [], recentDrives = []) {
   });
   return { recent: newestFirst(recent), receipts: newestFirst(receipts.filter((_, i) => !used.has(i)).map(receiptRow)) };
 }
+/* The combined display is deliberately not a new aggregate or stored history.
+ * Keep the bounded car snapshot and independent phone receipts as separate inputs. */
+export function buildDriveHistory(car = {}) {
+  const { recent, receipts } = buildDriveLists(car?.tripLog,
+    car?.insights?.journeyCount ? car.insights.recentDrives : []);
+  return { drives: newestFirst([...recent, ...receipts]), receiptCount: receipts.length };
+}
 /* Phone-only receipt persistence. Never deduplicate different days simply
  * because they have the same destination or distance. Preserve an older
  * committed receipt over a later interim review of the same journey. */

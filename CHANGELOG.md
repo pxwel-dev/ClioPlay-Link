@@ -1,5 +1,13 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v4.5.3
+
+- Moved recent drives into Places → Recent, merging matched car journeys and saved receipts into a single chronological, expandable history.
+- Kept recent routes distinct, with an explicitly scoped Clear routes action.
+- Car now focuses on authoritative driving analytics, with a shortcut to Recent drives.
+- Preserved GPS correction, receipt storage, deduplication and backup behaviour.
+- Updated the ClioPlay 4.5.3 release notice, 18 languages and offline cache.
+
 ## ClioPlay Link v4.5.2
 
 - Added support for persistent GPS date correction metadata.

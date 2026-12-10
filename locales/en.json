@@ -281,5 +281,8 @@
   "ap_Rename": "Rename",
   "ap_Delete": "Delete",
   "insights_saved_receipts": "Saved trip receipts",
-  "insights_receipt_scope": "Separate from the car’s recent-drive snapshot. Some may already be included in the car’s totals; receipts are not added again."
+  "insights_receipt_scope": "Separate from the car’s recent-drive snapshot. Some may already be included in the car’s totals; receipts are not added again.",
+  "recent_routes": "Recent routes",
+  "recent_clear_routes": "Clear routes",
+  "recent_drive_scope": "Includes saved trip receipts. Driving totals come from the car, not this list."
 }

@@ -281,5 +281,8 @@
   "ap_Rename": "Renommer",
   "ap_Delete": "Supprimer",
   "insights_saved_receipts": "Reçus de trajets enregistrés",
-  "insights_receipt_scope": "Distincts des trajets récents de la voiture. Certains peuvent déjà être compris dans les totaux ; ils ne sont pas ajoutés une seconde fois."
+  "insights_receipt_scope": "Distincts des trajets récents de la voiture. Certains peuvent déjà être compris dans les totaux ; ils ne sont pas ajoutés une seconde fois.",
+  "recent_routes": "Itinéraires récents",
+  "recent_clear_routes": "Effacer les itinéraires",
+  "recent_drive_scope": "Inclut les reçus de trajets enregistrés. Les totaux proviennent de la voiture, pas de cette liste."
 }

@@ -1,4 +1,4 @@
-const CACHE = "clioplay-link-4.5.2-gps-insights";
+const CACHE = "clioplay-link-4.5.3-recent-drives";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",

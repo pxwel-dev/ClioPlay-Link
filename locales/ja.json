@@ -281,5 +281,8 @@
   "ap_Rename": "名前を変更",
   "ap_Delete": "削除",
   "insights_saved_receipts": "保存済み走行記録",
-  "insights_receipt_scope": "車載機の最近の走行履歴とは別です。一部は集計済みの場合があるため、重複加算しません。"
+  "insights_receipt_scope": "車載機の最近の走行履歴とは別です。一部は集計済みの場合があるため、重複加算しません。",
+  "recent_routes": "最近のルート",
+  "recent_clear_routes": "ルートを消去",
+  "recent_drive_scope": "保存済み走行記録を含みます。走行の集計値はこの一覧ではなく車載機から取得します。"
 }

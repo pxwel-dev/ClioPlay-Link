@@ -281,5 +281,8 @@
   "ap_Rename": "重命名",
   "ap_Delete": "删除",
   "insights_saved_receipts": "已保存的行程记录",
-  "insights_receipt_scope": "与车辆最近行程快照分开。部分记录可能已计入总计，因此不再重复累加。"
+  "insights_receipt_scope": "与车辆最近行程快照分开。部分记录可能已计入总计，因此不再重复累加。",
+  "recent_routes": "最近路线",
+  "recent_clear_routes": "清除路线",
+  "recent_drive_scope": "包含已保存的行程记录。驾驶总计来自车辆，而非此列表。"
 }

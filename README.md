@@ -18,12 +18,12 @@ The Carminat calculates the route using the maps on its SD card. Link checks cov
 
 Use the same map to build a trip with several stops. Reorder them before sending, or save the trip as a preset to use again. For a scenic drive, open **Places → Presets** and import a GPX or KML file. Link uses up to 22 intermediate waypoints between the start and finish to keep the drive close to the original route. The Carminat passes these waypoints without an arrival prompt.
 
-**Places** also brings saved locations, recent destinations and presets together. Pin Home and Work for quick access from Navigate, or use **Park here** to save the spot and **Walk back** to find the car later.
+**Places** also brings saved locations, recent destinations, completed drives and presets together. Recent drives and saved trip receipts share one chronological list under **Places → Recent**; recent routes remain separate. Clear routes never deletes drive history. Pin Home and Work for quick access from Navigate, or use **Park here** to save the spot and **Walk back** to find the car later.
 
 ## Sync with the car
 
 - **Car → Sync to Car** sends pending changes to your favourites and head-unit settings.
-- **GPS date correction:** set the offset once on the head unit under Settings → System → GPS date offset (OK toggles +7,168 days for a 1,024-week rollover). The next normal Sync from Car transfers this setting. Link does not set the car's clock, rewrite raw timestamps, or require a separate time sync. Headline Driving Insights and recent learned drives describe the same car snapshot; separately saved receipts are not added to those totals.
+- **GPS date correction:** set the offset once on the head unit under Settings → System → GPS date offset (OK toggles +7,168 days for a 1,024-week rollover). The next normal Sync from Car transfers this setting. Link does not set the car's clock, rewrite raw timestamps, or require a separate time sync. Headline Driving Insights describes the car snapshot only. The combined Recent drives list includes saved receipts without adding them to those totals.
 - **Car → Sync from Car** opens the scanner. Point it at the QR on the head unit to bring in favourites, settings and driving insights. If the screen already shows **Trip Summary**, scan that QR to save the trip receipt.
 
 **Settings** opens on **Car**, where you can change head-unit preferences such as the display, navigation and driving history. Switch to **App** for the phone's theme and language, backup and restore, or instructions for sharing destinations from Maps.
