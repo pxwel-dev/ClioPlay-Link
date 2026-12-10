@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4.5.3">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.5.3">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4.5.3">
-  <link rel="stylesheet" href="./styles.css?v=4.5.3-recent-drives">
+  <link rel="stylesheet" href="./styles.css?v=4.5.3-guide-pace-2">
   <title>ClioPlay Link</title>
 </head>
 <body>
@@ -420,6 +420,7 @@
             <button id="viewRecentDrivesButton" class="chip-button" type="button" hidden data-i18n="insights_recent_drives">Recent drives</button>
           </div>
           <div id="insightsContainer"></div>
+          <button type="button" class="chip-button" data-guide="intelligence" data-i18n="guide_learn_more">Learn more in Guide</button>
         </section>
       </section>
 
@@ -640,6 +641,7 @@
             </div>
           </details>
 
+          <button type="button" class="chip-button" data-guide="settings" data-i18n="guide_learn_more">Learn more in Guide</button>
           <button id="restoreFullProfileBtn" class="pill-action full-width-btn" type="button" data-i18n="btn_restore_profile">Restore Full Profile to Car</button>
 
           <!-- Sticky Apply Changes Bar -->
@@ -724,6 +726,16 @@
           </section>
         </div>
       </section>
+      <section id="viewGuide" class="app-view" role="tabpanel" aria-labelledby="navGuide" hidden>
+        <section class="surface guide-panel">
+          <h2 data-i18n="guide_title">ClioPlay Guide</h2>
+          <p class="guide-note" data-i18n="guide_language">English manual · available offline after first load</p>
+          <label for="guideSearch" data-i18n="guide_search">Search the manual</label>
+          <div class="guide-search"><input id="guideSearch" type="search" data-i18n-placeholder="guide_search" autocomplete="off"><button id="guideClear" class="chip-button" type="button" data-i18n="btn_clear">Clear</button></div>
+          <p id="guideStatus" class="guide-note" role="status" aria-live="polite"></p>
+          <div id="guideChapters"></div>
+        </section>
+      </section>
     </main>
   </div>
 
@@ -755,6 +767,10 @@
         </svg>
         <span data-i18n="tab_settings">Settings</span>
       </button>
+      <button id="navGuide" class="nav-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="viewGuide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 3 5 3 3 4v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-2-1-6-1-9 2v15"/></svg>
+        <span data-i18n="tab_guide">Guide</span>
+      </button>
     </div>
   </nav>
 
@@ -778,6 +794,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
   <audio id="txAudio" playsinline preload="none"></audio>
 
-  <script type="module" src="./app.js?v=4.5.3-recent-drives"></script>
+  <script type="module" src="./app.js?v=4.5.3-guide-pace-2"></script>
 </body>
 </html>

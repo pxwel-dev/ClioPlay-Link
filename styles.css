@@ -1269,7 +1269,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   height: var(--nav-h);
   padding: 5px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
   background: color-mix(in srgb, var(--panel-solid) 89%, transparent);
   backdrop-filter: blur(22px) saturate(1.4);
@@ -1640,3 +1640,33 @@ details[open] > summary .accordion-chevron {
 
 /* Receipt archives do not contribute an extra count to the car snapshot. */
 .insight-receipt-note { display: block; font-size: 0.75rem; line-height: 1.4; opacity: 0.8; margin: 0.25rem 0 0.5rem; }
+
+/* Guide and exact class telemetry. All document content is rendered as text. */
+.guide-panel { padding: 16px; }
+.guide-note { color: var(--muted); font-size: .85rem; margin-block: 8px; }
+.guide-search { display: flex; gap: 8px; margin-block: 8px; }
+.guide-search input { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-solid); color: var(--ink); }
+.guide-chapter, .pace-details details { border-top: 1px solid var(--border); padding-block: 10px; }
+.guide-chapter summary, .pace-details summary { cursor: pointer; font-weight: 650; padding-block: 5px; overflow-wrap: anywhere; }
+.guide-body { line-height: 1.55; font-size: .93rem; overflow-wrap: anywhere; }
+.guide-body p, .guide-body ul, .guide-body ol { margin-block: .75em; }
+.guide-body h3, .guide-body h4 { margin-block: 1.2em .5em; }
+.guide-table { overflow-x: auto; margin-block: 12px; }
+.guide-table table { border-collapse: collapse; min-width: 100%; }
+.guide-table th, .guide-table td { border: 1px solid var(--border); padding: 7px; text-align: start; vertical-align: top; }
+.guide-body pre { white-space: pre-wrap; }
+.pace-class-detail { display: grid; gap: 4px; padding: 10px; margin-block: 6px; background: var(--panel-solid); border-radius: 10px; font-size: .9rem; }
+.pace-details > p, .pace-details small { color: var(--muted); font-size: .85rem; }
+.nav-tab > span:not(.nav-badge) { max-width: 100%; overflow-wrap: anywhere; }
+
+.pace-details summary small { display: block; font-weight: 400; margin-block-start: 4px; }
+
+/* Legacy pace: keep observed data and explicitly distinguish missing telemetry. */
+.pace-legacy-group { display: grid; gap: 8px; padding-block: 10px; border-top: 1px solid var(--border); }
+.pace-legacy-name { font-size: .9rem; overflow-wrap: anywhere; }
+.pace-legacy-observed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(32px, .65fr) auto; align-items: center; gap: 8px; font-size: .8rem; }
+.pace-legacy-observed > span { overflow-wrap: anywhere; }
+.pace-legacy-observed strong { text-align: end; font-variant-numeric: tabular-nums; }
+.pace-legacy-metrics { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; margin: 0; color: var(--muted); font-size: .8rem; }
+.pace-legacy-metrics dt { overflow-wrap: anywhere; }
+.pace-legacy-metrics dd { margin: 0; text-align: end; }

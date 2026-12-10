@@ -214,6 +214,8 @@ export function defaultCarState() {
     carPrefs: { ...DEFAULT_CAR_PREFS },
     snapshot: null, // { prefs, favourites: [{name,lat,lon}] }
     insights: null,
+    paceDetails: null,
+    insightsSyncAt: 0,
     dateOffsetDays: 0,
     tripLog: [],
     appearanceLibrary: []

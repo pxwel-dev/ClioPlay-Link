@@ -51,3 +51,34 @@ test('unknown version and invalid offset are ignored without losing valid data',
  }
 });
 test('corrupt bundle CRC is rejected',()=>{const b=packet(metadata(),insights());b[30]^=1;assert.equal(decodeSyncBundle(b),null);});
+
+// Body captured directly from tests/qr-sync.c (PACE_FIXTURE=path).
+import { readFileSync } from 'node:fs';
+import { decodePaceDetails, paceDisplay, supportKey } from '../pace.js';
+const paceBody = new Uint8Array(readFileSync(new URL('./fixtures/pace-tlv08-v1.bin', import.meta.url)));
+test('native pace fixture decodes exact class counts and authoritative fallback multipliers',()=>{
+ const d=decodeSyncBundle(packet(tlv(8,paceBody),insights()));
+ assert.equal(d.paceDetails.rows.length,8);
+ assert.deepEqual(d.paceDetails.rows[1],{id:1,count:12,rawQ8:240,warmQ8:246,coldQ8:246,coldCount:0,warmCap:false,coldCap:false});
+ assert.equal(d.paceDetails.rows[2].coldCount,6);
+ assert.equal(d.paceDetails.rows[2].warmQ8,256);
+ assert.equal(d.paceDetails.rows[2].coldQ8,273);
+ assert.equal(d.paceDetails.rows[3].count,0);
+ assert.equal(paceDisplay(d.paceDetails.rows[3]).observed,null);
+ assert.deepEqual([0,3,4,31,32].map(supportKey),['pace_not_learned','pace_collecting','pace_active','pace_active','pace_established']);
+ assert.deepEqual(paceDisplay({rawQ8:384,count:32,warmQ8:358,coldQ8:358}),{observed:'-33.3%',warm:'+39.8%',cold:'+39.8%',support:'pace_established'});
+});
+test('malformed, duplicate, unsupported and opt-out pace extension does not damage legacy sections',()=>{
+ const corruptions=[ [0,2], [1,7], [2,3], [3,7], [4,4], [15,1] ];
+ for(const [index,value] of corruptions){
+   const body=paceBody.slice();body[index]=value;
+   const d=decodeSyncBundle(packet(insights(),tlv(8,body)));
+   assert.equal(d.paceDetails,null);assert.equal(d.insights.journeyCount,1);
+ }
+ assert.equal(decodeSyncBundle(packet(insights(),tlv(8,paceBody.slice(0,-1)))).paceDetails,null);
+ assert.equal(decodeSyncBundle(packet(tlv(8,paceBody),insights(),tlv(8,paceBody))).paceDetails,null);
+ assert.equal(decodeSyncBundle(packet(insights())).paceDetails,null);
+ const disabled=packet(tlv(8,paceBody));disabled[3]=0;
+ new DataView(disabled.buffer).setUint16(disabled.length-2,crc16CcittBytes(disabled.subarray(0,-2)),true);
+ assert.equal(decodeSyncBundle(disabled).paceDetails,null);
+});

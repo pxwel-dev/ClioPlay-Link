@@ -235,10 +235,10 @@ test("weather rides inside sendDestination, sendTrip & syncChanges in one sessio
 
 });
 
-test("Link has four bottom tabs and keeps sync and preferences in their respective views", async () => {
+test("Link has five bottom tabs and keeps sync and preferences in their respective views", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.deepEqual([...html.matchAll(/id="nav(Navigate|Places|Car|Settings)"/g)].map(m => m[1]),
-    ["Navigate", "Places", "Car", "Settings"]);
+  assert.deepEqual([...html.matchAll(/id="nav(Navigate|Places|Car|Settings|Guide)"/g)].map(m => m[1]),
+    ["Navigate", "Places", "Car", "Settings", "Guide"]);
   const car = html.slice(html.indexOf('id="viewCar"'), html.indexOf('id="viewSettings"'));
   assert.match(car, /id="syncPlacesFromCarBtn"/);
   assert.match(car, /id="syncPlacesToCarBtn"/);

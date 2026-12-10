@@ -80,3 +80,44 @@ test('drive section is inside Places, clear remains route-only, and Car links to
   assert.match(app,/state\.recentPlaces = clearRecents\(localStorage\);\s*renderPlaces\(\);/);
   assert.match(app,/\$\("viewRecentDrivesButton"\)\.addEventListener\("click", \(\) => \{\s*state\.placesSubtab = "recent";/);
 });
+
+test('legacy pace keeps observed percentages, shows explicit unavailable metrics for every road group', () => {
+  const prior=globalThis.document; globalThis.document={createElement: tag=>new El(tag)};
+  try {
+    const target=new El('div');
+    const dict=JSON.parse(readFileSync(new URL('../locales/en.json',import.meta.url),'utf8'));
+    const translate=(key,vars={})=>(dict[key]||key).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??'');
+    const old={...snapshot(),clsPace:{motorway:105,aRoad:100,bRoad:67,local:0},coldPace:80};
+    renderInsights(target,old,{t:translate});
+    const groups=all(target,e=>e.className==='pace-legacy-group');
+    assert.equal(groups.length,4);
+    assert.deepEqual(groups.map(g=>all(g,e=>e.className==='pace-legacy-observed')[0].children[2].textContent),['+5%','0%','-33%','—']);
+    assert.equal(all(target,e=>e.tagName==='dd').length,12);
+    assert.ok(all(target,e=>e.tagName==='dd').every(e=>e.textContent==='—'&&e.attrs['aria-label']==='Unavailable'));
+    assert.ok(all(target,e=>e.textContent===dict.pace_legacy).length===1);
+    assert.equal(all(groups[3],e=>e.className?.startsWith('pace-bar')).length,0);
+    renderInsights(target,{journeyCount:0},{t:translate});
+    assert.equal(all(target,e=>e.tagName==='dd').length,12);
+    renderInsights(target,null,{t:translate});
+    assert.equal(all(target,e=>e.className==='pace-legacy').length,0);
+    renderInsights(target,old,{t:translate,learnHistory:false});
+    assert.equal(all(target,e=>e.className==='pace-legacy').length,0);
+  } finally {globalThis.document=prior;}
+});
+
+test('compatible telemetry replaces legacy placeholders and fresh legacy sync removes detailed rows', async () => {
+  const {decodePaceDetails}=await import('../pace.js');
+  const details=decodePaceDetails(new Uint8Array(readFileSync(new URL('./fixtures/pace-tlv08-v1.bin',import.meta.url))));
+  const prior=globalThis.document; globalThis.document={createElement: tag=>new El(tag),documentElement:{lang:'en'}};
+  try {
+    const target=new El('div'); const old={...snapshot(),clsPace:{bRoad:67}};
+    renderInsights(target,old,{t,paceDetails:details});
+    assert.equal(all(target,e=>e.className==='pace-class-detail').length,8);
+    assert.equal(all(target,e=>e.className==='pace-legacy').length,0);
+    renderInsights(target,old,{t,paceDetails:null});
+    assert.equal(all(target,e=>e.className==='pace-class-detail').length,0);
+    assert.equal(all(target,e=>e.tagName==='dd').length,12);
+    renderInsights(target,old,{t,paceDetails:details,learnHistory:false});
+    assert.equal(all(target,e=>e.className==='pace-class-detail'||e.className==='pace-legacy').length,0);
+  } finally {globalThis.document=prior;}
+});

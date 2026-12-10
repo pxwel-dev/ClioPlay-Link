@@ -1,3 +1,4 @@
+import { mountGuide } from "./guide.js";
 import {
   CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
   equalAppearance, mergeAppearance, applyAppearance, normaliseThemeLibrary
@@ -38,6 +39,8 @@ import {
   loadLanguage, getCurrentLanguage, t, applyTranslations
 } from "./i18n.js";
 import { initReleaseNotice, compareVersions } from "./release-notice.js";
+
+let guideController = null;
 
 const resolverEndpoint = document.querySelector('meta[name="map-link-resolver"]')?.content.trim() || "";
 const $ = id => document.getElementById(id);
@@ -205,8 +208,8 @@ function bindTabKeys(listId, buttonIds) {
 
 function switchTab(tab) {
   state.activeTab = tab;
-  const map = { navigate: "viewNavigate", places: "viewPlaces", car: "viewCar", settings: "viewSettings" };
-  const nav = { navigate: "navNavigate", places: "navPlaces", car: "navCar", settings: "navSettings" };
+  const map = { navigate: "viewNavigate", places: "viewPlaces", car: "viewCar", settings: "viewSettings", guide: "viewGuide" };
+  const nav = { navigate: "navNavigate", places: "navPlaces", car: "navCar", settings: "navSettings", guide: "navGuide" };
   for (const k of Object.keys(map)) {
     const active = k === tab;
     $(map[k]).hidden = !active;
@@ -1346,6 +1349,9 @@ function renderCarTab() {
   $("viewRecentDrivesButton").hidden = !buildDriveHistory(car).drives.length;
   renderInsights($("insightsContainer"), car.insights, {
     imperial: isImperial(),
+    paceDetails: car.learnHistory ? car.paceDetails : null,
+    insightsSyncAt: car.insightsSyncAt,
+    learnHistory: car.learnHistory,
     dateOffsetDays: validDateOffset(car.dateOffsetDays) ? car.dateOffsetDays : 0,
     t,
     onPickPoint: pt => {
@@ -1493,6 +1499,14 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
     }
 
     state.car.lastLinkAt = Date.now();
+    // A confirmed opt-out invalidates the current history snapshot; receipts
+    // remain separate. Re-enabling requires a fresh full QR to establish state.
+    if (prefs && !prefs.learnHistory) {
+      state.car.learnHistory = false;
+      state.car.paceDetails = null;
+      state.car.insights = null;
+      state.car.insightsSyncAt = 0;
+    }
     if (ap) {
       const confirmed = { ...ap, revision: ap.revision + 1 };
       state.car.appearanceBase = confirmed;
@@ -1528,6 +1542,8 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
 
 /* ==================== Optical QR Connect & Sync Bundle Merge ==================== */
 function applyConnectQr(conn) {
+  // A Connect QR carries no learning evidence. Invalidate details on a version change.
+  if (state.car.version !== conn.version) state.car.paceDetails = null;
   state.car.version = conn.version;
   state.car.regionIso = conn.regionIso || state.car.regionIso;
   state.car.units = conn.units;
@@ -1567,7 +1583,9 @@ async function applySyncBundle(bundle) {
   appearanceStatus = "";
   // The latest car snapshot is authoritative; never carry stale aggregates
   // across a history clear, an opt-out, or an incomplete optional section.
-  state.car.insights = bundle.insights;
+  state.car.insights = bundle.learnHistory ? bundle.insights : null;
+  state.car.paceDetails = bundle.learnHistory ? bundle.paceDetails : null;
+  state.car.insightsSyncAt = Date.now();
   // An older firmware has no offset TLV: keep an already configured value.
   if (validDateOffset(bundle.dateOffsetDays)) state.car.dateOffsetDays = bundle.dateOffsetDays;
   if (bundle.lastTrip) state.car.tripLog = upsertTripReceipt(state.car.tripLog, bundle.lastTrip);
@@ -1605,6 +1623,7 @@ async function applySyncBundle(bundle) {
     const carLang = languageForIndex(bundle.prefs.language);
     await loadLanguage(carLang);
     applyTranslations();
+    guideController?.refresh();
   }
 
   renderTrip();
@@ -1751,7 +1770,14 @@ async function init() {
   $("navPlaces").addEventListener("click", () => switchTab("places"));
   $("navCar").addEventListener("click", () => switchTab("car"));
   $("navSettings").addEventListener("click", () => switchTab("settings"));
-  bindTabKeys("primaryTabs", ["navNavigate", "navPlaces", "navCar", "navSettings"]);
+  $("navGuide").addEventListener("click", () => switchTab("guide"));
+  bindTabKeys("primaryTabs", ["navNavigate", "navPlaces", "navCar", "navSettings", "navGuide"]);
+  guideController = mountGuide({ search: $("guideSearch"), clear: $("guideClear"), chapters: $("guideChapters"), status: $("guideStatus"), t });
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("[data-guide]");
+    if (!link) return;
+    switchTab("guide"); guideController.open(link.dataset.guide);
+  });
   bindTabKeys("settingsTabs", ["settingsTabCar", "settingsTabPhone"]);
   bindTabKeys("placesTabs", ["savedTabButton", "recentTabButton", "presetsTabButton"]);
 
@@ -2090,6 +2116,7 @@ async function init() {
     remember("clp-app-lang", state.appLang);
     await loadLanguage(state.appLang);
     applyTranslations();
+    guideController?.refresh();
     renderTrip();
     renderPlaces();
     renderCarTab();

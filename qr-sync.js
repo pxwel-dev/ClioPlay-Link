@@ -1,3 +1,4 @@
+import { decodePaceDetails } from "./pace.js";
 import { unpackAppearance } from "./appearance.js";
 import { crc16CcittBytes, unpackCarPrefs, diffCarPrefs, normaliseCarPrefs } from "./protocol.js";
 import { samePlace } from "./places-store.js";
@@ -157,6 +158,7 @@ export function decodeSyncBundle(bytes) {
     activeTrip: null,
     recents: [],
     insights: null,
+    paceDetails: null,
     lastTrip: null,
     dateOffsetDays: null,
     appearance: null
@@ -164,6 +166,7 @@ export function decodeSyncBundle(bytes) {
 
   let pos = 29;
   let journeySerials = [];
+  let seenPace = false;
   while (pos + 3 <= payloadEnd) {
     const tag = bytes[pos];
     const blen = view.getUint16(pos + 1, true);
@@ -292,6 +295,10 @@ export function decodeSyncBundle(bytes) {
         learnedRoads, learnedParking, learnedStops, learnedHazards,
         topPlaces, hazards, recentDrives
       };
+    } else if (tag === 0x08) {
+      // Optional, all-or-nothing; repeated or unsupported data is unavailable.
+      out.paceDetails = seenPace ? null : decodePaceDetails(sec);
+      seenPace = true;
     } else if (tag === 0x07 && blen >= 4 && sec[0] === 1) {
       const offset = sv.getInt16(1, true), count = sec[3];
       // Optional data never invalidates a valid legacy bundle.
@@ -331,6 +338,7 @@ export function decodeSyncBundle(bytes) {
     }
     pos += blen;
   }
+  if (!out.learnHistory) out.paceDetails = null;
   if (out.insights) out.insights.recentDrives.forEach((d, i) => {
     d.journeySerial = journeySerials[i] || 0;
   });
