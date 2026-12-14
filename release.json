@@ -1,16 +1,25 @@
 {
-  "version": "5.0.0",
-  "title": "Intelligent Navigation 2.0 & Adaptive Weather",
+  "version": "5.0.1",
+  "title": "Forecast recovery, HUD controls and faster QR sync",
   "features": [
-    "Intelligent Navigation 2.0: unified hierarchical road-class and duration learning, GPS dropout trajectory recovery (G2C/G8e), live journey adaptation (J2), and weather-conditioned pace learning (A7).",
-    "Active personalised ETA+ on the Carminat HUD and Maps → Trip drawer when route coverage qualifies, plus reliable three-option route previews across single-region and cross-region trips.",
-    "Adaptive and Habitual weather in Link → Settings → Car → Weather: expandable Carminat Weather Panel (126/88/50 px vehicle forecast, +1h/+3h/+6h lookahead, wind/visibility tray), clock rim tints and ~°C fallback.",
-    "Unified remote and console controls: Left Soft toggles BT CTRL, Right Soft toggles Weather / GPS (Up switches view, Down resizes & saves per widget without collapsing under lanes), persistent ETA+ pill, OK reviews invitations.",
-    "Link → Settings → Car mirrors Carminat Display calibration (Day/Night brightness & contrast), all four Camera alert modes, Clock offset, Fast wake, Sleep timeout and all seven Intelligent Navigation controls.",
-    "Link Driving Insights uses clean per-road cards with confidence and weather impact (including Cold ≤3°C via QR TLV 0x0f), and Places → Recent merges recent routes and completed drives into one list.",
-    "Navigate keeps the Sync to Car button available after sending so you can resend a destination or itinerary whenever needed, and Carminat MENU shows a clean ClioPlay 5.0.0 footer.",
-    "Install by SD first to keep compatible maps, settings, saved places, themes, pairings and driving history. For future compatible updates, start in Link → Car → Update over Bluetooth and confirm on the Carminat."
+    "Sync a forecast once after upgrading. After a restart or Fast wake, the remaining forecast returns when GPS is ready. Time parked counts towards the original 24 hours.",
+    "The driving-map soft keys follow the top HUD pills. Choose Clock left to open Weather / GPS with the left key and BT CTRL with the right.",
+    "Sync from Car requests the next QR code as soon as the camera reads a frame. Keep the camera on the screen until sync finishes.",
+    "With a compatible v5.0.0 installation, scan Sync from Car and choose Update over Bluetooth while parked. Confirm the verified version on the Carminat."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.0",
-  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.1",
+  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
+  "bluetooth": {
+    "0": {
+      "size": 940878,
+      "sha256": "3da2b74ad59015b2d97370c6a3b62eca6a4b459460b82074cc9ddf3153aca2bc",
+      "deltas": {
+        "5.0.0": {
+          "size": 151317,
+          "sha256": "0c218516d7ba857c90697299e3e187c272793677eca0bc3cbe311a07dc50c997",
+          "baseHash": "5a10026e186870dabf552c6afe5b669a38c203e064cb462de68102b9d14e3aaf"
+        }
+      }
+    }
+  }
 }

@@ -30,7 +30,34 @@ Use the same map to build a trip with several stops. Reorder them before sending
 
 **Settings** opens on **Car**, where you can configure your head unit across **Display** (Day/Night brightness and contrast, theme, solar/headlight scheduling), **Personalisation**, **Navigation** (including all four camera alert modes), **Intelligent Navigation** (matching all seven Carminat autonomy and automation controls), **Weather** and **System** (including Clock offset, Fast wake and Sleep timeout). Switch to **App** for the phone's theme and language, backup and restore, or instructions for sharing destinations from Maps.
 
+During **Sync from Car**, keep the camera pointed at the screen. Link
+requests the next missing QR code as soon as it reads a frame and retries
+a missed request. It checks the complete sequence before saving.
+
+## HUD soft keys
+
+On the driving map, each soft key controls the top HUD pill on its side.
+Choose **Settings → Personalisation → Top pill order** on the Carminat.
+In Link, use **Settings → Car → Personalisation → Swap top pills** and
+then **Sync to Car**.
+
+| Top pill order | Left soft key | Right soft key |
+| --- | --- | --- |
+| Status left (default) | BT CTRL | Weather / GPS |
+| Clock left (swapped) | Weather / GPS | BT CTRL |
+
+This applies to the remote and the physical console. Swapping the bottom
+pills has no effect on the keys. In Explore, left still zooms out and
+right zooms in. Keyboard and menu controls stay the same.
+
 ## Intelligent Navigation 2.0 and Adaptive Weather
+
+After installing v5.0.1, sync a forecast once from Link with a GPS fix.
+After a cold start or Fast wake, **Acquiring GPS** appears while the car
+checks the time. With fresh GPS readings, the panel resumes the remaining
+forecast for your location without a phone connection. Time parked counts
+towards the original 24-hour window. Later hours disappear as the forecast
+runs out. Alerts and driving predictions still require fresher data.
 
 Driving Insights reflects your cumulative driving history: drive totals, driving-time charts, learned driving pace per road type, summary badges, frequent places and slowdown hotspots. Tap any road type under **Learned driving pace** to view its normalised confidence progress and the weather condition that impacts your pace most on that road type (comparing Rain / reduced visibility, Adverse conditions and per-road-class Cold (`≤3°C`) from the vehicle ambient sensor). Open the **Guide** tab for the full Intelligent Navigation 2.0 and weather documentation. Weather uses the foreground connection, and the vehicle ambient temperature always takes priority over a forecast estimate.
 

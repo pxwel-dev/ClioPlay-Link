@@ -431,3 +431,35 @@ test("QrScannerController pipelines queued ackQrFrame immediately when next fram
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(acked, [1, 2], "queued ackQrFrame(2) must fire immediately on completion");
 });
+
+test("QR frame requests advance on camera proof without waiting for AVRCP, and retry only a missing index", async () => {
+  let seq=1;
+  const tx=new ClioTransport({audioEl:{},nextSeq:()=>seq++});
+  tx.sessionOpen=true;
+  tx.ensureSessionAlive=async()=>true;
+  const sent=[];
+  tx._publishMetadata=packet=>sent.push(packet.title);
+  tx._drainSignals=async()=>{throw Error("no neutral fence between optical frames")};
+  const scan=new QrScannerController({transport:tx,statusEl:{},modalEl:{}});
+  scan.active=true;
+  const read=async i=>{
+    await scan._handlePayload(`CS1:AB:${i}/4:${b64UrlEncode(Uint8Array.of(i+1))}`);
+    await new Promise(resolve=>setImmediate(resolve));
+  };
+  await read(0);
+  await read(0);
+  assert.equal(sent.length,1);
+  assert.match(sent[0],/^CLP3:Q:A:1:/);
+  assert.equal(tx.busy,false);
+  assert.ok(!tx.pendingAck);
+  await read(1);
+  assert.match(sent[1],/^CLP3:Q:A:2:/);
+  tx._onAvrcpSignal(true); // late frame 1 feedback cannot skip frame 2
+  scan.lastAckSentAt-=600;
+  await read(1);
+  assert.match(sent[2],/^CLP3:Q:A:2:/);
+  assert.notEqual(sent[1],sent[2]);
+  await read(2);
+  assert.match(sent[3],/^CLP3:Q:A:3:/);
+  assert.equal(scan.assembler.frames.size,3);
+});

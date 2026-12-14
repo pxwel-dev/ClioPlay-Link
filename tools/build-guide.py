@@ -7,8 +7,8 @@ import argparse, json, re
 from pathlib import Path
 p=argparse.ArgumentParser(); p.add_argument('headunit',type=Path); args=p.parse_args()
 root=args.headunit/'src'; link=Path(__file__).resolve().parents[1]
-if (root/'VERSION').read_text().strip() not in ('4.5.3','5.0.0'): raise SystemExit('Review guide mappings for the new version first')
-base='https://github.com/pxwel-dev/ClioPlay/blob/v5.0.0/src/'
+if (root/'VERSION').read_text().strip() not in ('4.5.3','5.0.0','5.0.1'): raise SystemExit('Review guide mappings for the new version first')
+base='https://github.com/pxwel-dev/ClioPlay/blob/v5.0.1/src/'
 linkbase='https://github.com/pxwel-dev/ClioPlay-Link/blob/main/README.md'
 readme=(root/'README.md').read_text(); lr=(link/'README.md').read_text()
 def part(text,start,end=None):
@@ -24,13 +24,20 @@ def add(id,title,source,body): chapters.append(dict(id=id,title=title,source=sou
 add('start','Getting started and installation',base+'README.md',part(readme,'## Set up a card','## Behaviour')+'\n\n'+part(lr,'## Send your first destination','## Plan and save a trip'))
 add('controls','Controls',base+'README.md','''### Driving map
 
+The table shows the default **Status left** layout. With **Clock left**,
+the left soft key controls Weather / GPS and the right controls BT CTRL.
+Change **Settings → Personalisation → Top pill order** on the car, or
+**Settings → Car → Personalisation → Swap top pills** in Link and use
+**Sync to Car**. This applies to both the remote and console. Explore zoom
+and keyboard controls stay fixed.
+
 | Button | Action |
 | --- | --- |
 | **MAP** | Open the MAP hub or route preview. |
 | **MENU** | Open Settings. |
 | **Left soft key** | Toggle **BT CTRL** (Bluetooth music controls). |
 | **Right soft key** | Toggle the **Weather / GPS** panel (**GPS** only when `hw_bluetooth=0`). |
-| **Up** | Switch **Weather ↔ GPS** while the right-hand panel is open. |
+| **Up** | Switch **Weather ↔ GPS** while the Weather / GPS panel is open. |
 | **Down** | Resize the open panel (**Full → Medium → Compact**), saved per widget. |
 | **OK** | Review a timed invitation when **OK to review** is shown. |
 | **BACK** | Cancel or undo an active action when its hint is shown. |
@@ -39,7 +46,7 @@ add('controls','Controls',base+'README.md','''### Driving map
 
 | Button | Action |
 | --- | --- |
-| **Left soft key** | Open or close **BT CTRL**. |
+| **Status-side soft key** | Open or close **BT CTRL**. |
 | **Left / Right** | Previous or next track (console knob rotation also skips tracks). |
 | **OK** | Play or pause (reviews a timed invitation when **OK to review** is shown). |
 
@@ -47,13 +54,13 @@ add('controls','Controls',base+'README.md','''### Driving map
 
 | Button | Action |
 | --- | --- |
-| **Right soft key** | Open or close the top-right panel. |
+| **Clock-side soft key** | Open or close the panel. |
 | **Up** | Switch between **Weather** and **GPS** (Bluetooth-equipped units). |
 | **Down** | Cycle **Full (126 px)**, **Medium (88 px)** and **Compact (50 px)** sizes. |
 
 - **Weather:** Compact shows precipitation, wind and visibility; Medium adds `+1h / +2h / +3h`; Full adds `+4h / +5h / +6h`.
 - **GPS:** Compact shows a mini compass, heading, accuracy and satellites; Medium adds the full compass dial; Full adds altitude and coordinates.
-- On units without Bluetooth hardware (`hw_bluetooth=0`), weather features are hidden and **Right soft key** toggles **GPS** directly.
+- On units without Bluetooth hardware (`hw_bluetooth=0`), weather features are hidden and the clock-side soft key toggles **GPS** directly.
 
 ### MAP and Explore
 
@@ -94,4 +101,4 @@ add('updates','Software updates and recovery',base+'docs/updating.md',
     part(updates,'## Desktop SD-card update','## For developers'))
 add('troubleshooting','Troubleshooting and compatibility',base+'README.md',part((root/'docs/desktop-distribution.md').read_text(),'## Selecting an SD card or local installation folder','## Commands and storage')+'\n\n'+part(readme,'### Data compatibility','## Settings controls')+'''\n\n### Quick checks\n- Bluetooth: confirm pairing and Bluetooth audio/AVRCP support. Reopen Link and use Sync from Car while parked.\n- QR: allow camera access and hold the phone steady; the scanner assembles successive frames.\n- Routing: confirm installed map coverage and GPS fix; online map tiles do not install offline maps.\n- GPS rollover: use System → GPS date offset; then scan again.\n- Offline: load Link once online; online search, tiles and weather need a network.\n- Support: include firmware/Link version, reproducible steps and error messages; do not share private history or credentials.''')
 add('privacy','Privacy, attribution and compatibility',base+'docs/intelligent-navigation.md',part(intelligent,'## Privacy, storage and recovery')+'\n\n'+part(lr,'## What works offline','## Run locally')+'\n\nClioPlay uses offline OpenStreetMap data. Link online features use OpenStreetMap search and tiles and Open-Meteo weather when enabled/available. Consult the project licence and third-party notices for attribution. Older ClioPlay firmware versions may lack newer v5.0 features.')
-(link/'guide-content.js').write_text('// Generated by tools/build-guide.py; reviewed English snapshot. Do not edit directly.\nexport const GUIDE_SOURCE = "ClioPlay v5.0.0 / ClioPlay Link v5.0.0";\nexport const GUIDE_CHAPTERS = '+json.dumps(chapters,ensure_ascii=False,indent=2)+';\n')
+(link/'guide-content.js').write_text('// Generated by tools/build-guide.py; reviewed English snapshot. Do not edit directly.\nexport const GUIDE_SOURCE = "ClioPlay v5.0.1 / ClioPlay Link v5.0.1";\nexport const GUIDE_CHAPTERS = '+json.dumps(chapters,ensure_ascii=False,indent=2)+';\n')

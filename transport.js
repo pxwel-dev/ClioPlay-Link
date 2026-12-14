@@ -631,14 +631,13 @@ export class ClioTransport {
     if (!this.sessionOpen || this.busy) return { ok: false, status: "closed" };
     this.busy = true;
     try {
-      await this.ensureSessionAlive();
-      const pkt = buildClp3QrAck(nextIdx, this.nextSeq());
-      const res = await this._sendOne(pkt, {
-        ackTimeoutMs: 3200,
-        retryOnce: true,
-        makeRetryPacket: () => buildClp3QrAck(nextIdx, this.nextSeq())
-      });
-      return { ok: res.status === "ack", status: res.status, rttMs: res.rttMs };
+      if (!await this.ensureSessionAlive() || !this.sessionOpen || this.cancelled)
+        return { ok: false, status: "closed" };
+      // Q:A requests an absolute frame. The camera confirms delivery, so a
+      // delayed media key must neither advance the scanner nor hold it up.
+      // Keep the usual AVRCP drain and ACK for Q:S, Q:D and state changes.
+      this._publishMetadata(buildClp3QrAck(nextIdx, this.nextSeq()));
+      return { ok: true, status: "sent" };
     } finally {
       this.busy = false;
     }

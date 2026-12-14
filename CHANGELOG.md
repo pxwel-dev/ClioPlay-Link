@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.0.1
+
+- **Sync from Car** requests the next missing QR frame immediately and uses the camera to confirm progress.
+- The offline Guide explains both top pill layouts, forecast recovery and the corresponding remote and console keys.
+- Added the ClioPlay v5.0.1 update for compatible Bluetooth receivers.
+
 ## ClioPlay Link v5.0.0
 
 - Added **Car → Update over Bluetooth** for eligible releases after a full **Sync from Car**. Start from Link, choose a smaller patch or the full update, follow progress and confirm the verified version on the Carminat.

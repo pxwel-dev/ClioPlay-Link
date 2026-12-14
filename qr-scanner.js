@@ -1,6 +1,8 @@
 import { decodeQrImageData } from "./qr-decode.js";
 import { parseConnectQrUrl, parseSyncFrame, QrSyncAssembler } from "./qr-sync.js";
 
+const QR_RETRY_MS = 550;
+
 /**
  * Fullscreen in-app optical QR scanner for ClioPlay Link v3.0.
  * - Uses hardware-accelerated BarcodeDetector where available (Android Chrome)
@@ -29,9 +31,9 @@ export class QrScannerController {
     this.syncMode = false;
     this.ackInFlight = false;
     this.queuedAckTarget = -1;
-    this.lastAckConfirmedIdx = -1;
     this.lastAckSentTarget = -1;
     this.lastAckSentAt = 0;
+    this.lastFrameAt = 0;
     this.scanTick = 0;
     this.ctx = null;
 
@@ -52,9 +54,9 @@ export class QrScannerController {
     this.assembler.reset();
     this.ackInFlight = false;
     this.queuedAckTarget = -1;
-    this.lastAckConfirmedIdx = -1;
     this.lastAckSentTarget = -1;
     this.lastAckSentAt = 0;
+    this.lastFrameAt = 0;
     this.scanTick = 0;
     this.modalEl.hidden = false;
     this._renderDots(0, 0);
@@ -155,7 +157,8 @@ export class QrScannerController {
 
   _scheduleScan() {
     if (!this.active) return;
-    this.scanTimer = setTimeout(() => this._tick(), 110);
+    // During a stacked scan, sample again soon after the screen changes.
+    this.scanTimer = setTimeout(() => this._tick(), this.assembler.frames.size ? 50 : 110);
   }
 
   async _tick() {
@@ -204,6 +207,11 @@ export class QrScannerController {
       const handled = await this._handlePayload(decoded);
       if (handled) return;
     }
+    // If a request was lost, retry the same missing index even if the
+    // camera temporarily lost focus. Never cycle past an unscanned code.
+    if (this.assembler.frames.size && !this.ackInFlight && Date.now() - this.lastFrameAt < 2000 &&
+        Date.now() - this.lastAckSentAt >= QR_RETRY_MS)
+      this._sendAck(this.assembler.nextMissingIndex());
     this._scheduleScan();
   }
 
@@ -223,7 +231,8 @@ export class QrScannerController {
     const state = this.assembler.addFrame(frame);
     if (!state.accepted) return false;
 
-    this._renderDots(state.received, state.total);
+    this.lastFrameAt = Date.now();
+    if (state.isNew) this._renderDots(state.received, state.total);
     if (state.isNew) {
       try { navigator.vibrate?.(10); } catch { }
     }
@@ -248,21 +257,15 @@ export class QrScannerController {
 
     this._setStatus(this.t("scanner_progress", { n: state.received, total: state.total }));
     if (state.nextMissing >= 0 && this.transport?.sessionOpen) {
-      const now = Date.now();
       const target = state.nextMissing;
       if (this.ackInFlight) {
         // Queue latest missing target if camera already caught the next frame before BT ACK returned
         if (state.isNew || target !== this.lastAckSentTarget) {
           this.queuedAckTarget = target;
         }
-      } else {
-        const shouldSend = state.isNew ||
-          target !== this.lastAckSentTarget ||
-          (target !== this.lastAckConfirmedIdx && now - this.lastAckSentAt >= 900) ||
-          (frame.index !== target && now - this.lastAckSentAt >= 1100);
-        if (shouldSend) {
-          this._sendAck(target);
-        }
+      } else if (state.isNew || target !== this.lastAckSentTarget ||
+                 Date.now() - this.lastAckSentAt >= QR_RETRY_MS) {
+        this._sendAck(target);
       }
     }
     return false;
@@ -275,9 +278,6 @@ export class QrScannerController {
     this.lastAckSentTarget = target;
     this.lastAckSentAt = Date.now();
     this.transport.ackQrFrame(target)
-      .then(res => {
-        if (res?.ok) this.lastAckConfirmedIdx = target;
-      })
       .catch(() => {})
       .finally(() => {
         this.ackInFlight = false;
