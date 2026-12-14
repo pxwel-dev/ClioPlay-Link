@@ -177,6 +177,7 @@ export function decodeSyncBundle(bytes) {
 
   let pos = 29;
   let journeySerials = [];
+  let coverage = null, seenCoverage = false;
   let seenPace = false, seenIntelligence = false, seenCold = false;
   while (pos + 3 <= payloadEnd) {
     const tag = bytes[pos];
@@ -370,6 +371,14 @@ export function decodeSyncBundle(bytes) {
         learnedRoads, learnedParking, learnedStops, learnedHazards,
         topPlaces, hazards, recentDrives
       };
+    } else if (tag === 0x10) {
+      if (!seenCoverage && blen === 34 && sec[0] === 1 && !(sec[1] & ~7)) {
+        const [used, complete, damaged, unfinished, ...groups] =
+          Array.from({length: 8}, (_, i) => sv.getUint32(2 + i * 4, true));
+        coverage = {used, complete, damaged, unfinished, groups, exact: !!(sec[1] & 1),
+          pending: !!(sec[1] & 2), fault: !!(sec[1] & 4)};
+      } else coverage = null;
+      seenCoverage = true;
     } else if (tag === 0x0b) {
       out.intelligenceBytes = !seenIntelligence && decodeIntelligence(sec) ? Array.from(sec) : null;
       seenIntelligence = true;
@@ -420,6 +429,18 @@ export function decodeSyncBundle(bytes) {
   if(!out.learnHistory||out.weatherEnabled!==true)out.habitualWeather=null;
   if(out.weatherEnabled!==true)out.weatherInventory=null;
   out.intelligenceBytes = intelligenceSnapshot(out.intelligenceBytes, out.learnHistory, out.weatherEnabled === true);
+  if (out.learnHistory && out.insights && coverage) {
+    const model = decodeIntelligence(out.intelligenceBytes);
+    // A union lies between the largest subclass and the sum, capped by total drives.
+    const valid = coverage.used === model?.count && coverage.used <= coverage.complete &&
+      [[1],[2,3],[4,5],[6,7]].every((ids,i) => {
+        const counts = ids.map(id => model.rows[id].journeys);
+        return coverage.groups[i] >= Math.max(...counts) &&
+          coverage.groups[i] <= Math.min(coverage.used, counts.reduce((a,b) => a+b,0));
+      });
+    if (coverage.exact ? valid : (coverage.pending || coverage.fault))
+      out.insights.coverage = coverage;
+  }
   if (!out.learnHistory) out.coldByClass = null;
   if (out.insights) out.insights.recentDrives.forEach((d, i) => {
     d.journeySerial = journeySerials[i] || 0;

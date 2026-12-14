@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.0.3
+
+- Driving Insights shows unique contributing drives per road group, learning coverage and skipped records from v5.0.3. Older versions keep their existing display.
+- Added the optional desktop history migration walkthrough to the offline Guide and the standard v5.0.2 Bluetooth upgrade.
+
 ## ClioPlay Link v5.0.2
 
 - Updated the offline Guide and release notice for ClioPlay v5.0.2 (instant boot/Fast-wake forecast recovery using the hardware RTC and last saved GPS location, strict 8.3 SD filenames and sleeping-remote wake-up for Bluetooth updates).

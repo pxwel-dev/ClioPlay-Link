@@ -125,13 +125,14 @@ function groupPaceFromIntelligence(rows, ids) {
   return Math.max(50, Math.min(200, Math.round((Q20 * 100) / (weightedRaw / weightSum))));
 }
 
-function groupConfidenceFromIntelligence(rows, ids) {
+function groupConfidenceFromIntelligence(rows, ids, unique) {
   if (!Array.isArray(rows)) return null;
   let maxJourneys = 0;
   for (const id of ids) {
     const row = rows[id];
     if (row && row.journeys > maxJourneys) maxJourneys = row.journeys;
   }
+  if (Number.isInteger(unique)) maxJourneys = unique;
   if (!maxJourneys) return null;
   return {
     pct: Math.round((Math.min(maxJourneys, 32) / 32) * 100),
@@ -189,16 +190,30 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
   const coldRows = learnHistory && Array.isArray(coldByClass) ? coldByClass : null;
   const hasJourneys = Boolean(insights?.journeyCount);
 
-  const paceItems = learnHistory ? PACE_GROUPS.map(([labelKey, legacyKey, ids]) => {
+  const coverage = learnHistory && insights?.coverage;
+  const paceItems = learnHistory ? PACE_GROUPS.map(([labelKey, legacyKey, ids], i) => {
     const v5Pct = groupPaceFromIntelligence(intelligence?.rows, ids);
     const legacyPct = insights?.clsPace?.[legacyKey] || 0;
     const pct = v5Pct || (legacyPct >= 50 && legacyPct <= 200 ? legacyPct : 0);
-    const confidence = groupConfidenceFromIntelligence(intelligence?.rows, ids);
+    const confidence = groupConfidenceFromIntelligence(intelligence?.rows, ids,
+      coverage?.exact && coverage.used === intelligence?.count ? coverage.groups?.[i] : undefined);
     const weatherEnabled = Boolean(intelligence?.weather);
     const topWeather = groupMostImpactfulWeather(intelligence?.rows, ids, coldRows, weatherEnabled);
     return { label: t(labelKey), pct, confidence, topWeather, weatherEnabled };
   }).filter(p => p.pct > 0) : [];
 
+  if (coverage) {
+    const note = document.createElement("small");
+    note.className = "insight-receipt-note";
+    const parts = [];
+    if (coverage.exact) parts.push(t("pace_coverage", {n: coverage.used, total: coverage.complete}));
+    if (coverage.fault) parts.push(t("pace_retry"));
+    else if (coverage.pending) parts.push(t("pace_recovering"));
+    if (coverage.exact && (coverage.unfinished || coverage.damaged))
+      parts.push(t("pace_skipped", {n: coverage.unfinished, bad: coverage.damaged}));
+    note.textContent = parts.join(" · ");
+    container.appendChild(note);
+  }
   if (!hasJourneys && !paceItems.length) {
     const empty = document.createElement("div");
     empty.className = "insights-empty";

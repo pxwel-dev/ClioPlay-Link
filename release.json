@@ -1,12 +1,25 @@
 {
-  "version": "5.0.2",
-  "title": "Instant forecast recovery and Bluetooth updater fixes",
+  "version": "5.0.3",
+  "title": "Fresh learning and optional history migration",
   "features": [
-    "Saved forecasts now appear immediately on cold boot and Fast wake using the hardware RTC and last saved GPS location, transitioning automatically to live GPS once fixed.",
-    "If more than 24 hours have passed since the forecast was synced, ClioPlay immediately shows Forecast expired from startup.",
-    "Fixed strict 8.3 SD filenames for Bluetooth runtime updates (ota.nxt / ota.try / ota.cur) and forecast clock persistence (wxc.tmp), plus remote wake-up discovery during the update confirmation screen.",
-    "Apply v5.0.2 once using the desktop SD updater so both the launcher (ttn) and main app pick up the 8.3 updater markers for future Bluetooth updates."
+    "Carminat archives pre-v5.0.3 driving history once, even if you skip this release. Later updates keep new and restored journeys.",
+    "Use migrate_legacy_driving_history.py in the extracted desktop ZIP to merge journeys and optionally estimate road pace. Sync from Car to see unique drives per road group.",
+    "Standard v5.0.2 installations can update over Bluetooth while parked. For older versions, use the desktop SD updater to install the updated launcher."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.2",
-  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.3",
+  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
+  "bluetoothFrom": "5.0.2",
+  "bluetooth": {
+    "0": {
+      "size": 945846,
+      "sha256": "7df75907881a1741c1900a5061e90c088afed387c7fe09be8a1d39fd4af3f70e",
+      "deltas": {
+        "5.0.2": {
+          "size": 464370,
+          "sha256": "8bfdb67420e9f3df8b5b075ae35cd7fb38eab4bf38956528ef42f8b1189ecb0c",
+          "baseHash": "2281d7b426bbb65dbc8a00f6c5177cd687c3f4e50927448a3abbd8d1918ac795"
+        }
+      }
+    }
+  }
 }

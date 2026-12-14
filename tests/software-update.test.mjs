@@ -223,3 +223,9 @@ test("stereo calibration, manual full selection, 64-packet parity and 6-bit gap 
     assert.equal(tx.busy,false);
   }
 });
+
+test("require the short-name launcher for v5.0.3",()=>{
+  const release={version:"5.0.3",bluetoothFrom:"5.0.2",bluetooth:{0:{size:1024,sha256:"a".repeat(64)}}};
+  assert.equal(updateOffer(release,{version:"5.0.1",updateVariant:0}),null);
+  assert.ok(updateOffer(release,{version:"5.0.2",updateVariant:0}));
+});

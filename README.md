@@ -60,6 +60,12 @@ window; beyond 24 hours, the panel shows **Forecast expired** immediately.
 Later hours disappear as the forecast runs out. Alerts and driving predictions
 still require live GPS and fresher data.
 
+When you first upgrade from a version before v5.0.3 to v5.0.3 or later, Carminat archives existing driving logs and models once in `clio843/archive/v502/`. You can skip v5.0.3. Cards with no history skip the archive, and later updates leave new and restored journeys in place. With **Learn driving history** enabled, new drives start a fresh model. Your favourites, saved trips, pairing and settings stay in place.
+
+To bring older journeys back, shut down fully, back up the card and run `python3 migrate_legacy_driving_history.py` from the extracted release folder on a computer. Select the SD card, choose **History** or **Full**, then **Preview** and **Apply**. Choose **Car → Sync from Car** in Link to refresh Driving Insights.
+
+The coverage line compares drives with usable road timings against complete sessions processed. The drive total can differ because the journey list and GPS log have separate retention limits. Incomplete drives and damaged records are reported separately. A drive counts once per road group even if you used several roads in that group. It can contribute to several groups, so their counts can add up to more than the drive total. The confidence bar fills at 32 contributing drives per group.
+
 Driving Insights reflects your cumulative driving history: drive totals, driving-time charts, learned driving pace per road type, summary badges, frequent places and slowdown hotspots. Tap any road type under **Learned driving pace** to view its normalised confidence progress and the weather condition that impacts your pace most on that road type (comparing Rain / reduced visibility, Adverse conditions and per-road-class Cold (`≤3°C`) from the vehicle ambient sensor). Open the **Guide** tab for the full Intelligent Navigation 2.0 and weather documentation. Weather uses the foreground connection, and the vehicle ambient temperature always takes priority over a forecast estimate.
 
 Manage **Adaptive weather** and **Habitual weather** in **Settings → Car → Weather** in Link. **Sync to Car** applies the preference and sends available forecasts. The head unit uses the forecasts for the display and supported prediction. Its driving history, ETA+ and navigation assistance have their own settings and work without Link.
@@ -124,6 +130,8 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 Use the desktop SD updater first if your card predates Bluetooth software updates. A newer matching package
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
+
+Use Bluetooth from a standard v5.0.2 installation with the updated launcher. Use the desktop SD updater for older installations.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

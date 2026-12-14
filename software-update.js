@@ -3,6 +3,8 @@ import { packet, packetSamples, rate, stereoPacket, stereoSamples } from "./upda
 export function updateOffer(release, car) {
   if (!release || ![0,1].includes(car.updateVariant) ||
       !/^\d+\.\d+\.\d+$/.test(release.version)) return null;
+  // Earlier launchers cannot boot the short SD update markers.
+  if (release.bluetoothFrom && car.version !== release.bluetoothFrom) return null;
   const entry = release.bluetooth?.[car.updateVariant];
   const valid = item => item && Number.isInteger(item.size) && item.size>=152 &&
     item.size<=1572864 && /^[0-9a-f]{64}$/.test(item.sha256);

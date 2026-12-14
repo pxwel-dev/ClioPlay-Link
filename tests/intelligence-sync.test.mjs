@@ -143,3 +143,35 @@ test('older cars keep totals, driving times, clean pace bars, badges, top places
   assert.deepEqual(picked,[{lat:54.9,lon:-1.7,name:'Work',kind:'place'},{lat:55,lon:-1,name:'insights_hazard_pin',kind:'hazard'}]);
  }finally{globalThis.document=prev;}
 });
+
+test('road-group unions and replay status are bounded by the native snapshot',()=>{
+ const packet=(drives=7,duplicate=false)=>{
+  const b=new Uint8Array(fixture.length+55+37*(duplicate?2:1));
+  b.set(fixture.subarray(0,-2));
+  const v=new DataView(b.buffer);
+  for(const [id,count] of [[2,4],[3,5]]){
+   const off=iq.p+3+44+26*id;
+   v.setUint32(off,1048576,true);v.setUint32(off+4,count,true);
+  }
+  const i=fixture.length-2;
+  b.set([4,52,0,20],i);
+  for(let j=i+55;j<b.length-2;j+=37){
+   b.set([16,34,0,1,3],j);
+   [12,15,1,2,8,drives,0,0].forEach((n,k)=>v.setUint32(j+5+k*4,n,true));
+  }
+  return crc(b);
+ };
+ const b=packet(), result=decodeSyncBundle(b);
+ assert.deepEqual(result.insights.coverage,{used:12,complete:15,damaged:1,unfinished:2,groups:[8,7,0,0],pending:true,exact:true,fault:false});
+ for(const invalid of [packet(4),packet(10),packet(7,true)])
+  assert.equal(decodeSyncBundle(invalid).insights.coverage,undefined);
+ b[3]&=~4;assert.equal(decodeSyncBundle(crc(b)).insights?.coverage,undefined);
+ const prev=globalThis.document;globalThis.document={createElement:t=>new El(t)};
+ try{
+  const c=new El('div');
+  renderInsights(c,result.insights,{intelligenceBytes:result.intelligenceBytes,t:(k,x)=>k+(x?.n??'')});
+  const texts=all(c).map(el=>el.textContent);
+  assert.ok(texts.includes('pace_confidence_val7'));
+  assert.ok(texts.some(x=>x.includes('pace_recovering')));
+ }finally{globalThis.document=prev;}
+});
