@@ -1,7 +1,7 @@
 import { packAppearance } from "./appearance.js";
 import { sanitiseAvrcpName, validCoords } from "./parser.js";
 
-export const ALBUM_ID = "CLIOPLAY-NAV";
+const ALBUM_ID = "CLIOPLAY-NAV";
 
 export const CLIO_LANGUAGES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",
@@ -9,18 +9,26 @@ export const CLIO_LANGUAGES = [
 ];
 
 export const DEFAULT_CAR_PREFS = Object.freeze({
-  bright: 80,            // 10..100
+  bright: 80,            // 10..100 (mirrors dayBright for v4 compatibility)
+  dayBright: 80,         // 10..100
+  nightBright: 80,       // 10..100
+  dayContrast: 0,        // 0..100
+  nightContrast: 0,      // 0..100
   theme: 2,              // 0=Day, 1=Night, 2=Auto
   units: 0,              // 0=Auto, 1=Metric, 2=Imperial
-  cameras: 1,            // 0=Off, 1=On, 2=Silent
+  cameras: 1,            // 0=Off, 1=Visual, 2=Phone audio, 3=Overspeed audio
   navChimes: 1,          // 0=Off, 1=Link only, 2=All cues
   autozoom: true,
   clockAuto: true,
   topSwap: false,
   bottomSwap: false,
   learnHistory: true,
+  navAutonomy: 2,        // 0=Manual, 1=Assisted, 2=Intelligent
   destPred: true,
   diversions: true,
+  navAutoDest: true,
+  navAutoTraffic: true,
+  navAutoUsual: true,
   debug: false,
   language: 0,           // 0..17 index into CLIO_LANGUAGES
   gpsHud: false,
@@ -31,6 +39,8 @@ export const DEFAULT_CAR_PREFS = Object.freeze({
   avoidFerries: false,
   tripSummary: true,
   laneGuidance: true,
+  fastWake: false,
+  sleepTimeout: 1440,    // 15..10080 minutes (default 1 day)
   dayStart: 420,         // minutes since midnight (07:00)
   nightStart: 1200,      // minutes since midnight (20:00)
   tzMin: 0               // -720..840 (UTC offset in minutes, east positive)
@@ -113,11 +123,11 @@ export function buildClp3Appearance(appearance, seq) {
   return signClp3(`CLP3:A:${hex}`, seq, "Appearance v1");
 }
 
-export function buildClp3Prefs(prefs, seq) {
-  const bytes = packCarPrefs(prefs);
+export function buildClp3Prefs(prefs, seq, { v5 = false } = {}) {
+  const bytes = packCarPrefs(prefs, { v5 });
   let hex = "";
-  for (let i = 0; i < 12; i++) hex += hex2(bytes[i]);
-  return signClp3(`CLP3:P:${hex}`, seq, "Settings v4");
+  for (let i = 0; i < bytes.length; i++) hex += hex2(bytes[i]);
+  return signClp3(`CLP3:P:${hex}`, seq, v5 ? "Settings v5" : "Settings v4");
 }
 
 export function buildClp3Cancel(seq) {
@@ -168,8 +178,15 @@ export function normaliseCarPrefs(raw = {}) {
     if (!Number.isFinite(n)) return fb;
     return Math.max(lo, Math.min(hi, n));
   };
+  const brightFallback = clamp(raw.bright, 10, 100, DEFAULT_CAR_PREFS.bright);
+  const dayBright = raw.dayBright !== undefined ? clamp(raw.dayBright, 10, 100, brightFallback) : brightFallback;
+  const nightBright = raw.nightBright !== undefined ? clamp(raw.nightBright, 10, 100, dayBright) : dayBright;
   return {
-    bright: clamp(raw.bright, 10, 100, DEFAULT_CAR_PREFS.bright),
+    bright: dayBright,
+    dayBright,
+    nightBright,
+    dayContrast: clamp(raw.dayContrast, 0, 100, DEFAULT_CAR_PREFS.dayContrast),
+    nightContrast: clamp(raw.nightContrast, 0, 100, DEFAULT_CAR_PREFS.nightContrast),
     theme: clamp(raw.theme, 0, 2, DEFAULT_CAR_PREFS.theme),
     units: clamp(raw.units, 0, 2, DEFAULT_CAR_PREFS.units),
     cameras: clamp(raw.cameras, 0, 3, DEFAULT_CAR_PREFS.cameras),
@@ -179,8 +196,12 @@ export function normaliseCarPrefs(raw = {}) {
     topSwap: raw.topSwap !== undefined ? Boolean(raw.topSwap) : DEFAULT_CAR_PREFS.topSwap,
     bottomSwap: raw.bottomSwap !== undefined ? Boolean(raw.bottomSwap) : DEFAULT_CAR_PREFS.bottomSwap,
     learnHistory: raw.learnHistory !== undefined ? Boolean(raw.learnHistory) : DEFAULT_CAR_PREFS.learnHistory,
+    navAutonomy: clamp(raw.navAutonomy, 0, 2, DEFAULT_CAR_PREFS.navAutonomy),
     destPred: raw.destPred !== undefined ? Boolean(raw.destPred) : DEFAULT_CAR_PREFS.destPred,
     diversions: raw.diversions !== undefined ? Boolean(raw.diversions) : DEFAULT_CAR_PREFS.diversions,
+    navAutoDest: raw.navAutoDest !== undefined ? Boolean(raw.navAutoDest) : DEFAULT_CAR_PREFS.navAutoDest,
+    navAutoTraffic: raw.navAutoTraffic !== undefined ? Boolean(raw.navAutoTraffic) : DEFAULT_CAR_PREFS.navAutoTraffic,
+    navAutoUsual: raw.navAutoUsual !== undefined ? Boolean(raw.navAutoUsual) : DEFAULT_CAR_PREFS.navAutoUsual,
     debug: raw.debug !== undefined ? Boolean(raw.debug) : DEFAULT_CAR_PREFS.debug,
     language: clamp(raw.language, 0, CLIO_LANGUAGES.length - 1, DEFAULT_CAR_PREFS.language),
     gpsHud: raw.gpsHud !== undefined ? Boolean(raw.gpsHud) : DEFAULT_CAR_PREFS.gpsHud,
@@ -191,17 +212,19 @@ export function normaliseCarPrefs(raw = {}) {
     avoidFerries: raw.avoidFerries !== undefined ? Boolean(raw.avoidFerries) : DEFAULT_CAR_PREFS.avoidFerries,
     tripSummary: raw.tripSummary !== undefined ? Boolean(raw.tripSummary) : DEFAULT_CAR_PREFS.tripSummary,
     laneGuidance: raw.laneGuidance !== undefined ? Boolean(raw.laneGuidance) : DEFAULT_CAR_PREFS.laneGuidance,
+    fastWake: raw.fastWake !== undefined ? Boolean(raw.fastWake) : DEFAULT_CAR_PREFS.fastWake,
+    sleepTimeout: clamp(raw.sleepTimeout, 15, 10080, DEFAULT_CAR_PREFS.sleepTimeout),
     dayStart: clamp(raw.dayStart, 0, 1439, DEFAULT_CAR_PREFS.dayStart),
     nightStart: clamp(raw.nightStart, 0, 1439, DEFAULT_CAR_PREFS.nightStart),
     tzMin: clamp(raw.tzMin, -720, 840, DEFAULT_CAR_PREFS.tzMin)
   };
 }
 
-export function packCarPrefs(raw) {
+export function packCarPrefs(raw, { v5 = false } = {}) {
   const p = normaliseCarPrefs(raw);
-  const out = new Uint8Array(12);
+  const out = new Uint8Array(v5 ? 19 : 12);
   out[0] = 1;
-  out[1] = p.bright & 0xff;
+  out[1] = p.dayBright & 0xff;
   out[2] = (p.theme & 3) | ((p.units & 3) << 2) | ((p.cameras & 3) << 4) | ((p.navChimes & 3) << 6);
   out[3] =
     (p.autozoom ? 1 : 0) |
@@ -229,6 +252,20 @@ export function packCarPrefs(raw) {
   const tz = p.tzMin & 0xffff;
   out[10] = tz & 0xff;
   out[11] = (tz >> 8) & 0xff;
+  if (v5) {
+    out[12] =
+      (p.navAutonomy & 3) |
+      (p.navAutoDest ? 4 : 0) |
+      (p.navAutoTraffic ? 8 : 0) |
+      (p.navAutoUsual ? 16 : 0) |
+      (p.fastWake ? 32 : 0);
+    out[13] = p.dayBright & 0xff;
+    out[14] = p.nightBright & 0xff;
+    out[15] = p.dayContrast & 0xff;
+    out[16] = p.nightContrast & 0xff;
+    out[17] = p.sleepTimeout & 0xff;
+    out[18] = (p.sleepTimeout >> 8) & 0xff;
+  }
   return out;
 }
 
@@ -252,8 +289,29 @@ export function unpackCarPrefs(bytes, isV4 = false) {
     return null;
   }
   const f = bytes[3];
+  const hasV5 = bytes.length >= 13;
+  const hasV5Full = bytes.length >= 19;
+  const f12 = hasV5 ? bytes[12] : 0;
+  if (hasV5 && (f12 & 3) > 2) return null;
+  let dayBright = bright, nightBright = bright, dayContrast = DEFAULT_CAR_PREFS.dayContrast,
+    nightContrast = DEFAULT_CAR_PREFS.nightContrast, sleepTimeout = DEFAULT_CAR_PREFS.sleepTimeout;
+  if (hasV5Full) {
+    dayBright = bytes[13];
+    nightBright = bytes[14];
+    dayContrast = bytes[15];
+    nightContrast = bytes[16];
+    sleepTimeout = bytes[17] | (bytes[18] << 8);
+    if (dayBright < 10 || dayBright > 100 || nightBright < 10 || nightBright > 100 ||
+        dayContrast > 100 || nightContrast > 100 || sleepTimeout < 15 || sleepTimeout > 10080) {
+      return null;
+    }
+  }
   return {
-    bright,
+    bright: dayBright,
+    dayBright,
+    nightBright,
+    dayContrast,
+    nightContrast,
     theme,
     units,
     cameras,
@@ -263,8 +321,12 @@ export function unpackCarPrefs(bytes, isV4 = false) {
     topSwap: Boolean(f & 4),
     bottomSwap: Boolean(f & 8),
     learnHistory: Boolean(f & 16),
+    navAutonomy: hasV5 ? (f12 & 3) : DEFAULT_CAR_PREFS.navAutonomy,
     destPred: Boolean(f & 32),
     diversions: Boolean(f & 64),
+    navAutoDest: hasV5 ? Boolean(f12 & 4) : DEFAULT_CAR_PREFS.navAutoDest,
+    navAutoTraffic: hasV5 ? Boolean(f12 & 8) : DEFAULT_CAR_PREFS.navAutoTraffic,
+    navAutoUsual: hasV5 ? Boolean(f12 & 16) : DEFAULT_CAR_PREFS.navAutoUsual,
     debug: Boolean(f & 128),
     language,
     gpsHud: Boolean(f5 & 1),
@@ -275,6 +337,8 @@ export function unpackCarPrefs(bytes, isV4 = false) {
     avoidFerries: hasV4 ? Boolean(f5 & 32) : DEFAULT_CAR_PREFS.avoidFerries,
     tripSummary: hasV4 ? Boolean(f5 & 64) : DEFAULT_CAR_PREFS.tripSummary,
     laneGuidance: hasV4 ? Boolean(f5 & 128) : DEFAULT_CAR_PREFS.laneGuidance,
+    fastWake: hasV5Full ? Boolean(f12 & 32) : DEFAULT_CAR_PREFS.fastWake,
+    sleepTimeout,
     dayStart,
     nightStart,
     tzMin
@@ -287,6 +351,7 @@ export function diffCarPrefs(current, snapshot) {
   const b = normaliseCarPrefs(snapshot);
   const changed = [];
   for (const key of Object.keys(DEFAULT_CAR_PREFS)) {
+    if (key === "bright") continue;
     if (a[key] !== b[key]) changed.push(key);
   }
   return changed;
@@ -401,3 +466,26 @@ export function optimizeStops2Opt(stops, { origin = null, keepFinalFixed = true 
   }
   return fixedEnd ? [...order, fixedEnd] : order;
 }
+
+// WFC2 capability is distinct from WFC1; unpadded canonical Base64URL.
+const FORECAST_B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function forecastBase64Url(bytes){let out='',acc=0,bits=0;for(const b of bytes){acc=(acc<<8)|b;bits+=8;while(bits>=6){bits-=6;out+=FORECAST_B64[(acc>>>bits)&63];}acc&=(1<<bits)-1;}if(bits)out+=FORECAST_B64[(acc<<(6-bits))&63];return out;}
+// Live WFC2 controls. Phone UTC is corroborated by raw GPS at the receiver.
+export function buildForecastClock(utc,seq){if(!Number.isInteger(utc)||utc<1577836800||utc>4102444799)throw new RangeError('Forecast UTC');return signClp3(`CLP3:V:T2:${utc.toString(16).padStart(8,'0')}`,seq,'Forecast clock');}
+export function buildWeatherPreferenceQuery(enabled,seq){if(typeof enabled!=='boolean')throw TypeError('Weather preference');return signClp3(`CLP3:V:Q2:${+enabled}`,seq,'Read weather setting');}
+export function buildWeatherPreferenceSet(expected,enabled,seq){if(typeof expected!=='boolean'||typeof enabled!=='boolean')throw TypeError('Weather preference');return signClp3(`CLP3:V:S2:${2*+expected + +enabled}`,seq,'Set weather preference');}
+
+// H2/WFC3 uses the same bounded framing and common T2 clock control, but
+// version-specific capability, stage, inventory and clear operations.
+export function buildHabitualWeatherGrant(seq){return signClp3('CLP3:V:L2',seq,'Allow habitual forecast transfer');}
+export function buildH2ForecastProbe(seq){return signClp3('CLP3:V:P:3',seq,'H2 forecast capability');}
+function h2Begin(batch,length,seq,replace){if(!Number.isInteger(batch)||batch<1||batch>65535||!Number.isInteger(length)||length<16||length>1488||(length-16)%92)throw new RangeError('H2 begin');return signClp3(`CLP3:V:${replace===2?'U':replace?'R':'B'}3:${hex4(batch)}:${length}`,seq,'H2 forecast begin');}
+export function buildH2ForecastBegin(batch,length,seq){return h2Begin(batch,length,seq,false);}
+export function buildH2ForecastReplace(batch,length,seq){return h2Begin(batch,length,seq,true);}
+export function buildH2ForecastRecover(batch,length,seq){return h2Begin(batch,length,seq,2);}
+export function buildH2RecoveryProbe(seq){return signClp3('CLP3:V:K3',seq,'Dynamic forecast recovery capability');}
+export function buildH2HabitualReceipt(batch,bytes,seq){if(!Number.isInteger(batch)||batch<1||batch>65535||!(bytes instanceof Uint8Array)||bytes.length<108||bytes[3]!==51||bytes[4]!==3)throw new RangeError('Habitual receipt');const crc=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(12,true);return signClp3(`CLP3:V:J3:${hex4(batch)}:${crc.toString(16).padStart(8,'0')}`,seq,'Verify habitual commit');}
+export function buildH2ForecastChunk(batch,index,bytes,seq){if(!Number.isInteger(batch)||batch<1||batch>65535||!Number.isInteger(index)||index<0||index>=25||!(bytes instanceof Uint8Array)||bytes.length<1||bytes.length>60)throw new RangeError('H2 chunk');return signClp3(`CLP3:V:D3:${hex4(batch)}:${index}:${forecastBase64Url(bytes)}`,seq,'H2 forecast data');}
+export function buildH2ForecastCommit(batch,seq){if(!Number.isInteger(batch)||batch<1||batch>65535)throw new RangeError('H2 commit');return signClp3(`CLP3:V:E3:${hex4(batch)}`,seq,'H2 forecast commit');}
+export function buildH2ForecastInventory(bytes,seq){if(!(bytes instanceof Uint8Array)||bytes.length<16||bytes.length>1488||(bytes.length-16)%92||bytes[3]!==51||bytes[4]!==3)throw new RangeError('H2 inventory');const crc=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(12,true);return signClp3(`CLP3:V:I3:${crc.toString(16).padStart(8,'0')}:${bytes.length}`,seq,'H2 forecast inventory');}
+export function buildH2ForecastClear(seq){return signClp3('CLP3:V:X3',seq,'Clear H2 forecast cache');}

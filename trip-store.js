@@ -1,8 +1,8 @@
 import { validCoords, sanitiseAvrcpName, buildPacket } from "./parser.js";
 import { buildClp3TripStop } from "./protocol.js";
 
-export const TRIP_KEY = "clp-trip-queue";
-export const PARKED_KEY = "clp-parked-spot";
+const TRIP_KEY = "clp-trip-queue";
+const PARKED_KEY = "clp-parked-spot";
 export const TRIP_MAX = 24; // Matches TRIP_MAX_TARGETS in ClioPlay clio040.c
 
 function normaliseStop(entry) {
@@ -51,32 +51,22 @@ export function loadTrip(storage) {
   }
 }
 
-export function addTripStop(storage, stop) {
+// The live composer owns its queue; persistence is a separate operation.
+export function addTripStop(current, stop) {
   const clean = normaliseStop(stop);
-  const current = loadTrip(storage);
-  if (!clean || current.length >= TRIP_MAX) return current;
-  const next = [...current, clean];
-  writeJson(storage, TRIP_KEY, next);
-  return next;
+  return !clean || current.length >= TRIP_MAX ? current : [...current, clean];
 }
 
-export function removeTripStop(storage, index) {
-  const current = loadTrip(storage);
-  if (index < 0 || index >= current.length) return current;
-  const next = current.filter((_, i) => i !== index);
-  writeJson(storage, TRIP_KEY, next);
-  return next;
+export function removeTripStop(current, index) {
+  if (!Number.isInteger(index) || index < 0 || index >= current.length) return current;
+  return current.filter((_, i) => i !== index);
 }
 
-export function moveTripStop(storage, index, delta) {
-  const current = loadTrip(storage);
+export function moveTripStop(current, index, delta) {
   const target = index + delta;
-  if (index < 0 || index >= current.length || target < 0 || target >= current.length || index === target) {
-    return current;
-  }
+  if (!Number.isInteger(index) || !Number.isInteger(delta) || index < 0 || index >= current.length || target < 0 || target >= current.length || index === target) return current;
   const next = current.slice();
   [next[index], next[target]] = [next[target], next[index]];
-  writeJson(storage, TRIP_KEY, next);
   return next;
 }
 

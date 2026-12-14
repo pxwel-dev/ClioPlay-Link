@@ -1,3 +1,5 @@
+import { LocalDiagnostics } from "./diagnostics.js";
+const localDiagnostics=new LocalDiagnostics();
 import { mountGuide } from "./guide.js";
 import {
   CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
@@ -7,37 +9,41 @@ import { mountAppearanceEditor } from "./appearance-editor.js";
 import { parseDestination, parseShareParams, sanitiseAvrcpName, validCoords } from "./parser.js";
 import { expandMapLink } from "./short-links.js";
 import {
-  DEFAULT_CAR_PREFS, normaliseCarPrefs, diffCarPrefs, optimizeStops2Opt, formatDistance
+  DEFAULT_CAR_PREFS, normaliseCarPrefs, optimizeStops2Opt, formatDistance, formatDuration
 } from "./protocol.js";
 import {
   parseConnectQrUrl, isPointInMapBbox, computePendingSyncDelta
 } from "./qr-sync.js";
 import {
-  RECENT_KEY, SAVED_KEY, RECENT_MAX, SAVED_MAX,
-  storageAvailable, loadPlaces, recordRecent, clearRecents,
+  RECENT_KEY, SAVED_KEY, RECENT_MAX, SAVED_MAX, samePlace,
+  storageAvailable, loadPlaces, recordRecent, clearRecents, forgetRecentRouteDays,
   findSavedIndex, savePlace, setSavedPlaceRole, renameSavedPlace, removeSavedPlace, replaceSavedPlaces,
   loadPresets, savePreset, removePreset,
   loadCarState, saveCarState, buildBackupPayload, restoreBackupPayload
 } from "./places-store.js";
 import {
-  TRIP_MAX, loadTrip, saveTrip, clearTrip,
+  TRIP_MAX, loadTrip, saveTrip, clearTrip, addTripStop, moveTripStop, removeTripStop,
   loadParkedSpot, saveParkedSpot, clearParkedSpot
 } from "./trip-store.js";
 import {
   parseScenicFile, reverseScenicStops, exportStopsToGpx,
   loadScenicDrives, saveScenicDrive, deleteScenicDrive
 } from "./gpx-import.js";
-import { fetchOpenMeteoWeather, weatherGlyphEmoji, LW_HAZ } from "./weather.js";
+import { fetchOpenMeteoWeather, currentWeatherRegion, weatherGlyphEmoji, LW_HAZ } from "./weather.js";
+import { mountWeatherControls, weatherText } from "./weather-controls.js";
+import { habitualForecastAreas } from "./habitual-weather.js";
 import { ClioTransport, mediaSupported } from "./transport.js";
 import { QrScannerController } from "./qr-scanner.js";
 import { ClioMiniMap } from "./mini-map.js";
 import { renderTripRail } from "./trip-rail.js";
-import { renderInsights, renderRecentDrives } from "./insights.js";
-import { buildDriveHistory, upsertTripReceipt, validDateOffset } from "./drive-insights.js";
+import { intelligenceSnapshot, redactIntelligenceWeather } from "./intelligence.js";
+import { renderInsights } from "./insights.js";
+import { buildDriveHistory, correctedDriveTime, upsertTripReceipt, validDateOffset } from "./drive-insights.js";
 import {
-  LANGUAGES, LANGUAGE_LABELS, detectOsLanguage, languageForIndex, indexForLanguage,
+  LANGUAGES, LANGUAGE_LABELS, detectOsLanguage, languageForIndex,
   loadLanguage, getCurrentLanguage, t, applyTranslations
 } from "./i18n.js";
+import { showUpdate, updateOffer } from "./software-update.js";
 import { initReleaseNotice, compareVersions } from "./release-notice.js";
 
 let guideController = null;
@@ -75,11 +81,11 @@ function nextSequence() {
 }
 
 const CAR_PREF_CATEGORIES = {
-  display: ["bright", "theme", "autoSolar", "autoLights", "dayStart", "nightStart"],
-  hud: ["gpsHud", "topSwap", "bottomSwap"],
-  navigation: ["units", "autozoom", "cameras", "navChimes", "avoidMotorways", "avoidTolls", "avoidFerries", "laneGuidance"],
-  history: ["learnHistory", "destPred", "diversions"],
-  system: ["language", "tripSummary", "clockAuto", "debug"]
+  display: ["dayBright", "nightBright", "dayContrast", "nightContrast", "theme", "autoSolar", "autoLights", "dayStart", "nightStart"],
+  hud: ["topSwap", "bottomSwap"],
+  navigation: ["units", "cameras", "navChimes", "avoidMotorways", "avoidTolls", "avoidFerries", "laneGuidance"],
+  history: ["learnHistory", "navAutonomy", "destPred", "diversions", "navAutoDest", "navAutoTraffic", "navAutoUsual"],
+  system: ["language", "tripSummary", "clockAuto", "tzMin", "fastWake", "sleepTimeout", "debug"]
 };
 
 const state = {
@@ -123,6 +129,11 @@ let toastTimer = null;
 let sentResetTimer = null;
 let miniMap = null;
 let transport = null;
+let adaptiveWeather = null;
+let syncingToCar = false;
+let syncedTripKey = null;
+let syncedDestinationKey = null;
+let scannedWeatherRoute=null;
 let scanner = null;
 
 function isImperial() {
@@ -179,6 +190,11 @@ function setBtStatus(cls, text) {
 
 function vibrate(p) {
   try { navigator.vibrate?.(p); } catch { }
+}
+
+function openCarScanner() {
+  if (syncingToCar || adaptiveWeather?.busy) { showToast(weatherText("aw_busy")); return; }
+  return scanner.open({ triggerCarPill: true });
 }
 
 function currentCoords() {
@@ -249,7 +265,8 @@ function startGpsWatch() {
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
           heading: Number.isFinite(pos.coords.heading) ? pos.coords.heading : null,
-          accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null
+          accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
+          fixAt:pos.timestamp
         };
         syncMiniMap(false);
         if (state.tripStops.length) renderTrip();
@@ -278,7 +295,8 @@ function requestOneGpsFix() {
         lat: pos.coords.latitude,
         lon: pos.coords.longitude,
         heading: Number.isFinite(pos.coords.heading) ? pos.coords.heading : null,
-        accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null
+        accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
+        fixAt:pos.timestamp
       }),
       err => reject(new Error(err?.code === 1 ? "Location permission denied" : "Could not get GPS fix")),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 8000 }
@@ -304,19 +322,36 @@ function syncMiniMap(fit = false) {
   });
 }
 
+function freshWeatherGps(){const fix=state.phoneGps;return fix&&Number.isFinite(fix.fixAt)&&Date.now()>=fix.fixAt&&Date.now()-fix.fixAt<=300000?fix:null;}
+async function ensureWeatherOriginGps() {
+  const existing = freshWeatherGps();
+  if (existing) return existing;
+  if (!navigator.geolocation) return null;
+  let canQuery = navigator.geolocation._silent === true;
+  if (!canQuery && navigator.permissions?.query) {
+    try {
+      const p = await navigator.permissions.query({ name: "geolocation" });
+      canQuery = p?.state === "granted";
+    } catch { /* unsupported */ }
+  }
+  if (!canQuery) return null;
+  try {
+    const fix = await Promise.race([
+      requestOneGpsFix(),
+      new Promise(resolve => setTimeout(() => resolve(null), 2000))
+    ]);
+    if (fix && Number.isFinite(fix.lat) && Number.isFinite(fix.lon)) {
+      state.phoneGps = fix;
+      return fix;
+    }
+    return null;
+  } catch { return null; }
+}
 function weatherAnchor() {
   const c = currentCoords();
   if (c) return c;
   if (state.tripStops.length) return state.tripStops[state.tripStops.length - 1];
-  if (state.phoneGps) return state.phoneGps;
-  const home = state.savedPlaces.find(p => p.role === "home");
-  if (home) return home;
-  if (state.car.mapBbox) {
-    return {
-      lat: (state.car.mapBbox.minLat + state.car.mapBbox.maxLat) / 2,
-      lon: (state.car.mapBbox.minLon + state.car.mapBbox.maxLon) / 2
-    };
-  }
+  if (freshWeatherGps()) return freshWeatherGps();
   return null;
 }
 
@@ -328,7 +363,7 @@ function formatWeatherSummary(w) {
 }
 
 function renderWeather() {
-  const w = state.onlineEnabled && state.liveWeatherKey === weatherKey(weatherAnchor()) ? state.liveWeather : null;
+  const w = weatherAllowed() && state.liveWeatherKey === weatherKey(weatherAnchor()) ? state.liveWeather : null;
   $("weatherCard").hidden = !w;
   if (!w) return;
   $("liveWeatherPill").textContent = formatWeatherSummary(w);
@@ -349,14 +384,16 @@ function renderWeather() {
 }
 
 let weatherRequest;
+function weatherAllowed(){return state.onlineEnabled && adaptiveWeather?.enabled===true && !document.hidden;}
+function stopLegacyWeather(){weatherRequest?.controller.abort();weatherRequest=null;state.liveWeather=null;state.liveWeatherKey='';renderWeather();}
 function weatherKey(anchor) {
-  return anchor ? `${anchor.lat.toFixed(2)},${anchor.lon.toFixed(2)}` : "";
+  return anchor ? currentWeatherRegion(anchor.lat,anchor.lon).join(",") : "";
 }
 
 async function refreshWeather() {
   const anchor = weatherAnchor();
   const key = weatherKey(anchor);
-  if (!state.onlineEnabled || !key) {
+  if (!weatherAllowed() || !key) {
     renderWeather();
     return null;
   }
@@ -367,9 +404,10 @@ async function refreshWeather() {
   }
   if (state.liveWeather && Date.now() - state.liveWeather.fetchedAt < 600000) return state.liveWeather;
   if (weatherRequest?.key === key) return weatherRequest.promise;
-  const request = { key };
-  request.promise = fetchOpenMeteoWeather(anchor.lat, anchor.lon).then(weather => {
-    if (state.onlineEnabled && weatherKey(weatherAnchor()) === key && weather) {
+  weatherRequest?.controller.abort();
+  const request = { key,controller:new AbortController() };
+  request.promise = fetchOpenMeteoWeather(anchor.lat, anchor.lon, undefined,{signal:request.controller.signal,isAllowed:weatherAllowed}).then(weather => {
+    if (weatherAllowed() && weatherRequest===request && weatherKey(weatherAnchor()) === key && weather) {
       state.liveWeatherKey = key;
       state.liveWeather = weather;
       renderWeather();
@@ -384,12 +422,13 @@ async function refreshWeather() {
 }
 
 async function prepareWeatherForSend() {
-  if (!state.onlineEnabled || !weatherAnchor()) return null;
+  if (!weatherAllowed() || !weatherAnchor()) return null;
   const weather = await Promise.race([
     refreshWeather(),
     new Promise(resolve => setTimeout(() => resolve(null), 1800))
   ]);
-  return weather || (state.liveWeatherKey === weatherKey(weatherAnchor()) ? state.liveWeather : null);
+  if(!weatherAllowed())return null;
+  return weather || (state.liveWeatherKey === weatherKey(weatherAnchor()) && state.liveWeather && Date.now()-state.liveWeather.fetchedAt<600000 ? state.liveWeather : null);
 }
 
 /* ==================== Omnibox: Local + Free OSM Search + Link Parser ==================== */
@@ -626,6 +665,7 @@ function handleOmniboxInput() {
 
 /* ==================== Active Destination & Map Coverage Check ==================== */
 function loadDestination(lat, lon, name, provider = "Destination", confidence = "exact") {
+  syncedDestinationKey = null;
   $("latInput").value = Number(lat).toFixed(6);
   $("lonInput").value = Number(lon).toFixed(6);
   $("nameInput").value = name || "Phone destination";
@@ -757,6 +797,12 @@ function renderQuickPlaces() {
 
 function persistTrip() {
   if (canStore) saveTrip(localStorage, state.tripStops);
+  if (!state.tripStops.length) markTripForSync();
+}
+
+function markTripForSync() {
+  syncedTripKey = "";
+  remember("clp-route-sync-key", syncedTripKey);
 }
 
 function enqueueTripStop(stop, { clearComposer = false } = {}) {
@@ -764,15 +810,9 @@ function enqueueTripStop(stop, { clearComposer = false } = {}) {
     showToast(t("btn_trip_full"));
     return false;
   }
-  const lat = Number(stop.lat), lon = Number(stop.lon);
-  if (!validCoords(lat, lon)) return false;
-  state.tripStops = [...state.tripStops, {
-    name: sanitiseAvrcpName(stop.name || "Phone destination"),
-    lat: Number(lat.toFixed(6)),
-    lon: Number(lon.toFixed(6)),
-    ...(stop.legDistM ? { legDistM: stop.legDistM } : {}),
-    ...(stop.legDurS ? { legDurS: stop.legDurS } : {})
-  }];
+  const next = addTripStop(state.tripStops, stop);
+  if (next === state.tripStops) return false;
+  state.tripStops = next;
   persistTrip();
   if (clearComposer) {
     $("destinationInput").value = "";
@@ -817,11 +857,10 @@ function renderTrip() {
       miniMap?.focusPoint(stop.lat, stop.lon, 15.5);
     },
     onMoveStop: (idx, delta) => {
-      const target = idx + delta;
-      if (state.sending || target < 0 || target >= state.tripStops.length) return;
-      const copy = state.tripStops.slice();
-      [copy[idx], copy[target]] = [copy[target], copy[idx]];
-      state.tripStops = copy;
+      if (state.sending) return;
+      const next = moveTripStop(state.tripStops, idx, delta);
+      if (next === state.tripStops) return;
+      state.tripStops = next;
       state.passedStops.clear();
       persistTrip();
       renderTrip();
@@ -830,7 +869,9 @@ function renderTrip() {
     },
     onRemoveStop: idx => {
       if (state.sending) return;
-      state.tripStops = state.tripStops.filter((_, i) => i !== idx);
+      const next = removeTripStop(state.tripStops, idx);
+      if (next === state.tripStops) return;
+      state.tripStops = next;
       state.passedStops.clear();
       persistTrip();
       renderTrip();
@@ -842,13 +883,40 @@ function renderTrip() {
   renderQuickPlaces();
 }
 
+function currentRoutePlan() {
+  const name = $("nameInput").value.trim() || "Phone destination";
+  const coords = currentCoords();
+  const stops = state.tripStops.length
+    ? state.tripStops.map(({lat, lon, name, via}) => ({lat, lon, name, via:Boolean(via)}))
+    : null;
+  if (!stops && !coords) return null;
+  const action = stops ? "N" : state.sendAction;
+  const key = JSON.stringify(stops ? [action, ...stops] : [action, {...coords, name}]);
+  return {stops, coords, name, action, key};
+}
+
+function rememberSyncedRoute(plan) {
+  if (plan.stops) {
+    syncedTripKey = plan.key;
+    remember("clp-route-sync-key", plan.key);
+  } else {
+    syncedDestinationKey = plan.key;
+  }
+}
+
+function pendingRoute() {
+  const plan = currentRoutePlan();
+  const baseline = plan?.stops ? syncedTripKey : syncedDestinationKey;
+  return plan && plan.key !== baseline ? plan : null;
+}
+
 function updateSendDock() {
   const isTrip = state.tripStops.length > 0;
   const coords = currentCoords();
-  const hasReady = isTrip || Boolean(coords);
+  const hasPlan = Boolean(currentRoutePlan());
   $("actionSection").hidden = isTrip || !coords;
-  $("sendDock").hidden = !hasReady;
-  $("sendDock").classList.toggle("is-docked", hasReady);
+  $("sendDock").hidden = !hasPlan && !state.sending && !$("sendButton").classList.contains("sent");
+  $("sendDock").classList.toggle("is-docked", hasPlan);
   const btn = $("sendButton");
   btn.classList.toggle("trip-mode", isTrip);
 
@@ -856,19 +924,19 @@ function updateSendDock() {
   const linked = Boolean(transport?.clp3Confirmed || state.car.lastSyncAt || state.car.lastLinkAt);
   $("remoteStrip").hidden = !linked || state.sending;
 
+  updatePendingBadges();
   if (state.sending || btn.classList.contains("sent")) return;
 
   const supported = mediaSupported();
 
   if (isTrip) {
-    btn.disabled = !supported;
-    $("sendLabel").textContent = state.tripStops.length === 1
-      ? t("send_to_car")
-      : t("send_trip_n", { n: state.tripStops.length });
-    $("sendSubtext").textContent = supported ? "" : t("status_unsupported");
+    btn.disabled = syncingToCar || !supported;
+    $("sendLabel").textContent = t("btn_sync_to_car_clean");
+    $("sendSubtext").textContent = supported && state.tripStops.length > 1
+      ? t("send_trip_n", { n: state.tripStops.length }) : (supported ? "" : t("status_unsupported"));
   } else {
-    btn.disabled = !coords || !supported;
-    $("sendLabel").textContent = t("send_to_car");
+    btn.disabled = syncingToCar || !coords || !supported;
+    $("sendLabel").textContent = t("btn_sync_to_car_clean");
     $("sendSubtext").textContent = !coords
       ? t("send_choose_first")
       : (supported ? "" : t("status_unsupported"));
@@ -882,6 +950,7 @@ function setSendAction(action) {
   $("addStopButton").classList.toggle("selected", !isNew);
   $("routeNewButton").setAttribute("aria-pressed", String(isNew));
   $("addStopButton").setAttribute("aria-pressed", String(!isNew));
+  updatePendingBadges();
 }
 
 /* ==================== CLP3 Transmission Actions ==================== */
@@ -907,12 +976,9 @@ function showSendComplete(label, subtext) {
   }, 2400);
 }
 
-async function handleSend() {
-  if (state.sending || !transport || !mediaSupported()) return;
-  const isTrip = state.tripStops.length > 0;
-  const coords = currentCoords();
-  if (!isTrip && !coords) return;
-
+async function sendRoute(plan, { deferComplete = false } = {}) {
+  const {stops, coords, name, action} = plan;
+  const isTrip = Boolean(stops);
   state.sending = true;
   state.activeSendStopIndex = -1;
   state.completedSendIndices.clear();
@@ -930,15 +996,15 @@ async function handleSend() {
   vibrate(12);
 
   try {
-    const weather = state.forceLegacy ? null : await prepareWeatherForSend();
+    const weather = state.forceLegacy ? null : prepareWeatherForSend;
     if (isTrip) {
-      const res = await transport.sendTrip(state.tripStops, {
+      const res = await transport.sendTrip(stops, {
         weather,
         onStep: (stepIdx, total, stopIdx, phase) => {
           if (phase === "sending") {
             state.activeSendStopIndex = stopIdx;
             $("sendProgressFill").style.width = `${Math.round(((stepIdx + 0.35) / total) * 100)}%`;
-            $("sendSubtext").textContent = `${stepIdx + 1} / ${total} · ${state.tripStops[stopIdx]?.name || ""}`;
+            $("sendSubtext").textContent = `${stepIdx + 1} / ${total} · ${stops[stopIdx]?.name || ""}`;
           } else if (phase === "done") {
             state.completedSendIndices.add(stopIdx);
             $("sendProgressFill").style.width = `${Math.round(((stepIdx + 1) / total) * 100)}%`;
@@ -951,15 +1017,23 @@ async function handleSend() {
       $("cancelTripButton").hidden = true;
       if (res.ok) {
         if (canStore) {
-          const last = state.tripStops[state.tripStops.length - 1];
-          state.recentPlaces = recordRecent(localStorage, { ...last, action: "N" });
+          const last = stops.at(-1);
+          state.recentPlaces = recordRecent(localStorage, { ...last, action: "N" }, Date.now(),
+            res.status === "ack" && adaptiveWeather?.habitualEnabled === true && state.car.learnHistory);
           state.car.lastLinkAt = Date.now();
           saveCarState(localStorage, state.car);
           renderPlaces();
           renderCarTab();
         }
         renderWeather();
-        showSendComplete(t("send_confirmed"), `${state.tripStops.length} ${t("trip_heading")}`);
+        if (deferComplete && res.status === "ack") {
+          $("sendProgressFill").style.width = "85%";
+          $("sendLabel").textContent = weatherText("aw_working");
+          $("sendSubtext").textContent = `${stops.length} ${t("trip_heading")}`;
+          setBtStatus("sending", weatherText("aw_working"));
+        } else {
+          showSendComplete(t("send_confirmed"), `${stops.length} ${t("trip_heading")}`);
+        }
       } else if (res.status === "nack") {
         btn.classList.remove("sending");
         $("sendIcon").innerHTML = ICONS.send;
@@ -974,16 +1048,17 @@ async function handleSend() {
         setBtStatus("ready", t("status_ready"));
         updateSendDock();
       }
+      return res;
     } else {
-      const name = $("nameInput").value.trim() || "Phone destination";
-      const res = await transport.sendDestination(coords.lat, coords.lon, name, state.sendAction, {
+      const res = await transport.sendDestination(coords.lat, coords.lon, name, action, {
         weather,
         onProgress: pct => { $("sendProgressFill").style.width = `${pct.toFixed(0)}%`; }
       });
       state.sending = false;
       if (res.ok) {
         if (canStore) {
-          state.recentPlaces = recordRecent(localStorage, { name, lat: coords.lat, lon: coords.lon, action: state.sendAction });
+          state.recentPlaces = recordRecent(localStorage, { name, lat: coords.lat, lon: coords.lon, action }, Date.now(),
+            res.status === "ack" && adaptiveWeather?.habitualEnabled === true && state.car.learnHistory);
           if (res.status === "ack") {
             state.car.lastLinkAt = Date.now();
             saveCarState(localStorage, state.car);
@@ -992,10 +1067,17 @@ async function handleSend() {
           renderCarTab();
         }
         renderWeather();
-        showSendComplete(
-          t("send_confirmed"),
-          res.status === "ack" ? t("send_confirmed_rtt", { ms: res.rttMs }) : t("status_sent")
-        );
+        if (deferComplete && res.status === "ack") {
+          $("sendProgressFill").style.width = "85%";
+          $("sendLabel").textContent = weatherText("aw_working");
+          $("sendSubtext").textContent = t("send_confirmed_rtt", { ms: res.rttMs });
+          setBtStatus("sending", weatherText("aw_working"));
+        } else {
+          showSendComplete(
+            t("send_confirmed"),
+            res.status === "ack" ? t("send_confirmed_rtt", { ms: res.rttMs }) : t("status_sent")
+          );
+        }
       } else if (res.status === "nack") {
         btn.classList.remove("sending");
         $("sendIcon").innerHTML = ICONS.send;
@@ -1010,6 +1092,7 @@ async function handleSend() {
         setBtStatus("ready", t("status_ready"));
         updateSendDock();
       }
+      return res;
     }
   } catch (err) {
     state.sending = false;
@@ -1020,6 +1103,7 @@ async function handleSend() {
     setBtStatus("ready", t("status_ready"));
     updateSendDock();
     showToast(err?.message || "Bluetooth transfer failed");
+    return {ok:false,status:"error"};
   }
 }
 
@@ -1034,10 +1118,17 @@ function getDelta() {
 function updatePendingBadges() {
   const delta = getDelta();
   const hasSnapshot = Boolean(state.car.snapshot);
-  const pending = hasSnapshot ? delta.totalChanges : state.savedPlaces.length;
-  $("syncPlacesToCarLabel").textContent = pending
-    ? t("btn_sync_to_car", { n: pending })
-    : t("btn_sync_to_car_clean");
+  const pending = (hasSnapshot ? delta.totalChanges : state.savedPlaces.length)
+    + Number(Boolean(pendingRoute())) + Number(Boolean(adaptiveWeather?.pending))
+    + Number(appearancePending());
+  const busy = syncingToCar || adaptiveWeather?.busy;
+  $("syncPlacesToCarLabel").textContent = busy ? t("status_sending") : pending
+    ? t("btn_sync_to_car", { n: pending }) : t("btn_sync_to_car_clean");
+  $("syncPlacesToCarBtn").disabled = Boolean(busy);
+  $("applyCarPrefsBtn").disabled = Boolean(busy);
+  $("stickyApplyBar").hidden = !delta.prefsDirty && !adaptiveWeather?.pending && !appearancePending();
+  $("resetCarPrefsBtn").hidden = !delta.prefsDirty;
+  $("applyCarPrefsBtn").textContent = t("btn_sync_to_car_clean");
 
   const cBadge = $("carBadge");
   const updateAvail = Boolean(
@@ -1097,22 +1188,56 @@ function renderPlaces() {
   // Sub-tabs
   const scenicCount = canStore ? loadScenicDrives(localStorage).length : 0;
   const driveHistory = buildDriveHistory(state.car);
-  const showDrives = state.placesSubtab === "recent" && driveHistory.drives.length > 0;
-  const drivesSection = $("recentDrivesSection");
-  drivesSection.hidden = !showDrives;
-  if (showDrives) {
-    renderRecentDrives(drivesSection, driveHistory, {
-      imperial: isImperial(), dateOffsetDays: validDateOffset(state.car.dateOffsetDays) ? state.car.dateOffsetDays : 0,
-      t, onPickPoint: pt => {
-        state.overlayPins = [{ lat: pt.lat, lon: pt.lon, label: pt.name, kind: pt.kind }];
-        loadDestination(pt.lat, pt.lon, pt.name, t("insights_recent_drives"));
-        switchTab("navigate");
-      }
+  const dateOffsetDays = validDateOffset(state.car.dateOffsetDays) ? state.car.dateOffsetDays : 0;
+  const imperial = isImperial();
+  const formatSpeed = mph10 => {
+    if (!Number.isFinite(mph10) || mph10 <= 0) return "";
+    return imperial ? `${Math.round(mph10 / 10)} mph` : `${Math.round((mph10 * 1.60934) / 10)} km/h`;
+  };
+  const unifiedRecents = [];
+  for (const drv of driveHistory.drives) {
+    const corrected = correctedDriveTime(drv.whenMs, dateOffsetDays);
+    const when = corrected !== null
+      ? new Date(corrected).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      : "";
+    const avg = formatSpeed(drv.avgMph10);
+    const top = formatSpeed(drv.maxMph10);
+    const spd = avg ? (top ? `${avg} · max ${top}` : avg) : "";
+    unifiedRecents.push({
+      name: drv.name || (drv.hasCoords ? `${drv.lat.toFixed(4)}, ${drv.lon.toFixed(4)}` : t("subtab_recent")),
+      lat: drv.lat,
+      lon: drv.lon,
+      hasCoords: Boolean(drv.hasCoords),
+      meta: [when, formatDistance(drv.distM, imperial), formatDuration(drv.durS), spd].filter(Boolean).join(" · "),
+      sortMs: corrected ?? drv.whenMs ?? 0
     });
-  } else drivesSection.replaceChildren();
+  }
+  for (const r of state.recentPlaces) {
+    const dup = unifiedRecents.find(item =>
+      item.hasCoords && samePlace(item, r) &&
+      (!item.sortMs || !r.at || Math.abs(item.sortMs - r.at) <= 900000)
+    );
+    if (dup) {
+      if (!dup.name && r.name) dup.name = r.name;
+      continue;
+    }
+    const when = r.at
+      ? new Date(r.at).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      : "";
+    unifiedRecents.push({
+      name: r.name,
+      lat: r.lat,
+      lon: r.lon,
+      hasCoords: true,
+      meta: [when, `${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}`].filter(Boolean).join(" · "),
+      sortMs: r.at || 0
+    });
+  }
+  unifiedRecents.sort((a, b) => (b.sortMs || 0) - (a.sortMs || 0));
+
   const tabs = [
     ["saved", $("savedTabButton"), state.savedPlaces.length],
-    ["recent", $("recentTabButton"), state.recentPlaces.length + driveHistory.drives.length],
+    ["recent", $("recentTabButton"), unifiedRecents.length],
     ["presets", $("presetsTabButton"), state.presets.length + scenicCount]
   ];
   for (const [k, btn, cnt] of tabs) {
@@ -1157,6 +1282,7 @@ function renderPlaces() {
       loadBtn.appendChild(txt);
       loadBtn.addEventListener("click", () => {
         state.tripStops = preset.stops.map(s => ({ ...s }));
+        markTripForSync();
         persistTrip();
         startGpsWatch();
         renderTrip();
@@ -1180,9 +1306,9 @@ function renderPlaces() {
   }
 
   const isSaved = state.placesSubtab === "saved";
-  const list = isSaved ? state.savedPlaces : state.recentPlaces;
+  const list = isSaved ? state.savedPlaces : unifiedRecents;
   if (!list.length) {
-    emptyEl.hidden = showDrives;
+    emptyEl.hidden = false;
     $("placesEmptyTitle").textContent = isSaved ? t("empty_saved") : t("empty_recent");
     $("placesEmptyText").textContent = "";
     updatePendingBadges();
@@ -1193,6 +1319,7 @@ function renderPlaces() {
   list.forEach((item, idx) => {
     const li = document.createElement("li");
     li.className = "place-row";
+    const hasCoords = isSaved ? true : Boolean(item.hasCoords);
 
     const loadBtn = document.createElement("button");
     loadBtn.type = "button";
@@ -1215,27 +1342,33 @@ function renderPlaces() {
       titleLine.appendChild(badge);
     }
     const small = document.createElement("small");
-    small.textContent = `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}`;
+    small.textContent = isSaved ? `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}` : item.meta;
     txt.append(titleLine, small);
     loadBtn.append(av, txt);
-    loadBtn.addEventListener("click", () => {
-      loadDestination(item.lat, item.lon, item.name, isSaved ? t("subtab_saved") : t("subtab_recent"));
-      switchTab("navigate");
-    });
+    if (hasCoords) {
+      loadBtn.addEventListener("click", () => {
+        loadDestination(item.lat, item.lon, item.name, isSaved ? t("subtab_saved") : t("subtab_recent"));
+        switchTab("navigate");
+      });
+    } else {
+      loadBtn.disabled = true;
+    }
 
     const acts = document.createElement("div");
     acts.className = "place-actions";
 
-    const addTripBtn = document.createElement("button");
-    addTripBtn.type = "button";
-    addTripBtn.className = "place-icon-btn";
-    addTripBtn.innerHTML = ICONS.plus;
-    addTripBtn.title = t("action_add_stop");
-    addTripBtn.addEventListener("click", () => {
-      enqueueTripStop(item);
-      showToast(item.name);
-    });
-    acts.appendChild(addTripBtn);
+    if (hasCoords) {
+      const addTripBtn = document.createElement("button");
+      addTripBtn.type = "button";
+      addTripBtn.className = "place-icon-btn";
+      addTripBtn.innerHTML = ICONS.plus;
+      addTripBtn.title = t("action_add_stop");
+      addTripBtn.addEventListener("click", () => {
+        enqueueTripStop(item);
+        showToast(item.name);
+      });
+      acts.appendChild(addTripBtn);
+    }
 
     if (isSaved) {
       const renameBtn = document.createElement("button");
@@ -1261,7 +1394,7 @@ function renderPlaces() {
         renderCarTab();
       });
       acts.append(renameBtn, delBtn);
-    } else {
+    } else if (hasCoords) {
       const savedIdx = findSavedIndex(state.savedPlaces, item.lat, item.lon);
       const saveBtn = document.createElement("button");
       saveBtn.type = "button";
@@ -1298,6 +1431,37 @@ function timeInputToMins(str, fallback) {
   return (h >= 0 && h < 24 && mn >= 0 && mn < 60) ? (h * 60 + mn) : fallback;
 }
 
+function formatTzOffset(mins) {
+  if (!mins) return "UTC±00:00";
+  const sign = mins > 0 ? "+" : "-";
+  const abs = Math.abs(mins);
+  const h = String(Math.floor(abs / 60)).padStart(2, "0");
+  const m = String(abs % 60).padStart(2, "0");
+  return `UTC${sign}${h}:${m}`;
+}
+
+function populateTzOffsetSelect() {
+  const sel = $("prefTzOffset");
+  if (!sel) return;
+  sel.replaceChildren();
+  for (let mins = -720; mins <= 840; mins += 30) {
+    const opt = document.createElement("option");
+    opt.value = String(mins);
+    opt.textContent = formatTzOffset(mins);
+    sel.appendChild(opt);
+  }
+}
+
+function ensureSelectOption(sel, value, label) {
+  if (!sel) return;
+  const s = String(value);
+  if ([...sel.options].some(o => o.value === s)) return;
+  const opt = document.createElement("option");
+  opt.value = s;
+  opt.textContent = label;
+  sel.appendChild(opt);
+}
+
 function populateLanguageSelects() {
   for (const id of ["prefLanguage", "appLanguageSelect"]) {
     const sel = $(id);
@@ -1331,6 +1495,11 @@ function renderCarTab() {
   renderAppearance();
 
   // 1. Hero card
+  const update = $("carSoftwareUpdate");
+  const offer = car.version && state.latestRelease && compareVersions(state.latestRelease.version,car.version)>0
+    ? updateOffer(state.latestRelease,car) : null;
+  update.hidden = !offer || !mediaSupported() || !window.AudioContext;
+  update.onclick = offer ? () => showUpdate(offer,transport) : null;
   const badge = $("carVersionBadge");
   if (car.version) {
     const parts = [`v${car.version}`];
@@ -1356,12 +1525,11 @@ function renderCarTab() {
   strip.hidden = !car.snapshot || delta.totalChanges === 0;
   if (!strip.hidden) $("carSyncStatusText").textContent = t("car_pending_changes", { n: delta.totalChanges });
 
-  // 2. Driving Insights (journey history lives in Places > Recent).
-  $("viewRecentDrivesButton").hidden = !buildDriveHistory(car).drives.length;
+  // 2. Driving Insights (recent journeys live in Places > Recent).
   renderInsights($("insightsContainer"), car.insights, {
     imperial: isImperial(),
-    paceDetails: car.learnHistory ? car.paceDetails : null,
-    insightsSyncAt: car.insightsSyncAt,
+    intelligenceBytes: intelligenceSnapshot(car.intelligenceBytes, car.learnHistory, adaptiveWeather?.enabled === true),
+    coldByClass: car.learnHistory ? car.coldByClass : null,
     learnHistory: car.learnHistory,
     dateOffsetDays: validDateOffset(car.dateOffsetDays) ? car.dateOffsetDays : 0,
     t,
@@ -1372,9 +1540,15 @@ function renderCarTab() {
     }
   });
 
-  // 3. 24-Field Categorised Car Settings Controls
-  $("prefBright").value = String(p.bright);
-  $("prefBrightVal").textContent = `${p.bright}%`;
+  // 3. Categorised Car Settings Controls
+  $("prefDayBright").value = String(p.dayBright);
+  $("prefDayBrightVal").textContent = `${p.dayBright}%`;
+  $("prefNightBright").value = String(p.nightBright);
+  $("prefNightBrightVal").textContent = `${p.nightBright}%`;
+  $("prefDayContrast").value = String(p.dayContrast);
+  $("prefDayContrastVal").textContent = `${p.dayContrast}%`;
+  $("prefNightContrast").value = String(p.nightContrast);
+  $("prefNightContrastVal").textContent = `${p.nightContrast}%`;
   $("prefTheme").value = String(p.theme);
   $("prefDayStart").value = minsToTimeInput(p.dayStart);
   $("prefNightStart").value = minsToTimeInput(p.nightStart);
@@ -1382,14 +1556,21 @@ function renderCarTab() {
   $("prefCameras").value = String(p.cameras);
   $("prefNavChimes").value = String(p.navChimes);
   $("prefLanguage").value = String(p.language);
-  $("prefAutozoom").setAttribute("aria-checked", String(p.autozoom));
   $("prefClockAuto").setAttribute("aria-checked", String(p.clockAuto));
-  $("prefGpsHud").setAttribute("aria-checked", String(p.gpsHud));
+  ensureSelectOption($("prefTzOffset"), p.tzMin, formatTzOffset(p.tzMin));
+  $("prefTzOffset").value = String(p.tzMin);
+  $("prefFastWake").setAttribute("aria-checked", String(p.fastWake));
+  ensureSelectOption($("prefSleepTimeout"), p.sleepTimeout, `${p.sleepTimeout}m`);
+  $("prefSleepTimeout").value = String(p.sleepTimeout);
   $("prefTopSwap").setAttribute("aria-checked", String(p.topSwap));
   $("prefBottomSwap").setAttribute("aria-checked", String(p.bottomSwap));
   $("prefLearnHistory").setAttribute("aria-checked", String(p.learnHistory));
+  $("prefNavAutonomy").value = String(p.navAutonomy);
   $("prefDestPred").setAttribute("aria-checked", String(p.destPred));
   $("prefDiversions").setAttribute("aria-checked", String(p.diversions));
+  $("prefNavAutoDest").setAttribute("aria-checked", String(p.navAutoDest));
+  $("prefNavAutoTraffic").setAttribute("aria-checked", String(p.navAutoTraffic));
+  $("prefNavAutoUsual").setAttribute("aria-checked", String(p.navAutoUsual));
   $("prefAutoSolar").setAttribute("aria-checked", String(p.autoSolar));
   $("prefAutoLights").setAttribute("aria-checked", String(p.autoLights));
   $("prefAvoidMotorways").setAttribute("aria-checked", String(p.avoidMotorways));
@@ -1399,7 +1580,7 @@ function renderCarTab() {
   $("prefTripSummary").setAttribute("aria-checked", String(p.tripSummary));
   $("prefDebug").setAttribute("aria-checked", String(p.debug));
 
-  // Mark pending preferences and dim schedule times while another theme mode controls them.
+  // Mark pending preferences and dim controls currently overridden by automatic modes.
   const changedSet = new Set(delta.changedPrefKeys);
   const manualScheduleInactive = p.theme !== 2 || p.autoSolar;
   for (const row of document.querySelectorAll("[data-pref-key]")) {
@@ -1407,6 +1588,10 @@ function renderCarTab() {
     row.classList.toggle("modified", changedSet.has(key));
     if (key === "dayStart" || key === "nightStart") {
       row.classList.toggle("is-dimmed", manualScheduleInactive);
+    } else if (key === "tzMin") {
+      row.classList.toggle("is-dimmed", p.clockAuto);
+    } else if (key === "sleepTimeout") {
+      row.classList.toggle("is-dimmed", !p.fastWake);
     }
   }
 
@@ -1419,9 +1604,6 @@ function renderCarTab() {
       catBadge.hidden = cnt === 0;
     }
   }
-  const stickyBar = $("stickyApplyBar");
-  stickyBar.hidden = !car.snapshot || changedSet.size === 0;
-  if (!stickyBar.hidden) $("applyCarPrefsBtn").textContent = t("apply_changes_car", { n: changedSet.size });
 
   // 4. App Preferences
   $("appThemeSelect").value = state.appTheme;
@@ -1437,7 +1619,8 @@ function renderCarTab() {
 }
 
 function updateCarPref(key, value) {
-  state.car.carPrefs = normaliseCarPrefs({ ...state.car.carPrefs, [key]: value });
+  const patch = key === "dayBright" ? { dayBright: value, bright: value } : { [key]: value };
+  state.car.carPrefs = normaliseCarPrefs({ ...state.car.carPrefs, ...patch });
   // Ensure snapshot exists so user sees sticky Apply bar even before first car QR sync!
   if (!state.car.snapshot) {
     state.car.snapshot = { prefs: { ...DEFAULT_CAR_PREFS }, favourites: [] };
@@ -1446,19 +1629,20 @@ function updateCarPref(key, value) {
   renderCarTab();
 }
 
-async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appearanceOnly = false } = {}) {
+async function pushPendingDelta({fullRestore = false, includeWeather = false} = {}) {
   if (!transport || !mediaSupported()) {
     showToast(t("status_unsupported"));
-    return;
+    return {ok:false,status:"unavailable"};
   }
-  if (appearanceSending) return;
+  if (appearanceSending) return {ok:false,status:"unavailable"};
   const delta = getDelta();
+  const syncedFavourites = state.savedPlaces.map(({name,lat,lon})=>({name,lat,lon}));
   const faveOps = [];
   if (fullRestore) {
     for (const p of state.savedPlaces) {
       faveOps.push({ op: p.role === "home" ? 1 : p.role === "work" ? 2 : 0, place: p });
     }
-  } else if (!prefsOnly && !appearanceOnly) {
+  } else {
     if (state.car.snapshot) {
       for (const item of delta.toAddOrRename) faveOps.push(item);
       for (const item of delta.toDelete) faveOps.push(item);
@@ -1468,13 +1652,13 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
       }
     }
   }
-  const prefs = !appearanceOnly && (fullRestore || delta.prefsDirty)
+  const prefs = (fullRestore || delta.prefsDirty)
     ? normaliseCarPrefs(state.car.carPrefs) : null;
-  const ap = !prefsOnly && appearancePending() && validAppearance(state.car.appearanceBase) &&
+  const ap = appearancePending() && validAppearance(state.car.appearanceBase) &&
     !state.car.appearanceConflict
     ? { ...cloneAppearance(state.car.appearance), revision: state.car.appearanceBase.revision }
     : null;
-  if (appearanceOnly && !ap) return;
+
   if (ap) {
     appearanceSending = true;
     appearanceStatus = "";
@@ -1482,16 +1666,17 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
   }
   setBtStatus("sending", t("status_sending"));
   try {
-    const weather = appearanceOnly ? null : await prepareWeatherForSend();
-    if (!faveOps.length && !prefs && !weather && !ap) {
+    const weather = includeWeather ? prepareWeatherForSend : null;
+    if (!fullRestore && !faveOps.length && !prefs && !weather && !ap) {
       setBtStatus(transport.clp3Confirmed ? "linked" : "ready", t(transport.clp3Confirmed ? "status_linked" : "status_ready"));
-      showToast(t("car_in_sync"));
-      return;
+      return {ok:true,status:"noop"};
     }
+    const prefsV5 = !state.car.version || Number(String(state.car.version).split(".")[0]) >= 5;
     const result = await transport.syncChanges({
       faveOps,
       clearAllFaves: fullRestore,
       prefs,
+      prefsV5,
       appearance: ap,
       weather,
       onProgress: (done, total) => setBtStatus("sending", `${done}/${total}`)
@@ -1500,13 +1685,11 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
       setBtStatus("ready", t("status_ready"));
       if (ap && result.failedKind === "appearance" && result.status === "nack") {
         appearanceStatus = "Car rejected colours";
-      } else if (appearanceOnly) {
-        appearanceStatus = result.status === "busy" ? "Bluetooth is busy" : "No appearance reply";
       } else {
         showToast(t("appearance_sync_failed"));
       }
       if (appearanceStatus) showToast(t("ap_" + appearanceStatus));
-      return;
+      return result;
     }
 
     state.car.lastLinkAt = Date.now();
@@ -1515,8 +1698,11 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
     if (prefs && !prefs.learnHistory) {
       state.car.learnHistory = false;
       state.car.paceDetails = null;
+      state.car.intelligenceBytes = null;
+      state.car.coldByClass = null;
       state.car.insights = null;
       state.car.insightsSyncAt = 0;
+      adaptiveWeather?.disableHabitual();
     }
     if (ap) {
       const confirmed = { ...ap, revision: ap.revision + 1 };
@@ -1527,9 +1713,7 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
     if (faveOps.length || prefs || fullRestore) {
       state.car.snapshot = {
         prefs: prefs || state.car.snapshot?.prefs || normaliseCarPrefs(state.car.carPrefs),
-        favourites: prefsOnly
-          ? (state.car.snapshot?.favourites || [])
-          : state.savedPlaces.map(p => ({ name: p.name, lat: p.lat, lon: p.lon }))
+        favourites: syncedFavourites
       };
     }
     saveCarState(localStorage, state.car);
@@ -1537,12 +1721,12 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
     renderWeather();
     renderPlaces();
     renderCarTab();
-    showToast(t(appearanceOnly ? "ap_Colours applied" : "scanner_synced"));
     vibrate([12, 30, 12]);
+    return result;
   } catch {
     setBtStatus("ready", t("status_ready"));
-    if (appearanceOnly) appearanceStatus = "No appearance reply";
-    showToast(t(appearanceOnly ? "ap_No appearance reply" : "appearance_sync_failed"));
+    showToast(t("appearance_sync_failed"));
+    return {ok:false,status:"error"};
   } finally {
     if (ap) {
       appearanceSending = false;
@@ -1551,10 +1735,66 @@ async function pushPendingDelta({ prefsOnly = false, fullRestore = false, appear
   }
 }
 
+async function syncToCar({fullRestore = false, forceRoute = false} = {}) {
+  if (syncingToCar || adaptiveWeather?.busy || state.sending || transport?.busy || scanner?.active) {
+    showToast(weatherText("aw_busy"));
+    return;
+  }
+  if (!transport || !mediaSupported()) {
+    showToast(t("status_unsupported"));
+    return;
+  }
+  const route = fullRestore ? null : (forceRoute ? currentRoutePlan() : pendingRoute());
+  syncingToCar = true;
+  updateSendDock();
+  let sent = null, deferredComplete = false;
+  try {
+    const gps = weatherAllowed() && !state.forceLegacy && !fullRestore ? await ensureWeatherOriginGps() : null;
+    const settings = state.forceLegacy && route
+      ? {ok:true,status:"noop"}
+      : await pushPendingDelta({fullRestore, includeWeather:!route && !fullRestore});
+    if (!settings.ok || document.hidden) return;
+    const willSyncWeather = Boolean(!state.forceLegacy && !fullRestore && adaptiveWeather?.enabled && weatherAllowed());
+    if (route) {
+      sent = await sendRoute(route, { deferComplete: willSyncWeather });
+      if (!sent?.ok) return;
+      deferredComplete = willSyncWeather && sent.status === "ack";
+      rememberSyncedRoute(route);
+      scannedWeatherRoute = null;
+    }
+    const stops = route ? (route.stops ?? [route.coords]).map(({lat,lon})=>({lat,lon})) : null;
+    if (stops && gps) stops.unshift({lat:gps.lat,lon:gps.lon});
+    const forecasts = !state.forceLegacy && !fullRestore && (!sent || sent.status==="ack")
+      ? await adaptiveWeather?.sync(stops) : null;
+    if (deferredComplete) {
+      deferredComplete = false;
+      const sub = route.stops
+        ? `${route.stops.length} ${t("trip_heading")}`
+        : t("send_confirmed_rtt", { ms: sent.rttMs });
+      showSendComplete(t("send_confirmed"), sub);
+    }
+    if (forecasts?.ok === false) showToast(t("sync_forecast_unconfirmed"));
+    else if (!sent) showToast(t(settings.status==="noop" && forecasts?.status==="noop" ? "car_in_sync" : "scanner_synced"));
+  } finally {
+    if (deferredComplete) {
+      const btn = $("sendButton");
+      btn.classList.remove("sending");
+      $("sendIcon").innerHTML = ICONS.send;
+      $("sendProgressFill").style.width = "0%";
+      setBtStatus(transport?.clp3Confirmed ? "linked" : "ready", transport?.clp3Confirmed ? t("status_linked") : t("status_ready"));
+    }
+    syncingToCar = false;
+    updateSendDock();
+  }
+}
+
 /* ==================== Optical QR Connect & Sync Bundle Merge ==================== */
 function applyConnectQr(conn) {
   // A Connect QR carries no learning evidence. Invalidate details on a version change.
-  if (state.car.version !== conn.version) state.car.paceDetails = null;
+  if (state.car.version !== conn.version) {state.car.paceDetails = null;state.car.intelligenceBytes = null;state.car.coldByClass = null;}
+  state.car.stereoUpdates = false;
+  state.car.deltaUpdates = false;
+  state.car.updateVariant = null;
   state.car.version = conn.version;
   state.car.regionIso = conn.regionIso || state.car.regionIso;
   state.car.units = conn.units;
@@ -1571,6 +1811,15 @@ function applyConnectQr(conn) {
 }
 
 async function applySyncBundle(bundle) {
+  const localPreferences = state.car.carPrefs;
+  const pendingPreferenceKeys = getDelta().changedPrefKeys;
+  adaptiveWeather?.acceptCarPreference(bundle.weatherEnabled);
+  if (bundle.learnHistory===false) adaptiveWeather?.disableHabitual();
+  scannedWeatherRoute=adaptiveWeather?.enabled&&bundle.weatherRouteRegions?.length?{points:bundle.weatherRouteRegions,at:Date.now()}:null;
+  adaptiveWeather?.render();
+  state.car.stereoUpdates = bundle.stereoUpdates;
+  state.car.deltaUpdates = bundle.deltaUpdates;
+  state.car.updateVariant = bundle.updateVariant;
   state.car.version = bundle.version;
   state.car.regionIso = bundle.regionIso || state.car.regionIso;
   state.car.imperial = bundle.imperial;
@@ -1578,7 +1827,8 @@ async function applySyncBundle(bundle) {
   state.car.clockValid = bundle.clockValid;
   state.car.mapBbox = bundle.mapBbox;
   state.car.lastSyncAt = Date.now();
-  state.car.carPrefs = normaliseCarPrefs(bundle.prefs);
+  state.car.carPrefs = normaliseCarPrefs({...bundle.prefs,
+    ...Object.fromEntries(pendingPreferenceKeys.map(key=>[key,localPreferences[key]]))});
   if(bundle.appearance){
     const merged=mergeAppearance(state.car.appearance, state.car.appearanceBase, bundle.appearance, state.car.appearanceUnpairedEdit);
     state.car.appearance = merged.draft;
@@ -1596,6 +1846,8 @@ async function applySyncBundle(bundle) {
   // across a history clear, an opt-out, or an incomplete optional section.
   state.car.insights = bundle.learnHistory ? bundle.insights : null;
   state.car.paceDetails = bundle.learnHistory ? bundle.paceDetails : null;
+  state.car.intelligenceBytes = intelligenceSnapshot(bundle.intelligenceBytes, bundle.learnHistory, adaptiveWeather?.enabled === true && bundle.weatherEnabled === true);
+  state.car.coldByClass = bundle.learnHistory ? bundle.coldByClass : null;
   state.car.insightsSyncAt = Date.now();
   // An older firmware has no offset TLV: keep an already configured value.
   if (validDateOffset(bundle.dateOffsetDays)) state.car.dateOffsetDays = bundle.dateOffsetDays;
@@ -1623,10 +1875,11 @@ async function applySyncBundle(bundle) {
     }
   }
   // Load car's Active Trip onto the live itinerary rail!
-  if (bundle.activeTrip?.stops?.length) {
+  if (bundle.activeTrip?.stops?.length && !pendingRoute()) {
     state.tripStops = bundle.activeTrip.stops.map(s => ({ ...s }));
     state.passedStops.clear();
     persistTrip();
+    rememberSyncedRoute(currentRoutePlan());
     startGpsWatch();
   }
   // Auto-match app language if user hasn't explicitly overridden it
@@ -1634,6 +1887,7 @@ async function applySyncBundle(bundle) {
     const carLang = languageForIndex(bundle.prefs.language);
     await loadLanguage(carLang);
     applyTranslations();
+    adaptiveWeather?.render();
     guideController?.refresh();
   }
 
@@ -1715,12 +1969,12 @@ async function init() {
       renderAppearance();
       return true;
     },
-    send: () => pushPendingDelta({ appearanceOnly: true }),
-    scan: () => scanner.open({ triggerCarPill: true }),
+    scan: () => openCarScanner(),
     t
   });
   applyTheme();
   populateLanguageSelects();
+  populateTzOffsetSelect();
   setupOsShareCards();
 
   // Language init: explicit preference -> synced car language -> OS language
@@ -1732,9 +1986,25 @@ async function init() {
   // Core controllers
   transport = new ClioTransport({
     audioEl: $("txAudio"),
+    diagnostics: localDiagnostics,
     nextSeq: nextSequence,
     getLegacySeconds: () => state.legacySeconds,
-    getForceLegacy: () => state.forceLegacy
+    getForceLegacy: () => state.forceLegacy,
+    isWeatherAllowed: weatherAllowed,
+    reconcileWeatherPreference: io=>syncingToCar&&adaptiveWeather?.reconcilePreference(io)
+  });
+
+  adaptiveWeather = mountWeatherControls({
+    root: $("adaptiveWeatherPanel"), transport, storage: canStore ? localStorage : null,
+    onRender: updatePendingBadges,
+    getStops: () => {const stops=state.tripStops.length ? state.tripStops : [currentCoords()].filter(Boolean);const gps=freshWeatherGps();return gps?[gps,...stops]:stops;},
+    getScannedRegions:()=>scannedWeatherRoute&&Date.now()-scannedWeatherRoute.at<600000?scannedWeatherRoute.points:null,
+    getHabitualAreas: now=>habitualForecastAreas({saved:state.savedPlaces,recents:state.recentPlaces,
+      drives:buildDriveHistory(state.car).drives,offsetDays:state.car.dateOffsetDays,now}),
+    onHabitualOff:()=>{if(canStore)state.recentPlaces=forgetRecentRouteDays(localStorage);},
+    onPreference: enabled=>{if(!enabled){scannedWeatherRoute=null;stopLegacyWeather();state.car.intelligenceBytes=redactIntelligenceWeather(state.car.intelligenceBytes);saveCarState(localStorage,state.car);renderCarTab();}},
+    isOnlineAllowed: () => state.onlineEnabled,
+    isOtherBusy: () => state.sending || appearanceSending || scanner?.active || !mediaSupported()
   });
 
   miniMap = new ClioMiniMap($("miniMapCanvas"), {
@@ -1783,18 +2053,13 @@ async function init() {
   $("navSettings").addEventListener("click", () => switchTab("settings"));
   $("navGuide").addEventListener("click", () => switchTab("guide"));
   bindTabKeys("primaryTabs", ["navNavigate", "navPlaces", "navCar", "navSettings", "navGuide"]);
-  guideController = mountGuide({ search: $("guideSearch"), clear: $("guideClear"), chapters: $("guideChapters"), status: $("guideStatus"), t });
-  document.addEventListener("click", event => {
-    const link = event.target.closest?.("[data-guide]");
-    if (!link) return;
-    switchTab("guide"); guideController.open(link.dataset.guide);
-  });
+  guideController = mountGuide({ search: $("guideSearch"), clear: $("guideClear"), chapters: $("guideChapters"), t });
   bindTabKeys("settingsTabs", ["settingsTabCar", "settingsTabPhone"]);
   bindTabKeys("placesTabs", ["savedTabButton", "recentTabButton", "presetsTabButton"]);
 
   // Silent CLP3:H Ping on first tap after scanning Connect QR from native phone camera (auto-closes P_PAIR!)
   document.addEventListener("pointerdown", () => {
-    if (state.pendingConnectPing && !transport.busy) {
+    if (state.pendingConnectPing && !syncingToCar && !transport.busy && !adaptiveWeather?.busy) {
       state.pendingConnectPing = false;
       transport.ping().then(r => {
         if (r.ok) setBtStatus("linked", t("status_linked"));
@@ -1937,6 +2202,7 @@ async function init() {
       btn.appendChild(copy);
       btn.addEventListener("click", () => {
         state.tripStops = saveTrip(localStorage, d.stops);
+        markTripForSync();
         state.passedStops.clear();
         startGpsWatch();
         renderTrip();
@@ -1972,6 +2238,7 @@ async function init() {
         return;
       }
       state.tripStops = saveTrip(localStorage, parsed.stops);
+      markTripForSync();
       state.passedStops.clear();
       if (canStore) saveScenicDrive(localStorage, parsed);
       startGpsWatch();
@@ -2001,6 +2268,7 @@ async function init() {
   });
   $("clearTripButton").addEventListener("click", () => {
     state.tripStops = clearTrip(localStorage);
+    markTripForSync();
     state.passedStops.clear();
     renderTrip();
     syncMiniMap(false);
@@ -2009,20 +2277,24 @@ async function init() {
   // Action switch & Send dock
   $("routeNewButton").addEventListener("click", () => setSendAction("N"));
   $("addStopButton").addEventListener("click", () => setSendAction("S"));
-  $("sendButton").addEventListener("click", handleSend);
+  $("sendButton").addEventListener("click", () => syncToCar({ forceRoute: true }));
   $("cancelTripButton").addEventListener("click", () => transport.cancel());
   $("remoteCancelRouteBtn").addEventListener("click", async () => {
+    if (syncingToCar || adaptiveWeather?.busy) { showToast(weatherText("aw_busy")); return; }
+    scannedWeatherRoute=null;adaptiveWeather?.render();
     const res = await transport.sendControl("cancel");
     showToast(res.ok ? t("remote_cancel_route") : "No reply from car");
   });
   $("remoteSkipStopBtn").addEventListener("click", async () => {
+    if (syncingToCar || adaptiveWeather?.busy) { showToast(weatherText("aw_busy")); return; }
+    scannedWeatherRoute=null;adaptiveWeather?.render();
     const res = await transport.sendControl("skip");
     showToast(res.ok ? t("remote_skip_stop") : "No next stop");
   });
 
   // Places tab controls
-  $("syncPlacesToCarBtn").addEventListener("click", () => pushPendingDelta());
-  $("syncPlacesFromCarBtn").addEventListener("click", () => scanner.open({ triggerCarPill: true }));
+  $("syncPlacesToCarBtn").addEventListener("click", () => syncToCar());
+  $("syncPlacesFromCarBtn").addEventListener("click", () => openCarScanner());
   $("parkHereButton").addEventListener("click", async () => {
     try {
       const fix = await requestOneGpsFix();
@@ -2070,10 +2342,6 @@ async function init() {
   $("savedTabButton").addEventListener("click", () => { state.placesSubtab = "saved"; renderPlaces(); });
   $("presetsTabButton").addEventListener("click", () => { state.placesSubtab = "presets"; renderPlaces(); });
   $("recentTabButton").addEventListener("click", () => { state.placesSubtab = "recent"; renderPlaces(); });
-  $("viewRecentDrivesButton").addEventListener("click", () => {
-    state.placesSubtab = "recent";
-    switchTab("places");
-  });
   $("clearRecentsButton").addEventListener("click", () => {
     state.recentPlaces = clearRecents(localStorage);
     renderPlaces();
@@ -2083,19 +2351,27 @@ async function init() {
   $("settingsTabCar").addEventListener("click", () => switchSettingsScope("car"));
 
   // Head-unit settings bindings
-  $("prefBright").addEventListener("input", e => updateCarPref("bright", Number(e.target.value)));
+  $("prefDayBright").addEventListener("input", e => updateCarPref("dayBright", Number(e.target.value)));
+  $("prefNightBright").addEventListener("input", e => updateCarPref("nightBright", Number(e.target.value)));
+  $("prefDayContrast").addEventListener("input", e => updateCarPref("dayContrast", Number(e.target.value)));
+  $("prefNightContrast").addEventListener("input", e => updateCarPref("nightContrast", Number(e.target.value)));
   $("prefTheme").addEventListener("change", e => updateCarPref("theme", Number(e.target.value)));
   $("prefDayStart").addEventListener("change", e => updateCarPref("dayStart", timeInputToMins(e.target.value, 420)));
   $("prefNightStart").addEventListener("change", e => updateCarPref("nightStart", timeInputToMins(e.target.value, 1200)));
   $("prefUnits").addEventListener("change", e => { updateCarPref("units", Number(e.target.value)); renderTrip(); renderWeather(); });
   $("prefCameras").addEventListener("change", e => updateCarPref("cameras", Number(e.target.value)));
   $("prefNavChimes").addEventListener("change", e => updateCarPref("navChimes", Number(e.target.value)));
+  $("prefNavAutonomy").addEventListener("change", e => updateCarPref("navAutonomy", Number(e.target.value)));
   $("prefLanguage").addEventListener("change", e => updateCarPref("language", Number(e.target.value)));
+  $("prefTzOffset").addEventListener("change", e => updateCarPref("tzMin", Number(e.target.value)));
+  $("prefSleepTimeout").addEventListener("change", e => updateCarPref("sleepTimeout", Number(e.target.value)));
 
   const toggleBindings = [
-    ["prefAutozoom", "autozoom"], ["prefClockAuto", "clockAuto"], ["prefGpsHud", "gpsHud"],
+    ["prefClockAuto", "clockAuto"],
+    ["prefFastWake", "fastWake"],
     ["prefTopSwap", "topSwap"], ["prefBottomSwap", "bottomSwap"], ["prefLearnHistory", "learnHistory"],
     ["prefDestPred", "destPred"], ["prefDiversions", "diversions"],
+    ["prefNavAutoDest", "navAutoDest"], ["prefNavAutoTraffic", "navAutoTraffic"], ["prefNavAutoUsual", "navAutoUsual"],
     ["prefAutoSolar", "autoSolar"], ["prefAutoLights", "autoLights"],
     ["prefAvoidMotorways", "avoidMotorways"], ["prefAvoidTolls", "avoidTolls"],
     ["prefAvoidFerries", "avoidFerries"], ["prefLaneGuidance", "laneGuidance"],
@@ -2104,7 +2380,7 @@ async function init() {
   for (const [id, key] of toggleBindings) {
     $(id).addEventListener("click", () => updateCarPref(key, !state.car.carPrefs[key]));
   }
-  $("applyCarPrefsBtn").addEventListener("click", () => pushPendingDelta({ prefsOnly: true }));
+  $("applyCarPrefsBtn").addEventListener("click", () => syncToCar());
   $("resetCarPrefsBtn").addEventListener("click", () => {
     if (state.car.snapshot?.prefs) {
       state.car.carPrefs = normaliseCarPrefs(state.car.snapshot.prefs);
@@ -2112,7 +2388,7 @@ async function init() {
       renderCarTab();
     }
   });
-  $("restoreFullProfileBtn").addEventListener("click", () => pushPendingDelta({ fullRestore: true }));
+  $("restoreFullProfileBtn").addEventListener("click", () => syncToCar({fullRestore:true}));
 
   // App Preferences
   $("appThemeSelect").addEventListener("change", e => {
@@ -2127,6 +2403,7 @@ async function init() {
     remember("clp-app-lang", state.appLang);
     await loadLanguage(state.appLang);
     applyTranslations();
+    adaptiveWeather?.render();
     guideController?.refresh();
     renderTrip();
     renderPlaces();
@@ -2138,6 +2415,7 @@ async function init() {
 
   $("onlineFeaturesToggle").addEventListener("click", () => {
     state.onlineEnabled = !state.onlineEnabled;
+    if(!state.onlineEnabled){stopLegacyWeather();adaptiveWeather?.stop();}
     remember("clp-online-enabled", state.onlineEnabled ? "1" : "0");
     renderCarTab();
     refreshWeather().catch(() => {});
@@ -2216,11 +2494,14 @@ async function init() {
 
   // Pause GPS watch immediately when backgrounded to preserve phone battery
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopGpsWatch();
-    else startGpsWatch();
+    if (document.hidden) { stopGpsWatch(); adaptiveWeather?.stop(); stopLegacyWeather(); }
+    else {startGpsWatch();adaptiveWeather?.render();refreshWeather().catch(()=>{});}
   });
 
   // Initial renders & URL ingest
+  const plan=currentRoutePlan();
+  syncedTripKey=stored("clp-route-sync-key", plan?.stops ? plan.key : "");
+  if(stored("clp-route-sync-key", null)===null)remember("clp-route-sync-key",syncedTripKey);
   renderTrip();
   renderPlaces();
   renderCarTab();

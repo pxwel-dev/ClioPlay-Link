@@ -1,7 +1,7 @@
 /* Raw GPS epochs are the identity. A calendar offset is a reversible view.
  * Never sum phone receipts into the bounded authoritative car snapshot. */
-export const DATE_OFFSET_LIMIT = 20000;
-export const DAY_MS = 86400000;
+const DATE_OFFSET_LIMIT = 20000;
+const DAY_MS = 86400000;
 const EPOCH_2000 = Date.UTC(2000, 0, 1);
 const EPOCH_2100 = Date.UTC(2100, 0, 1);
 const finite = Number.isFinite;

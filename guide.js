@@ -56,13 +56,42 @@ function renderBody(parent, text) {
   }
 }
 
-export function mountGuide({ search, clear, chapters, status, t }) {
+// Only this bundled walkthrough can add media. Markdown remains text-only.
+function updateWalkthrough() {
+  const demo = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Watch Link update the Carminat (15 seconds)";
+  demo.appendChild(summary);
+  const image = document.createElement("img");
+  image.alt = "Link starts the transfer. The Carminat verifies the update and asks for OK before saving.";
+  image.width = 480;
+  image.height = 272;
+  image.style.maxWidth = "100%";
+  image.style.height = "auto";
+  demo.addEventListener("toggle", () => {
+    if (demo.open) {
+      image.src = "./demo/v500-bluetooth-update.gif";
+      demo.appendChild(image);
+    } else {
+      image.remove();
+      image.removeAttribute("src");
+    }
+  });
+  return demo;
+}
+
+export function mountGuide({ search, clear, chapters, t }) {
   const nodes = new Map();
+  const empty = document.createElement("p");
+  empty.className = "guide-note";
+  empty.hidden = true;
+  chapters.appendChild(empty);
   function render() {
     const visible = searchGuide(search.value);
     const ids = new Set(visible.map(c => c.id));
     for (const [id, node] of nodes) node.hidden = !ids.has(id);
-    status.textContent = visible.length ? `${t("guide_results", { n: visible.length })} · ${GUIDE_SOURCE}` : t("guide_no_results");
+    empty.textContent = visible.length ? "" : t("guide_no_results");
+    empty.hidden = visible.length > 0;
   }
   for (const c of GUIDE_CHAPTERS) {
     const details = document.createElement("details"); details.className = "guide-chapter"; details.id = `guide-${c.id}`;
@@ -73,6 +102,7 @@ export function mountGuide({ search, clear, chapters, status, t }) {
       if (!details.open || details.querySelector(".guide-body")) return;
       const body = document.createElement("div"); body.className = "guide-body";
       renderBody(body, c.body);
+      if (c.id === "updates") body.querySelector("h3").after(updateWalkthrough());
       const source = document.createElement("a"); source.href = c.source; source.target = "_blank"; source.rel = "noopener noreferrer";
       source.textContent = "Source documentation (online)"; body.appendChild(source); details.appendChild(body);
     });
@@ -81,9 +111,5 @@ export function mountGuide({ search, clear, chapters, status, t }) {
   search.addEventListener("input", render);
   clear.addEventListener("click", () => { search.value = ""; render(); search.focus(); });
   render();
-  return { open(id) {
-    const node = nodes.get(id); if (!node) return false;
-    search.value = ""; render(); node.open = true;
-    node.querySelector("summary").focus(); node.scrollIntoView({ block: "start" }); return true;
-  }, refresh: render };
+  return { refresh: render };
 }

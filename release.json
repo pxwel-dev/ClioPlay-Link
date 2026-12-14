@@ -1,15 +1,16 @@
 {
-  "version": "4.5.3",
-  "title": "Settings & HUD usability",
+  "version": "5.0.0",
+  "title": "Intelligent Navigation 2.0 & Adaptive Weather",
   "features": [
-    "Contextual control hints throughout Carminat Settings explain OK and left/right actions.",
-    "Consistent OK controls for switches and options; quick shortcuts for GPS rollover, sleep timeout presets, contrast resets, clock modes and custom schedules.",
-    "The standard GPS date correction now displays +1024 weeks; existing corrections remain saved.",
-    "BT CTRL notifications appear below the playback controls without interrupting the artist line or music progress bar.",
-    "ClioPlay Link: Places → Recent combines recent drives and saved trip receipts in one chronological list, alongside recent routes. Car remains focused on driving analytics.",
-    "Updated all 18 interface languages and refreshed demo GIFs.",
-    "Software-only update retains compatible maps, settings, saved places, themes, Bluetooth pairings and learned driving history."
+    "Intelligent Navigation 2.0: unified hierarchical road-class and duration learning, GPS dropout trajectory recovery (G2C/G8e), live journey adaptation (J2), and weather-conditioned pace learning (A7).",
+    "Active personalised ETA+ on the Carminat HUD and Maps → Trip drawer when route coverage qualifies, plus reliable three-option route previews across single-region and cross-region trips.",
+    "Adaptive and Habitual weather in Link → Settings → Car → Weather: expandable Carminat Weather Panel (126/88/50 px vehicle forecast, +1h/+3h/+6h lookahead, wind/visibility tray), clock rim tints and ~°C fallback.",
+    "Unified remote and console controls: Left Soft toggles BT CTRL, Right Soft toggles Weather / GPS (Up switches view, Down resizes & saves per widget without collapsing under lanes), persistent ETA+ pill, OK reviews invitations.",
+    "Link → Settings → Car mirrors Carminat Display calibration (Day/Night brightness & contrast), all four Camera alert modes, Clock offset, Fast wake, Sleep timeout and all seven Intelligent Navigation controls.",
+    "Link Driving Insights uses clean per-road cards with confidence and weather impact (including Cold ≤3°C via QR TLV 0x0f), and Places → Recent merges recent routes and completed drives into one list.",
+    "Navigate keeps the Sync to Car button available after sending so you can resend a destination or itinerary whenever needed, and Carminat MENU shows a clean ClioPlay 5.0.0 footer.",
+    "Install by SD first to keep compatible maps, settings, saved places, themes, pairings and driving history. For future compatible updates, start in Link → Car → Update over Bluetooth and confirm on the Carminat."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v4.5.3",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }

@@ -1,3 +1,4 @@
+import { decodeIntelligence, intelligenceSnapshot } from "./intelligence.js";
 import { decodePaceDetails } from "./pace.js";
 import { unpackAppearance } from "./appearance.js";
 import { crc16CcittBytes, unpackCarPrefs, diffCarPrefs, normaliseCarPrefs } from "./protocol.js";
@@ -7,7 +8,7 @@ import { validDateOffset } from "./drive-insights.js";
 const TEXT_DECODER = new TextDecoder("utf-8", { fatal: false });
 const EPOCH_2000_MS = Date.UTC(2000, 0, 1, 0, 0, 0);
 
-export function b64UrlDecode(str) {
+function b64UrlDecode(str) {
   if (typeof str !== "string" || !str.length) return new Uint8Array(0);
   const clean = str.replace(/-/g, "+").replace(/_/g, "/");
   const pad = clean.length % 4 ? "=".repeat(4 - (clean.length % 4)) : "";
@@ -145,9 +146,17 @@ export function decodeSyncBundle(bytes) {
   const prefs = unpackCarPrefs(bytes.subarray(17, 29), bytes[4] >= 4);
   if (!prefs) return null;
 
+  let seenWeatherPreference = false, seenNavPrefs = false, seenHabitual = false, seenWeatherInventory = false;
   const out = {
+    weatherRouteRegions: null,
+    weatherInventory: null,
+    habitualWeather: null,
+    weatherEnabled: null,
     version,
     regionIso,
+    deltaUpdates: Boolean(flags & 64),
+    stereoUpdates: Boolean(flags & 128),
+    updateVariant: flags & 16 ? Number(Boolean(flags & 32)) : null,
     mapOk: Boolean(flags & 1),
     imperial: Boolean(flags & 2),
     learnHistory: Boolean(flags & 4),
@@ -159,6 +168,8 @@ export function decodeSyncBundle(bytes) {
     recents: [],
     insights: null,
     paceDetails: null,
+    intelligenceBytes: null,
+    coldByClass: null,
     lastTrip: null,
     dateOffsetDays: null,
     appearance: null
@@ -166,7 +177,7 @@ export function decodeSyncBundle(bytes) {
 
   let pos = 29;
   let journeySerials = [];
-  let seenPace = false;
+  let seenPace = false, seenIntelligence = false, seenCold = false;
   while (pos + 3 <= payloadEnd) {
     const tag = bytes[pos];
     const blen = view.getUint16(pos + 1, true);
@@ -175,7 +186,71 @@ export function decodeSyncBundle(bytes) {
     const sec = bytes.subarray(pos, pos + blen);
     const sv = new DataView(sec.buffer, sec.byteOffset, sec.byteLength);
 
-    if (tag === 0x01 && blen >= 1) {
+    if (tag === 0x0a) {
+      if(seenWeatherPreference)return null;
+      seenWeatherPreference=true;
+      if(blen===2&&sec[0]===1&&sec[1]<=1)out.weatherEnabled=!!sec[1];
+    } else if (tag === 0x0e) {
+      if(seenNavPrefs)return null;
+      seenNavPrefs=true;
+      if((blen===2||blen===8)&&sec[0]===1&&(sec[1]&3)<=2){
+        out.prefs.navAutonomy = sec[1] & 3;
+        out.prefs.navAutoDest = Boolean(sec[1] & 4);
+        out.prefs.navAutoTraffic = Boolean(sec[1] & 8);
+        out.prefs.navAutoUsual = Boolean(sec[1] & 16);
+        if (blen === 8) {
+          const st = sec[6] | (sec[7] << 8);
+          if (sec[2] >= 10 && sec[2] <= 100 && sec[3] >= 10 && sec[3] <= 100 &&
+              sec[4] <= 100 && sec[5] <= 100 && st >= 15 && st <= 10080) {
+            out.prefs.fastWake = Boolean(sec[1] & 32);
+            out.prefs.bright = sec[2];
+            out.prefs.dayBright = sec[2];
+            out.prefs.nightBright = sec[3];
+            out.prefs.dayContrast = sec[4];
+            out.prefs.nightContrast = sec[5];
+            out.prefs.sleepTimeout = st;
+          }
+        }
+      }
+    } else if (tag === 0x0f) {
+      if (seenCold) { out.coldByClass = null; }
+      else {
+        seenCold = true;
+        if (blen === 25 && sec[0] === 1) {
+          const rows = [];
+          let valid = true, any = false;
+          for (let i = 0; i < 8; i++) {
+            const count = sec[1 + i * 3];
+            const ratioQ8 = sv.getUint16(2 + i * 3, true);
+            if (ratioQ8 !== 0 && (ratioQ8 < 128 || ratioQ8 > 640)) { valid = false; break; }
+            if (count >= 3 && ratioQ8 >= 128 && ratioQ8 <= 640) any = true;
+            rows.push({ count, ratioQ8 });
+          }
+          if (valid && any) out.coldByClass = rows;
+        }
+      }
+    } else if(tag===0x0d){
+      if(seenWeatherInventory)return null;seenWeatherInventory=true;
+      if(blen===12&&sec[0]===1&&[0,2,3].includes(sec[1])&&sec[2]<16&&sec[3]+sec[4]<=16&&sec[4]<=8&&sec[5]<=sec[3]&&sec[6]<=sec[4]&&(sec[7]<=100||sec[7]===255)){
+        const newest=sv.getUint16(8,true),oldest=sv.getUint16(10,true),ready=!!(sec[2]&1),clock=!!(sec[2]&2),habitual=!!(sec[2]&8);
+        if(ready===(sec[1]!==0)&&(ready||sec[3]+sec[4]===0)&&(habitual||sec[4]===0)&&(sec[1]===3||sec[4]===0)&&(clock||sec[5]+sec[6]===0)&&((newest===65535&&oldest===65535&&sec[5]+sec[6]===0)||(newest<=oldest&&oldest<65535&&sec[5]+sec[6]>0)))out.weatherInventory={format:sec[1],ready,clock,activeRoute:!!(sec[2]&4),habitual,dynamic:sec[3],habits:sec[4],freshDynamic:sec[5],freshHabitual:sec[6],coverage:sec[7]===255?null:sec[7],newestMinutes:newest===65535?null:newest,oldestMinutes:oldest===65535?null:oldest};
+      }
+    } else if(tag===0x0c){
+      if(seenHabitual)return null;seenHabitual=true;
+      if(blen<6||sec[0]!==1||sec[5]>8||blen!==6+4*sec[5])return null;
+      const epoch=sv.getUint32(1,true);if(!epoch||epoch>2147483647)return null;
+      const cells=Array.from({length:sec[5]},(_,i)=>[sv.getInt16(6+i*4,true),sv.getInt16(8+i*4,true)]);
+      if(!cells.every(([lat,lon],i)=>Math.abs(lat)<=9000&&lon>=-18000&&lon<18000&&(!i||lat>cells[i-1][0]||lat===cells[i-1][0]&&lon>cells[i-1][1])))return null;
+      out.habitualWeather={epoch,points:cells.map(([lat,lon])=>[lat/100,lon/100])};
+    } else if (tag === 0x09) {
+      if (out.weatherRouteRegions) return null;
+      const n=sec[1];
+      if(blen>=2&&sec[0]===1&&n>=1&&n<=16&&blen===2+n*4){
+        const cells=Array.from({length:n},(_,i)=>[sv.getInt16(2+i*4,true),sv.getInt16(4+i*4,true)]);
+        if(cells.every(([lat,lon],i)=>Math.abs(lat)<=9000&&lon>=-18000&&lon<18000&&(!i||lat>cells[i-1][0]||lat===cells[i-1][0]&&lon>cells[i-1][1])))
+          out.weatherRouteRegions=cells.map(([lat,lon])=>[lat/100,lon/100]);
+      }
+    } else if (tag === 0x01 && blen >= 1) {
       const cnt = sec[0];
       let p = 1;
       for (let i = 0; i < cnt && p + 9 <= blen; i++) {
@@ -295,6 +370,9 @@ export function decodeSyncBundle(bytes) {
         learnedRoads, learnedParking, learnedStops, learnedHazards,
         topPlaces, hazards, recentDrives
       };
+    } else if (tag === 0x0b) {
+      out.intelligenceBytes = !seenIntelligence && decodeIntelligence(sec) ? Array.from(sec) : null;
+      seenIntelligence = true;
     } else if (tag === 0x08) {
       // Optional, all-or-nothing; repeated or unsupported data is unavailable.
       out.paceDetails = seenPace ? null : decodePaceDetails(sec);
@@ -339,6 +417,10 @@ export function decodeSyncBundle(bytes) {
     pos += blen;
   }
   if (!out.learnHistory) out.paceDetails = null;
+  if(!out.learnHistory||out.weatherEnabled!==true)out.habitualWeather=null;
+  if(out.weatherEnabled!==true)out.weatherInventory=null;
+  out.intelligenceBytes = intelligenceSnapshot(out.intelligenceBytes, out.learnHistory, out.weatherEnabled === true);
+  if (!out.learnHistory) out.coldByClass = null;
   if (out.insights) out.insights.recentDrives.forEach((d, i) => {
     d.journeySerial = journeySerials[i] || 0;
   });

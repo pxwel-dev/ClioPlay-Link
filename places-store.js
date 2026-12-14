@@ -1,15 +1,17 @@
+import { intelligenceSnapshot } from "./intelligence.js";
 import { validAppearance, normaliseThemeLibrary } from "./appearance.js";
 import { validCoords, sanitiseAvrcpName } from "./parser.js";
 import { DEFAULT_CAR_PREFS, normaliseCarPrefs } from "./protocol.js";
 
 export const RECENT_KEY = "clp-recent-sends";
 export const SAVED_KEY = "clp-saved-places";
-export const PRESETS_KEY = "clp-trip-presets";
+const PRESETS_KEY = "clp-trip-presets";
 export const CAR_STATE_KEY = "clp-car-state";
 export const RECENT_MAX = 10;
 export const SAVED_MAX = 25; // Matches ClioPlay clio040.c FAVE_MAX
-export const PRESETS_MAX = 12;
+const PRESETS_MAX = 12;
 const SAME_PLACE_DEG = 0.00008;
+const DAY_MS = 86400000;
 
 export function samePlace(a, b) {
   return Boolean(a && b) &&
@@ -54,6 +56,10 @@ export function loadPlaces(storage, key, limit) {
     for (const item of parsed) {
       const clean = normaliseEntry(item);
       if (!clean || out.some(existing => samePlace(existing, clean))) continue;
+      if (key === RECENT_KEY && Array.isArray(item.routeDays)) {
+        const days = item.routeDays.slice(0, 3).filter(day => Number.isSafeInteger(day) && day >= 0);
+        if (days.length) clean.routeDays = days;
+      }
       out.push(clean);
       if (out.length >= limit) break;
     }
@@ -68,15 +74,26 @@ function writePlaces(storage, key, list) {
   try { storage.setItem(key, JSON.stringify(list)); } catch { }
 }
 
-export function recordRecent(storage, place, now = Date.now()) {
+export function recordRecent(storage, place, now = Date.now(), countRoutine = false) {
   const clean = normaliseEntry({ ...place, at: now });
   if (!clean) return loadPlaces(storage, RECENT_KEY, RECENT_MAX);
   delete clean.role;
-  const current = loadPlaces(storage, RECENT_KEY, RECENT_MAX)
-    .filter(item => !samePlace(item, clean));
-  const next = [clean, ...current].slice(0, RECENT_MAX);
+  const current = loadPlaces(storage, RECENT_KEY, RECENT_MAX);
+  const previous = current.find(item => samePlace(item, clean));
+  const today = Math.floor(now / DAY_MS);
+  const days = previous?.routeDays?.filter(day => day <= today && day > today - 30) ?? [];
+  if (countRoutine && clean.action === "N") days.push(today);
+  if (days.length) clean.routeDays = [...new Set(days)].sort((a,b) => b-a).slice(0, 3);
+  const next = [clean, ...current.filter(item => item !== previous)].slice(0, RECENT_MAX);
   writePlaces(storage, RECENT_KEY, next);
   return next;
+}
+
+export function forgetRecentRouteDays(storage) {
+  const rows = loadPlaces(storage, RECENT_KEY, RECENT_MAX);
+  for (const row of rows) delete row.routeDays;
+  writePlaces(storage, RECENT_KEY, rows);
+  return rows;
 }
 
 export function clearRecents(storage) {
@@ -215,6 +232,8 @@ export function defaultCarState() {
     snapshot: null, // { prefs, favourites: [{name,lat,lon}] }
     insights: null,
     paceDetails: null,
+    intelligenceBytes: null,
+    coldByClass: null,
     insightsSyncAt: 0,
     dateOffsetDays: 0,
     tripLog: [],
@@ -230,9 +249,16 @@ export function loadCarState(storage) {
     if (!raw) return base;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return base;
+    const intelligenceBytes = intelligenceSnapshot(parsed.intelligenceBytes, parsed.learnHistory !== false, storage.getItem("clp-adaptive-weather-optin") !== "0");
+    const coldByClass = parsed.learnHistory !== false && Array.isArray(parsed.coldByClass) && parsed.coldByClass.length === 8 ? parsed.coldByClass : null;
+    if (JSON.stringify(parsed.intelligenceBytes ?? null) !== JSON.stringify(intelligenceBytes)) {
+      try { storage.setItem(CAR_STATE_KEY, JSON.stringify({...parsed,intelligenceBytes,coldByClass})); } catch {}
+    }
     return {
       ...base,
       ...parsed,
+      intelligenceBytes,
+      coldByClass,
       carPrefs: normaliseCarPrefs(parsed.carPrefs || base.carPrefs),
       appearanceLibrary: normaliseThemeLibrary(parsed.appearanceLibrary, parsed.appearanceCustom),
       snapshot: parsed.snapshot && typeof parsed.snapshot === "object"
@@ -251,7 +277,11 @@ export function loadCarState(storage) {
 
 export function saveCarState(storage, state) {
   if (!storage) return state;
-  try { storage.setItem(CAR_STATE_KEY, JSON.stringify(state)); } catch { }
+  try {
+    const intelligenceBytes=intelligenceSnapshot(state.intelligenceBytes,state.learnHistory,storage.getItem("clp-adaptive-weather-optin")!=="0");
+    const coldByClass = state.learnHistory !== false && Array.isArray(state.coldByClass) && state.coldByClass.length === 8 ? state.coldByClass : null;
+    storage.setItem(CAR_STATE_KEY, JSON.stringify({...state,intelligenceBytes,coldByClass}));
+  } catch { }
   return state;
 }
 

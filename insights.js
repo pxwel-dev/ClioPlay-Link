@@ -1,4 +1,4 @@
-import { PACE_GROUPS, paceDisplay } from "./pace.js";
+import { decodeIntelligence } from "./intelligence.js";
 import { formatDistance, formatDuration } from "./protocol.js";
 import { correctedDriveTime, correctedWeekCounts } from "./drive-insights.js";
 
@@ -102,110 +102,290 @@ export function renderRecentDrives(container, history, { imperial = false, dateO
 
 }
 
-export function renderInsights(container, insights, { imperial = false, dateOffsetDays = 0, paceDetails = null, insightsSyncAt = 0, learnHistory = true, t, onPickPoint } = {}) {
+const Q20 = 1048576;
+const Q12 = 4096;
+const PACE_GROUPS = [
+  ["pace_motorway", "motorway", [1]],
+  ["pace_aroad", "aRoad", [2, 3]],
+  ["pace_broad", "bRoad", [4, 5]],
+  ["pace_local", "local", [6, 7]]
+];
+
+function groupPaceFromIntelligence(rows, ids) {
+  if (!Array.isArray(rows)) return 0;
+  let weightedRaw = 0, weightSum = 0;
+  for (const id of ids) {
+    const row = rows[id];
+    if (!row || !row.journeys || !row.raw) continue;
+    const w = Math.min(row.journeys, 64);
+    weightedRaw += row.raw * w;
+    weightSum += w;
+  }
+  if (!weightSum) return 0;
+  return Math.max(50, Math.min(200, Math.round((Q20 * 100) / (weightedRaw / weightSum))));
+}
+
+function groupConfidenceFromIntelligence(rows, ids) {
+  if (!Array.isArray(rows)) return null;
+  let maxJourneys = 0;
+  for (const id of ids) {
+    const row = rows[id];
+    if (row && row.journeys > maxJourneys) maxJourneys = row.journeys;
+  }
+  if (!maxJourneys) return null;
+  return {
+    pct: Math.round((Math.min(maxJourneys, 32) / 32) * 100),
+    drives: maxJourneys
+  };
+}
+
+function groupMostImpactfulWeather(rows, ids, coldByClass = null, includeWeatherBins = true) {
+  let best = null;
+  if (includeWeatherBins && Array.isArray(rows)) {
+    for (const [binIdx, key] of [[1, "di_reduced"], [2, "di_adverse"]]) {
+      let weightedFactor = 0, weightSum = 0;
+      for (const id of ids) {
+        const bin = rows[id]?.bins?.[binIdx];
+        if (!bin || !bin.factor || bin.support < 3) continue;
+        const w = Math.min(bin.support, 32);
+        weightedFactor += bin.factor * w;
+        weightSum += w;
+      }
+      if (!weightSum) continue;
+      const pct = Math.max(50, Math.min(200, Math.round((Q12 * 100) / (weightedFactor / weightSum))));
+      const delta = pct - 100;
+      const impact = Math.abs(delta);
+      if (!best || impact > best.impact || (impact === best.impact && binIdx > best.binIdx)) {
+        best = { binIdx, key, pct, delta, impact };
+      }
+    }
+  }
+  if (Array.isArray(coldByClass)) {
+    let coldSum = 0, coldTot = 0;
+    for (const id of ids) {
+      const c = coldByClass[id];
+      if (!c || c.count < 3 || !c.ratioQ8 || c.ratioQ8 < 128 || c.ratioQ8 > 640) continue;
+      const w = Math.min(c.count, 32);
+      coldSum += c.ratioQ8 * w;
+      coldTot += w;
+    }
+    if (coldTot > 0) {
+      const pct = Math.max(50, Math.min(200, Math.round((256 * 100) / (coldSum / coldTot))));
+      const delta = pct - 100;
+      const impact = Math.abs(delta);
+      if (!best || impact > best.impact) {
+        best = { binIdx: 3, key: "di_cold", pct, delta, impact };
+      }
+    }
+  }
+  return best;
+}
+
+export function renderInsights(container, insights, { imperial = false, dateOffsetDays = 0, intelligenceBytes = null, coldByClass = null, learnHistory = true, t, onPickPoint } = {}) {
   if (!container) return;
-  if (!Array.isArray(paceDetails?.rows) || paceDetails.rows.length !== 8 ||
-      !paceDetails.rows.every((row, id) => row?.id === id)) paceDetails = null;
-  const hasInsights = Boolean(insights && insights.journeyCount);
-  if (!hasInsights) {
-    container.replaceChildren();
+  container.replaceChildren();
+
+  const intelligence = learnHistory ? decodeIntelligence(intelligenceBytes) : null;
+  const coldRows = learnHistory && Array.isArray(coldByClass) ? coldByClass : null;
+  const hasJourneys = Boolean(insights?.journeyCount);
+
+  const paceItems = learnHistory ? PACE_GROUPS.map(([labelKey, legacyKey, ids]) => {
+    const v5Pct = groupPaceFromIntelligence(intelligence?.rows, ids);
+    const legacyPct = insights?.clsPace?.[legacyKey] || 0;
+    const pct = v5Pct || (legacyPct >= 50 && legacyPct <= 200 ? legacyPct : 0);
+    const confidence = groupConfidenceFromIntelligence(intelligence?.rows, ids);
+    const weatherEnabled = Boolean(intelligence?.weather);
+    const topWeather = groupMostImpactfulWeather(intelligence?.rows, ids, coldRows, weatherEnabled);
+    return { label: t(labelKey), pct, confidence, topWeather, weatherEnabled };
+  }).filter(p => p.pct > 0) : [];
+
+  if (!hasJourneys && !paceItems.length) {
     const empty = document.createElement("div");
     empty.className = "insights-empty";
     empty.textContent = t("insights_empty");
     container.appendChild(empty);
-    if (learnHistory && paceDetails) container.appendChild(renderPaceDetails(paceDetails, insightsSyncAt, t));
-    else if (learnHistory && insights) container.appendChild(renderLegacyPace(insights, t));
     return;
   }
 
-  container.replaceChildren();
-
   // 1. Odometer Glass Grid (4 headline KPI tiles at top)
-  if (hasInsights) {
+  if (hasJourneys) {
     const kpiGrid = document.createElement("div");
     kpiGrid.className = "kpi-grid";
     const kpis = [
-      { label: t("insights_total_dist"), value: formatDistance(insights.totalDistM, imperial) },
-      { label: t("insights_drives"), value: String(insights.journeyCount) },
-      { label: t("insights_time_driven"), value: formatDuration(insights.totalDurS) },
-      { label: t("insights_longest"), value: formatDistance(insights.longestDistM, imperial) }
+      [t("insights_total_dist"), formatDistance(insights.totalDistM, imperial)],
+      [t("insights_drives"), String(insights.journeyCount)],
+      [t("insights_time_driven"), formatDuration(insights.totalDurS)],
+      [t("insights_longest"), formatDistance(insights.longestDistM, imperial)]
     ];
-    for (const k of kpis) {
+    for (const [label, value] of kpis) {
       const card = document.createElement("div");
       card.className = "kpi-tile";
-      const v = document.createElement("strong");
-      v.textContent = k.value;
-      const l = document.createElement("small");
-      l.textContent = k.label;
-      card.append(v, l);
+      const number = document.createElement("strong");
+      number.textContent = value;
+      const caption = document.createElement("small");
+      caption.textContent = label;
+      card.append(number, caption);
       kpiGrid.appendChild(card);
     }
     container.appendChild(kpiGrid);
   }
 
-
   // 3. Weekly & 24h Driving Rhythm Bars
-  const rhythmWrap = document.createElement("div");
-  rhythmWrap.className = "rhythm-grid";
+  if (hasJourneys) {
+    const rhythmWrap = document.createElement("div");
+    rhythmWrap.className = "rhythm-grid";
 
-  const dayBox = document.createElement("div");
-  dayBox.className = "rhythm-card";
-  const dayTitle = document.createElement("span");
-  dayTitle.className = "rhythm-title";
-  dayTitle.textContent = t("insights_rhythm_week");
-  const dayBars = document.createElement("div");
-  dayBars.className = "bar-chart days";
-  const dayLabels = [
-    t("day_mon"), t("day_tue"), t("day_wed"), t("day_thu"),
-    t("day_fri"), t("day_sat"), t("day_sun")
-  ];
-  const dayCounts = correctedWeekCounts(insights.dayCounts, dateOffsetDays);
-  const maxDay = Math.max(1, ...dayCounts);
-  for (let i = 0; i < 7; i++) {
-    const val = dayCounts[i];
-    const col = document.createElement("div");
-    col.className = "bar-col";
-    const fill = document.createElement("span");
-    fill.className = "bar-fill";
-    fill.style.height = `${Math.max(8, Math.round((val / maxDay) * 100))}%`;
-    fill.title = `${dayLabels[i]}: ${val}`;
-    const lbl = document.createElement("small");
-    lbl.textContent = dayLabels[i];
-    col.append(fill, lbl);
-    dayBars.appendChild(col);
-  }
-  dayBox.append(dayTitle, dayBars);
+    const dayBox = document.createElement("div");
+    dayBox.className = "rhythm-card";
+    const dayTitle = document.createElement("span");
+    dayTitle.className = "rhythm-title";
+    dayTitle.textContent = t("insights_rhythm_week");
+    const dayBars = document.createElement("div");
+    dayBars.className = "bar-chart days";
+    const dayLabels = [
+      t("day_mon"), t("day_tue"), t("day_wed"), t("day_thu"),
+      t("day_fri"), t("day_sat"), t("day_sun")
+    ];
+    const dayCounts = correctedWeekCounts(insights.dayCounts, dateOffsetDays);
+    const maxDay = Math.max(1, ...dayCounts);
+    for (let i = 0; i < 7; i++) {
+      const val = dayCounts[i];
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      const fill = document.createElement("span");
+      fill.className = "bar-fill";
+      fill.style.height = `${Math.max(8, Math.round((val / maxDay) * 100))}%`;
+      fill.title = `${dayLabels[i]}: ${val}`;
+      const lbl = document.createElement("small");
+      lbl.textContent = dayLabels[i];
+      col.append(fill, lbl);
+      dayBars.appendChild(col);
+    }
+    dayBox.append(dayTitle, dayBars);
 
-  const hourBox = document.createElement("div");
-  hourBox.className = "rhythm-card";
-  const hourTitle = document.createElement("span");
-  hourTitle.className = "rhythm-title";
-  hourTitle.textContent = t("insights_rhythm_day");
-  const hourBars = document.createElement("div");
-  hourBars.className = "bar-chart hours";
-  const maxHour = Math.max(1, ...(insights.hour2Counts || [0]));
-  for (let i = 0; i < 12; i++) {
-    const val = insights.hour2Counts?.[i] || 0;
-    const col = document.createElement("div");
-    col.className = "bar-col";
-    const fill = document.createElement("span");
-    fill.className = "bar-fill accent";
-    fill.style.height = `${Math.max(8, Math.round((val / maxHour) * 100))}%`;
-    const lbl = document.createElement("small");
-    lbl.textContent = i % 3 === 0 ? String(i * 2).padStart(2, "0") : "";
-    col.append(fill, lbl);
-    hourBars.appendChild(col);
+    const hourBox = document.createElement("div");
+    hourBox.className = "rhythm-card";
+    const hourTitle = document.createElement("span");
+    hourTitle.className = "rhythm-title";
+    hourTitle.textContent = t("insights_rhythm_day");
+    const hourBars = document.createElement("div");
+    hourBars.className = "bar-chart hours";
+    const maxHour = Math.max(1, ...(insights.hour2Counts || [0]));
+    for (let i = 0; i < 12; i++) {
+      const val = insights.hour2Counts?.[i] || 0;
+      const col = document.createElement("div");
+      col.className = "bar-col";
+      const fill = document.createElement("span");
+      fill.className = "bar-fill accent";
+      fill.style.height = `${Math.max(8, Math.round((val / maxHour) * 100))}%`;
+      const lbl = document.createElement("small");
+      lbl.textContent = i % 3 === 0 ? String(i * 2).padStart(2, "0") : "";
+      col.append(fill, lbl);
+      hourBars.appendChild(col);
+    }
+    hourBox.append(hourTitle, hourBars);
+    rhythmWrap.append(dayBox, hourBox);
+    container.appendChild(rhythmWrap);
   }
-  hourBox.append(hourTitle, hourBars);
-  rhythmWrap.append(dayBox, hourBox);
-  container.appendChild(rhythmWrap);
 
-  // 4. Learned Road-Class & Cold-Weather Pace Profile
-  if (learnHistory && paceDetails) {
-    container.appendChild(renderPaceDetails(paceDetails, insightsSyncAt, t));
-  } else if (learnHistory) {
-    container.appendChild(renderLegacyPace(insights, t));
+  // 3. Learned Road-Class Pace Profile (expandable rows for confidence + weather impact)
+  if (paceItems.length) {
+    const paceCard = document.createElement("div");
+    paceCard.className = "insight-block";
+    const head = document.createElement("h4");
+    head.textContent = t("insights_pace_title");
+    paceCard.appendChild(head);
+    const list = document.createElement("div");
+    list.className = "pace-list";
+    for (const p of paceItems) {
+      const delta = p.pct - 100;
+      const name = document.createElement("span");
+      name.textContent = p.label;
+      const track = document.createElement("div");
+      track.className = "pace-track";
+      const bar = document.createElement("span");
+      bar.className = `pace-bar${delta >= 0 ? " fast" : " calm"}`;
+      bar.style.width = `${Math.max(15, Math.min(100, Math.round(p.pct - 50)))}%`;
+      track.appendChild(bar);
+      const val = document.createElement("strong");
+      val.textContent = delta === 0 ? "100%" : `${delta > 0 ? "+" : ""}${delta}%`;
+
+      if (!p.confidence && !p.topWeather) {
+        const item = document.createElement("div");
+        item.className = "pace-item";
+        const row = document.createElement("div");
+        row.className = "pace-row";
+        row.append(name, track, val);
+        item.appendChild(row);
+        list.appendChild(item);
+        continue;
+      }
+
+      const item = document.createElement("div");
+      item.className = "pace-item";
+      const rowBtn = document.createElement("button");
+      rowBtn.type = "button";
+      rowBtn.className = "pace-row pace-row-toggle";
+      rowBtn.setAttribute("aria-expanded", "false");
+      const chev = document.createElement("span");
+      chev.className = "pace-chevron";
+      chev.setAttribute("aria-hidden", "true");
+      chev.textContent = "›";
+      rowBtn.append(name, track, val, chev);
+
+      const panel = document.createElement("div");
+      panel.className = "pace-expand";
+      panel.hidden = true;
+
+      if (p.confidence) {
+        const confRow = document.createElement("div");
+        confRow.className = "pace-conf-row";
+        const confLbl = document.createElement("span");
+        confLbl.className = "pace-conf-label";
+        confLbl.textContent = t("pace_confidence");
+        const confTrack = document.createElement("div");
+        confTrack.className = "pace-conf-track";
+        const confFill = document.createElement("span");
+        confFill.className = "pace-conf-fill";
+        confFill.style.width = `${Math.max(4, p.confidence.pct)}%`;
+        confTrack.appendChild(confFill);
+        const confVal = document.createElement("strong");
+        confVal.className = "pace-conf-value";
+        confVal.textContent = t("pace_confidence_val", { pct: p.confidence.pct, n: p.confidence.drives });
+        confRow.append(confLbl, confTrack, confVal);
+        panel.appendChild(confRow);
+      }
+
+      if (p.topWeather || p.weatherEnabled) {
+        const wxNote = document.createElement("small");
+        wxNote.className = `pace-weather-note${p.topWeather ? "" : " learning"}`;
+        if (p.topWeather) {
+          const wd = p.topWeather.delta;
+          wxNote.textContent = t("pace_weather_most", {
+            condition: t(p.topWeather.key),
+            delta: wd === 0 ? "0%" : `${wd > 0 ? "+" : ""}${wd}%`
+          });
+        } else {
+          wxNote.textContent = t("pace_weather_learning");
+        }
+        panel.appendChild(wxNote);
+      }
+
+      rowBtn.addEventListener("click", () => {
+        const open = rowBtn.getAttribute("aria-expanded") !== "true";
+        rowBtn.setAttribute("aria-expanded", String(open));
+        item.classList.toggle("open", open);
+        panel.hidden = !open;
+      });
+
+      item.append(rowBtn, panel);
+      list.appendChild(item);
+    }
+    paceCard.appendChild(list);
+    container.appendChild(paceCard);
   }
+
+  if (!hasJourneys) return;
 
   // 5. Learned Intelligence Badges
   const badges = [
@@ -226,7 +406,7 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
     container.appendChild(row);
   }
 
-  // 6. Top Visited Places (tappable -> plot on Mini-Map!)
+  // 6. Top Visited Places (tappable -> plot on Mini-Map)
   if (insights.topPlaces?.length) {
     const sec = document.createElement("div");
     sec.className = "insight-block";
@@ -258,7 +438,7 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
     container.appendChild(sec);
   }
 
-  // 7. Slowdown Hotspots (tappable -> plot on Mini-Map!)
+  // 7. Repeat Slowdown Hotspots (tappable -> plot on Mini-Map)
   if (insights.hazards?.length) {
     const sec = document.createElement("div");
     sec.className = "insight-block";
@@ -287,102 +467,4 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
     sec.appendChild(ul);
     container.appendChild(sec);
   }
-}
-
-// Legacy snapshots carry observed bucket percentages only. Never derive a
-// routing multiplier or support from these rounded, aggregated percentages.
-function renderLegacyPace(insights, t) {
-  const card = document.createElement("section");
-  card.className = "insight-block pace-legacy";
-  const add = (parent, tag, text, className) => {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    el.textContent = text;
-    parent.appendChild(el);
-    return el;
-  };
-  add(card, "h4", t("insights_pace_title"));
-  const list = document.createElement("div");
-  list.className = "pace-list";
-  for (const [label, key] of [["pace_motorway", "motorway"], ["pace_aroad", "aRoad"],
-    ["pace_broad", "bRoad"], ["pace_local", "local"]]) {
-    const pct = insights.clsPace?.[key];
-    const known = Number.isFinite(pct) && pct >= 50 && pct <= 200;
-    const group = document.createElement("div");
-    group.className = "pace-legacy-group";
-    add(group, "strong", t(label), "pace-legacy-name");
-    const observed = document.createElement("div");
-    observed.className = "pace-legacy-observed";
-    add(observed, "span", t("pace_label_observed"));
-    const track = document.createElement("div");
-    track.className = "pace-track";
-    track.setAttribute("aria-hidden", "true");
-    if (known) {
-      const bar = document.createElement("span");
-      bar.className = `pace-bar${pct >= 100 ? " fast" : " calm"}`;
-      bar.style.width = `${Math.max(15, Math.min(100, Math.round(pct - 50)))}%`;
-      track.appendChild(bar);
-    }
-    observed.appendChild(track);
-    const value = add(observed, "strong", known ? `${pct > 100 ? "+" : ""}${pct - 100}%` : "—");
-    if (!known) value.setAttribute("aria-label", t("pace_label_unavailable"));
-    group.appendChild(observed);
-    const metrics = document.createElement("dl");
-    metrics.className = "pace-legacy-metrics";
-    for (const key of ["pace_label_eta", "pace_label_journeys", "pace_label_support"]) {
-      add(metrics, "dt", t(key));
-      add(metrics, "dd", "—").setAttribute("aria-label", t("pace_label_unavailable"));
-    }
-    group.appendChild(metrics);
-    list.appendChild(group);
-  }
-  card.appendChild(list);
-  if (insights.coldPace > 0) {
-    const cd = insights.coldPace - 100;
-    add(card, "small", t("insights_cold_pace", { delta: `${cd > 0 ? "+" : ""}${cd}%` }), "cold-pace-note");
-  }
-  add(card, "p", t("pace_legacy"), "cold-pace-note");
-  return card;
-}
-
-function renderPaceDetails(details, syncedAt, t) {
-  const { rows, temperature } = details;
-  const card = document.createElement("section");
-  card.className = "insight-block pace-details";
-  const add = (parent, tag, text) => {
-    const el = document.createElement(tag); el.textContent = text; parent.appendChild(el); return el;
-  };
-  add(card, "h4", t("insights_pace_title"));
-  add(card, "p", t("pace_explain"));
-  add(card, "small", t(["pace_temp_unknown", "pace_temp_mild", "pace_temp_cold"][temperature]));
-  if (document.documentElement.lang !== "en") add(card, "small", t("pace_language_note"));
-  if (syncedAt) add(card, "small", t("pace_snapshot", { date: new Date(syncedAt).toLocaleString() }));
-  for (const [label, ids] of PACE_GROUPS) {
-    const group = document.createElement("details");
-    group.open = ids.length === 1;
-    const classes = ids.map(id => rows[id]);
-    const corrections = classes.map(r => r.warmQ8);
-    const low = classes[corrections.indexOf(Math.min(...corrections))];
-    const high = classes[corrections.indexOf(Math.max(...corrections))];
-    const warm = low.warmQ8 === high.warmQ8 ? paceDisplay(low).warm : `${paceDisplay(low).warm} – ${paceDisplay(high).warm}`;
-    const counts = classes.map(r => r.count);
-    const support = counts.length === 1 || Math.min(...counts) === Math.max(...counts) ? String(counts[0]) : `${Math.min(...counts)}–${Math.max(...counts)}`;
-    const observedRows = classes.filter(r => r.count);
-    const observed = observedRows.length ? observedRows.map(r => paceDisplay(r).observed).join(" / ") : "—";
-    const summary = add(group, "summary", `${t(label)} · ${t("pace_warm_eta", { delta: warm })}`);
-    add(summary, "small", `${t("pace_observed", { delta: observed })} · ${t("pace_support_range", { n: support })}`);
-    for (const r of classes) {
-      const d = paceDisplay(r);
-      const row = document.createElement("div"); row.className = "pace-class-detail";
-      add(row, "strong", t(`pace_class_${r.id}`));
-      add(row, "span", `${t(d.support)} · ${t("pace_journeys", { n: r.count })}`);
-      add(row, "span", t("pace_observed", { delta: d.observed ?? "—" }));
-      add(row, "span", t("pace_warm_eta", { delta: d.warm }));
-      add(row, "span", r.coldCount >= 3 ? t("pace_cold_eta", { delta: d.cold, n: r.coldCount }) : t("pace_cold_pending", { n: r.coldCount }));
-      if (r.warmCap || r.coldCap) add(row, "small", t("pace_at_limit"));
-      group.appendChild(row);
-    }
-    card.appendChild(group);
-  }
-  return card;
 }

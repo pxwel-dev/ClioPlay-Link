@@ -5,9 +5,9 @@ export const ROLES = [
 ];
 export const PRESETS = ["Factory default", "Glacier", "Amber", "Amethyst", "Graphite", "Apex", "Viridian", "Petrol", "Voltage", "Rally", "Custom"];
 export const CUSTOM_PRESET = PRESETS.length - 1;
-export const AP_BYTES = 42;
+const AP_BYTES = 42;
 
-export const rgb565 = (r, g, b) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
+const rgb565 = (r, g, b) => ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
 function channel(colour, index) {
   const value = index === 0 ? (colour >> 11) & 31 : index === 1 ? (colour >> 5) & 63 : colour & 31;
   return index === 1 ? (value << 2) | (value >> 4) : (value << 3) | (value >> 2);
@@ -317,7 +317,7 @@ export function applyAppearance(root, profile, dark) {
 
 // Saved theme snapshots are independent of the revision-checked active palette.
 export const THEME_LIBRARY_MAX = 8;
-export function cleanThemeName(value) {
+function cleanThemeName(value) {
   return typeof value === "string"
     ? Array.from(value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, "").trim()).slice(0, 32).join("") : "";
 }
