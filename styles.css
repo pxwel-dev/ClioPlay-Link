@@ -1971,3 +1971,17 @@ details[open] > summary .accordion-chevron {
 }
 .weather-disclosure-body { padding: 0 10px 10px; }
 .weather-disclosure-body > .setting-row { padding-inline: 0; }
+
+#softwareUpdate {
+  width: min(90vw, 26rem);
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--panel-solid);
+  line-height: 1.5;
+}
+#softwareUpdate::backdrop { background: rgba(0, 0, 0, .7); }
+#softwareUpdate progress { width: 100%; accent-color: var(--cyan); }
+#softwareUpdate output { display: block; margin: .7rem 0 1rem; color: var(--cyan); }
+#softwareUpdate form { display: inline-block; }

@@ -56,6 +56,30 @@ function renderBody(parent, text) {
   }
 }
 
+// Only this bundled walkthrough can add media. Markdown remains text-only.
+function updateWalkthrough() {
+  const demo = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Watch Link update the Carminat (15 seconds)";
+  demo.appendChild(summary);
+  const image = document.createElement("img");
+  image.alt = "Link starts the transfer. The Carminat verifies the update and asks for OK before saving.";
+  image.width = 480;
+  image.height = 272;
+  image.style.maxWidth = "100%";
+  image.style.height = "auto";
+  demo.addEventListener("toggle", () => {
+    if (demo.open) {
+      image.src = "./demo/v500-bluetooth-update.gif";
+      demo.appendChild(image);
+    } else {
+      image.remove();
+      image.removeAttribute("src");
+    }
+  });
+  return demo;
+}
+
 export function mountGuide({ search, clear, chapters, t }) {
   const nodes = new Map();
   const empty = document.createElement("p");
@@ -78,6 +102,7 @@ export function mountGuide({ search, clear, chapters, t }) {
       if (!details.open || details.querySelector(".guide-body")) return;
       const body = document.createElement("div"); body.className = "guide-body";
       renderBody(body, c.body);
+      if (c.id === "updates") body.querySelector("h3").after(updateWalkthrough());
       const source = document.createElement("a"); source.href = c.source; source.target = "_blank"; source.rel = "noopener noreferrer";
       source.textContent = "Source documentation (online)"; body.appendChild(source); details.appendChild(body);
     });

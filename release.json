@@ -9,7 +9,7 @@
     "Link → Settings → Car mirrors Carminat Display calibration (Day/Night brightness & contrast), all four Camera alert modes, Clock offset, Fast wake, Sleep timeout and all seven Intelligent Navigation controls.",
     "Link Driving Insights uses clean per-road cards with confidence and weather impact (including Cold ≤3°C via QR TLV 0x0f), and Places → Recent merges recent routes and completed drives into one list.",
     "Navigate keeps the Sync to Car button available after sending so you can resend a destination or itinerary whenever needed, and Carminat MENU shows a clean ClioPlay 5.0.0 footer.",
-    "Software-only update retains compatible maps, settings, saved places, themes, Bluetooth pairings and learned driving history."
+    "Install by SD first to keep compatible maps, settings, saved places, themes, pairings and driving history. For future compatible updates, start in Link → Car → Update over Bluetooth and confirm on the Carminat."
   ],
   "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"

@@ -107,6 +107,7 @@ export class ClioTransport {
   }
 
   _onAvrcpSignal(ok) {
+    if (this.updateSignal) return this.updateSignal(ok);
     this.lastSignalAt = performance.now();
     if (!this.pendingAck) return;
     const p = this.pendingAck;

@@ -2,6 +2,9 @@
 
 ## ClioPlay Link v5.0.0
 
+- Added **Car → Update over Bluetooth** for eligible releases after a full **Sync from Car**. Start from Link, choose a smaller patch or the full update, follow progress and confirm the verified version on the Carminat.
+- Added a side-by-side walkthrough, troubleshooting and SD recovery instructions to the offline Guide.
+
 - Added **Adaptive weather** and optional **Habitual weather** controls under **Settings → Car → Weather** with compact 24-hour H2 forecast delivery, single-gesture **Sync to Car** transfer, optional phone cache retention, and explicit car cache clear.
 - Expanded **Settings → Car** to mirror Carminat's full settings suite with bidirectional Bluetooth (`Settings v5`, 19 bytes) and QR (`TLV 0x0e`, 8 bytes) sync: separate **Day/Night brightness** and **Day/Night contrast** sliders, all four **Camera alert** modes (`Off`, `Visual`, `Phone audio`, `Overspeed audio`), manual **Clock offset**, **Fast wake**, **Sleep timeout**, and all seven **Intelligent Navigation** controls.
 - Unified **Places → Recent** into a single chronological list covering recent routes, completed car drives, and trip receipts with no separate sections, and removed the "Recent drives" shortcut from Driving Insights.

@@ -6,6 +6,8 @@
   <img src="./demo/clioplay-link-tour.gif" alt="ClioPlay Link tour through Navigate, Places, Car, Settings and Guide in Day and Night" width="320">
 </p>
 
+Already paired? [Update ClioPlay over Bluetooth](#bluetooth-software-updates) from the Car tab when a compatible release is available.
+
 ## Send your first destination
 
 1. On a Bluetooth-equipped Carminat running ClioPlay, open **Settings → Bluetooth → Pair new phone** and pair your phone.
@@ -84,3 +86,50 @@ node --test tests/*.test.mjs
 ```
 
 Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
+
+## Bluetooth software updates
+
+![Start an update in Link and confirm installation on the Carminat](./demo/v500-bluetooth-update.gif)
+
+*The walkthrough shows an example version and a simulated, accelerated transfer.*
+
+Use the desktop SD updater first if your card predates Bluetooth software updates. A newer matching package
+and a browser with Web Audio and media controls are required. The Connect QR
+alone does not tell Link which software is installed.
+
+After a full Sync from Car, compatible head units can receive a signed
+runtime update through the Car tab. Park with the ignition on, wait for
+a GPS fix and connect Bluetooth audio to the car. Select **Update over
+Bluetooth** and **Start transfer** in Link. The car opens the update
+screen automatically. Keep Link open and confirm the verified version
+with **OK** on the car.
+
+If interrupted, tap **Resume** in the same dialog within
+two minutes. Wait for **Saved. Restart the car** before switching off.
+After a cold start, repeat **Sync from Car** to check the version. The offline
+**Guide → Software updates and recovery** includes this walkthrough.
+
+Link downloads a matching same-origin
+bundle before transmission. See the [SD project update guide](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md)
+for provisioning, signing, recovery and hardware acceptance tests.
+
+When Sync from Car reports delta support, Link prefers a smaller patch for
+the synced version and variant. The car checks its running runtime hash before
+transmission. A different base triggers the full download instead. Both formats
+require a signed release and a newer version.
+
+Choose **Use full update** before sending to skip the patch. After the silent
+MediaSession handshake, Link sends a short calibration signal if the synced
+car supports stereo updates. It selects 8-level or 4-level stereo modulation
+or falls back to mono. The speed and time left shown during transfer include
+the time spent waiting for the car to acknowledge completed groups.
+
+Packets carry a 512-byte payload, absolute index, total count and CRC32.
+Stereo adds interleaved Reed–Solomon correction and an XOR parity packet
+for each group of 2 to 64 packets. The car can reconstruct one missing
+packet per group. It reports the first remaining gap so Link can resend
+just that packet. Repeated retries step down the speed. Older receivers
+use mono with groups of 16 packets. If feedback is lost Link asks for the
+group status again via metadata. Paused transfers retain their position
+in the open dialog. The car independently verifies the signature and
+requires physical OK.

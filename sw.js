@@ -5,6 +5,7 @@ const LOCALES = [
   "el", "uk", "ru", "ar", "zh-Hans", "ja", "ko", "hi", "he"
 ];
 const ASSETS = [
+  "./demo/v500-bluetooth-update.gif", "./software-update.js", "./update-modem.js",
   "./weather-network.js", "./forecast-h2.js", "./forecast-banks.js",
   "./spatial-weather.js", "./batched-weather.js", "./weather-session.js", "./weather-controls.js", "./habitual-weather.js",
   "./", "./index.html", "./styles.css", "./app.js", "./parser.js", "./short-links.js",

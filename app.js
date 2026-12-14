@@ -43,6 +43,7 @@ import {
   LANGUAGES, LANGUAGE_LABELS, detectOsLanguage, languageForIndex,
   loadLanguage, getCurrentLanguage, t, applyTranslations
 } from "./i18n.js";
+import { showUpdate, updateOffer } from "./software-update.js";
 import { initReleaseNotice, compareVersions } from "./release-notice.js";
 
 let guideController = null;
@@ -1494,6 +1495,11 @@ function renderCarTab() {
   renderAppearance();
 
   // 1. Hero card
+  const update = $("carSoftwareUpdate");
+  const offer = car.version && state.latestRelease && compareVersions(state.latestRelease.version,car.version)>0
+    ? updateOffer(state.latestRelease,car) : null;
+  update.hidden = !offer || !mediaSupported() || !window.AudioContext;
+  update.onclick = offer ? () => showUpdate(offer,transport) : null;
   const badge = $("carVersionBadge");
   if (car.version) {
     const parts = [`v${car.version}`];
@@ -1786,6 +1792,9 @@ async function syncToCar({fullRestore = false, forceRoute = false} = {}) {
 function applyConnectQr(conn) {
   // A Connect QR carries no learning evidence. Invalidate details on a version change.
   if (state.car.version !== conn.version) {state.car.paceDetails = null;state.car.intelligenceBytes = null;state.car.coldByClass = null;}
+  state.car.stereoUpdates = false;
+  state.car.deltaUpdates = false;
+  state.car.updateVariant = null;
   state.car.version = conn.version;
   state.car.regionIso = conn.regionIso || state.car.regionIso;
   state.car.units = conn.units;
@@ -1808,6 +1817,9 @@ async function applySyncBundle(bundle) {
   if (bundle.learnHistory===false) adaptiveWeather?.disableHabitual();
   scannedWeatherRoute=adaptiveWeather?.enabled&&bundle.weatherRouteRegions?.length?{points:bundle.weatherRouteRegions,at:Date.now()}:null;
   adaptiveWeather?.render();
+  state.car.stereoUpdates = bundle.stereoUpdates;
+  state.car.deltaUpdates = bundle.deltaUpdates;
+  state.car.updateVariant = bundle.updateVariant;
   state.car.version = bundle.version;
   state.car.regionIso = bundle.regionIso || state.car.regionIso;
   state.car.imperial = bundle.imperial;

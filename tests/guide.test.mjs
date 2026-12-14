@@ -20,7 +20,16 @@ test('manual chapters have unique IDs, pinned source URLs and broad feature cove
  assert.ok(searchGuide('  ').length===GUIDE_CHAPTERS.length);
  assert.deepEqual(searchGuide('this phrase is not a manual feature'),[]);
  assert.equal(searchGuide('cafe', [{title:'Café',body:''}]).length,1);
- assert.ok(searchGuide('wireless installation').some(c=>c.id==='updates'&&/not enabled/.test(c.body)));
+ assert.ok(searchGuide('Start transfer').some(c=>c.id==='updates'&&/opens the update screen automatically/.test(c.body)));
+});
+test('Bluetooth walkthrough covers setup, confirmation and recovery',async()=>{
+ const chapter=GUIDE_CHAPTERS.find(c=>c.id==='updates').body;
+ for (const step of ['Sync from Car','Update over Bluetooth','Start transfer','Use full update','Resume','OK','Saved. Restart the car','Return to the SD installation'])
+   assert.ok(chapter.includes(step),step);
+ assert.doesNotMatch(chapter,/Maintainer procedure|Wireless installation is not enabled|Settings → Bluetooth → connected phone/);
+ const gif=await readFile(new URL('../demo/v500-bluetooth-update.gif',import.meta.url));
+ assert.equal(gif.toString('ascii',0,6),'GIF89a');
+ assert.deepEqual([gif.readUInt16LE(6),gif.readUInt16LE(8)],[480,272]);
 });
 test('Guide stays available offline through its own tab',async()=>{
  const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');

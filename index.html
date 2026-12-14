@@ -366,6 +366,17 @@
             <span id="carVersionBadge" class="value-pill" hidden></span>
           </div>
 
+          <button id="carSoftwareUpdate" type="button" class="pill-action pill-action-primary" hidden>Update over Bluetooth</button>
+          <dialog id="softwareUpdate" aria-labelledby="updateHeading">
+            <h2 id="updateHeading">Update ClioPlay</h2>
+            <p>Stay parked with the ignition on and a GPS fix. Starting the transfer opens the update screen on the car automatically.</p>
+            <p>Check that audio is routed to the car. Keep Link open. If you hear tones, cancel immediately.</p>
+            <progress max="1" value="0" aria-label="Transfer progress"></progress>
+            <output aria-live="polite"></output>
+            <button class="pill-action pill-action-primary" type="button">Start transfer</button>
+            <button id="useFullUpdate" class="pill-action" type="button" hidden>Use full update</button>
+            <form method="dialog"><button class="pill-action" type="submit">Close</button></form>
+          </dialog>
           <p id="carSyncStatusStrip" class="sync-status-strip" hidden><span id="carSyncStatusText"></span></p>
           <div class="sync-bar car-sync-actions">
             <button id="syncPlacesToCarBtn" class="pill-action pill-action-primary" type="button">
