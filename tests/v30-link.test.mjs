@@ -52,6 +52,10 @@ test("CLP3 packet builders produce valid CRC-16-CCITT signed frames matching cli
   const p = buildClp3Prefs({ ...DEFAULT_CAR_PREFS, bright: 75, language: 7, navChimes: 2 }, 0x0045);
   verify(p);
   assert.match(p.title, /^CLP3:P:[0-9A-F]{24}:0045:[0-9A-F]{4}$/);
+  const p5 = buildClp3Prefs({ ...DEFAULT_CAR_PREFS, dayBright: 85, nightBright: 40, dayContrast: 15, nightContrast: 25, fastWake: true, sleepTimeout: 360, navAutonomy: 1, navAutoDest: false, navAutoTraffic: true, navAutoUsual: false }, 0x0045, { v5: true });
+  verify(p5);
+  assert.match(p5.title, /^CLP3:P:[0-9A-F]{38}:0045:[0-9A-F]{4}$/);
+  assert.equal(p5.artist, "Settings v5");
 
   verify(buildClp3Cancel(0x46));
   verify(buildClp3SkipStop(0x47));
@@ -72,14 +76,17 @@ test("CLP3 packet builders produce valid CRC-16-CCITT signed frames matching cli
   assert.match(sched[1].packet.title, /^CLP3:T:1:2:07:/);
 });
 
-test("12-byte car prefs packer matches ClioPlay clio_prefs_pack()/unpack() bit-for-bit", () => {
+test("12-byte, 13-byte, and 19-byte car prefs packer matches ClioPlay clio_prefs_pack()/unpack() bit-for-bit", () => {
   const sample = {
-    bright: 65, theme: 1, units: 2, cameras: 2, navChimes: 2,
+    bright: 65, dayBright: 65, nightBright: 65, dayContrast: 0, nightContrast: 0,
+    theme: 1, units: 2, cameras: 2, navChimes: 2,
     autozoom: false, clockAuto: false, topSwap: true, bottomSwap: true,
-    learnHistory: false, destPred: false, diversions: false, debug: true,
+    learnHistory: false, navAutonomy: 2, destPred: false, diversions: false,
+    navAutoDest: true, navAutoTraffic: true, navAutoUsual: true, debug: true,
     language: 17, gpsHud: true,
     autoSolar: false, autoLights: true, avoidMotorways: true,
     avoidTolls: true, avoidFerries: false, tripSummary: true, laneGuidance: true,
+    fastWake: false, sleepTimeout: 1440,
     dayStart: 390, nightStart: 1290, tzMin: -300
   };
   const bytes = packCarPrefs(sample);
@@ -91,8 +98,31 @@ test("12-byte car prefs packer matches ClioPlay clio_prefs_pack()/unpack() bit-f
   assert.equal(bytes[4], 17);
   assert.equal(bytes[5], 1 | 4 | 8 | 16 | 64 | 128);
   assert.deepEqual(unpackCarPrefs(bytes, true), sample);
+  const v5Sample = {
+    ...sample,
+    dayBright: 90, bright: 90, nightBright: 45, dayContrast: 20, nightContrast: 35,
+    fastWake: true, sleepTimeout: 720,
+    navAutonomy: 1, navAutoDest: false, navAutoTraffic: true, navAutoUsual: false
+  };
+  const v5Bytes = packCarPrefs(v5Sample, { v5: true });
+  assert.equal(v5Bytes.length, 19);
+  assert.equal(v5Bytes[12], 1 | 8 | 32);
+  assert.equal(v5Bytes[13], 90);
+  assert.equal(v5Bytes[14], 45);
+  assert.equal(v5Bytes[15], 20);
+  assert.equal(v5Bytes[16], 35);
+  assert.equal(v5Bytes[17] | (v5Bytes[18] << 8), 720);
+  assert.deepEqual(unpackCarPrefs(v5Bytes, true), v5Sample);
+  // 13-byte legacy v5 frame still unpacks cleanly
+  const legacy13 = v5Bytes.slice(0, 13);
+  legacy13[12] = 1 | 8;
+  assert.equal(unpackCarPrefs(legacy13, true).navAutonomy, 1);
+  assert.equal(unpackCarPrefs(legacy13, true).fastWake, false);
+  const badV5 = new Uint8Array(v5Bytes);
+  badV5[12] = 3; // invalid navAutonomy=3
+  assert.equal(unpackCarPrefs(badV5, true), null);
   assert.equal(unpackCarPrefs(new Uint8Array(12)), null); // version 0 invalid
-  assert.deepEqual(diffCarPrefs(sample, { ...sample, bright: 80, units: 1, avoidTolls: false }), ["bright", "units", "avoidTolls"]);
+  assert.deepEqual(diffCarPrefs(sample, { ...sample, dayBright: 80, units: 1, avoidTolls: false, navAutonomy: 0 }), ["dayBright", "units", "navAutonomy", "avoidTolls"]);
 });
 
 test("Connect QR parser, CS1 stacked assembler, binary decoder & out-of-map bbox work end-to-end", () => {
@@ -109,7 +139,7 @@ test("Connect QR parser, CS1 stacked assembler, binary decoder & out-of-map bbox
   assert.equal(isPointInMapBbox(48.8566, 2.3522, conn.mapBbox), false);
 
   // Build synthetic CS v1 bundle with header + Faves + CRC-16
-  const prefsBytes = packCarPrefs({ ...DEFAULT_CAR_PREFS, bright: 90, language: 7 });
+  const prefsBytes = packCarPrefs({ ...DEFAULT_CAR_PREFS, dayBright: 90, bright: 90, language: 7 });
   const faveName = new TextEncoder().encode("Café");
   const faveSec = new Uint8Array(1 + 9 + faveName.length);
   const fv = new DataView(faveSec.buffer);
@@ -119,10 +149,11 @@ test("Connect QR parser, CS1 stacked assembler, binary decoder & out-of-map bbox
   faveSec[9] = faveName.length;
   faveSec.set(faveName, 10);
 
-  const raw = new Uint8Array(29 + 3 + faveSec.length + 2);
+  const navV5Sec = new Uint8Array([1, 1 | 8 | 32, 90, 45, 15, 30, 360 & 0xff, (360 >> 8) & 0xff]); // autonomy=1, autoTraffic=true, fastWake=true, day/night calibration, sleep=360m
+  const raw = new Uint8Array(29 + 3 + faveSec.length + 3 + navV5Sec.length + 2);
   const rv = new DataView(raw.buffer);
   raw[0] = 0x43; raw[1] = 0x53; raw[2] = 1; raw[3] = 7;
-  raw[4] = 3; raw[5] = 0; raw[6] = 0;
+  raw[4] = 5; raw[5] = 0; raw[6] = 0;
   raw[7] = 0x47; raw[8] = 0x42; // GB
   rv.setInt16(9, 5000, true); rv.setInt16(11, 5880, true);
   rv.setInt16(13, -620, true); rv.setInt16(15, 180, true);
@@ -130,6 +161,10 @@ test("Connect QR parser, CS1 stacked assembler, binary decoder & out-of-map bbox
   raw[29] = 0x01;
   rv.setUint16(30, faveSec.length, true);
   raw.set(faveSec, 32);
+  const navPos = 32 + faveSec.length;
+  raw[navPos] = 0x0e;
+  rv.setUint16(navPos + 1, navV5Sec.length, true);
+  raw.set(navV5Sec, navPos + 3);
   rv.setUint16(raw.length - 2, crc16CcittBytes(raw.subarray(0, raw.length - 2)), true);
 
   // Split into 2 stacked frames and assemble out-of-order!
@@ -142,9 +177,19 @@ test("Connect QR parser, CS1 stacked assembler, binary decoder & out-of-map bbox
   st = asm.addFrame(f0);
   assert.equal(st.complete, true);
   const bundle = asm.assemble();
-  assert.equal(bundle.version, "3.0.0");
+  assert.equal(bundle.version, "5.0.0");
   assert.equal(bundle.regionIso, "GB");
   assert.equal(bundle.prefs.bright, 90);
+  assert.equal(bundle.prefs.dayBright, 90);
+  assert.equal(bundle.prefs.nightBright, 45);
+  assert.equal(bundle.prefs.dayContrast, 15);
+  assert.equal(bundle.prefs.nightContrast, 30);
+  assert.equal(bundle.prefs.fastWake, true);
+  assert.equal(bundle.prefs.sleepTimeout, 360);
+  assert.equal(bundle.prefs.navAutonomy, 1);
+  assert.equal(bundle.prefs.navAutoDest, false);
+  assert.equal(bundle.prefs.navAutoTraffic, true);
+  assert.equal(bundle.prefs.navAutoUsual, false);
   assert.equal(bundle.prefs.language, 7);
   assert.equal(bundle.favourites.length, 1);
   assert.equal(bundle.favourites[0].name, "Café");
@@ -159,7 +204,7 @@ test("Pending-sync delta tracker detects phone-only additions, renames, deletes 
     ]
   };
   const phone = {
-    carPrefs: { ...DEFAULT_CAR_PREFS, bright: 50 },
+    carPrefs: { ...DEFAULT_CAR_PREFS, dayBright: 50, bright: 50 },
     savedPlaces: [
       { name: "Home Sweet Home", lat: 54.99, lon: -1.60, role: "home" }, // renamed!
       { name: "New Cafe", lat: 54.97, lon: -1.61 } // added!
@@ -170,7 +215,7 @@ test("Pending-sync delta tracker detects phone-only additions, renames, deletes 
   assert.equal(delta.toAddOrRename.length, 2);
   assert.equal(delta.toDelete.length, 1);
   assert.equal(delta.toDelete[0].place.name, "Old Gym");
-  assert.deepEqual(delta.changedPrefKeys, ["bright"]);
+  assert.deepEqual(delta.changedPrefKeys, ["dayBright"]);
   assert.equal(delta.totalChanges, 4);
   assert.equal(delta.isPlaceSynced(phone.savedPlaces[1]), false);
 });
@@ -328,6 +373,7 @@ test("ClioTransport.ensureSessionAlive resumes paused audio and ackQrFrame retri
 
     // Override _sendOne timing check by intercepting second publish to ACK immediately
     const origPub = tx._publishMetadata.bind(tx);
+    tx._drainSignals=async()=>"ready"; // isolate fresh sequence test from real-time drain
     let pubCount = 0;
     tx._publishMetadata = (pkt, dur) => {
       origPub(pkt, dur);

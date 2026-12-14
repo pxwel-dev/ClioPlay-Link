@@ -23,7 +23,7 @@ export const LANGUAGE_LABELS = Object.freeze({
   he: "עברית"
 });
 
-export const RTL_LANGUAGES = new Set(["ar", "he"]);
+const RTL_LANGUAGES = new Set(["ar", "he"]);
 
 export function isRtlLanguage(code) {
   return RTL_LANGUAGES.has(code);
@@ -58,13 +58,6 @@ let fallbackDict = {};
 
 export function getCurrentLanguage() {
   return currentLang;
-}
-
-export function setFallbackDictionary(dict) {
-  if (dict && typeof dict === "object") {
-    fallbackDict = dict;
-    cache.set("en", dict);
-  }
 }
 
 export async function loadLanguage(code, { fetcher = typeof fetch === "function" ? fetch : null, doc = typeof document !== "undefined" ? document : null } = {}) {

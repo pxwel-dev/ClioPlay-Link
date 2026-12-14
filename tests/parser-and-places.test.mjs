@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseDestination, sanitiseAvrcpName, buildPacket } from "../parser.js";
 import {
   RECENT_KEY, SAVED_KEY, RECENT_MAX, SAVED_MAX,
-  storageAvailable, loadPlaces, recordRecent, clearRecents,
+  storageAvailable, loadPlaces, recordRecent, clearRecents, forgetRecentRouteDays,
   findSavedIndex, savePlace, removeSavedPlace
 } from "../places-store.js";
 
@@ -112,6 +112,21 @@ test("recent sends deduplicate, preserve stop/route action, cap at RECENT_MAX an
   assert.equal(recents.filter(p => Math.abs(p.lat - 50.05) < 0.001).length, 1);
   assert.deepEqual(clearRecents(store), []);
   assert.deepEqual(loadPlaces(store, RECENT_KEY, RECENT_MAX), []);
+});
+
+test("routine evidence tracks opted-in route days without changing recent destinations", () => {
+  const store = memoryStorage();
+  const place = {name: "Café", lat: 54.9, lon: -1.7, action: "N"};
+  const stamp = day => day * 86400000;
+  assert.equal(recordRecent(store, place, stamp(100))[0].routeDays, undefined);
+  recordRecent(store, place, stamp(101), true);
+  recordRecent(store, place, stamp(101) + 1000, true);
+  recordRecent(store, {...place,action:"S"}, stamp(102), true);
+  recordRecent(store, place, stamp(103), true);
+  assert.deepEqual(recordRecent(store, place, stamp(104), false)[0].routeDays, [103,101]);
+  assert.deepEqual(recordRecent(store, place, stamp(135), true)[0].routeDays, [135]);
+  assert.equal(forgetRecentRouteDays(store)[0].routeDays, undefined);
+  assert.equal(loadPlaces(store, RECENT_KEY, RECENT_MAX)[0].name, "Café");
 });
 
 test("saved places add, update in place, remove and cap at SAVED_MAX", () => {

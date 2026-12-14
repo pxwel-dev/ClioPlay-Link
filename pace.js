@@ -21,7 +21,7 @@ export const PACE_GROUPS = [["pace_motorway", [1]], ["pace_aroad", [2, 3]], ["pa
 export function supportKey(count) {
   return count === 0 ? "pace_not_learned" : count < 4 ? "pace_collecting" : count < 32 ? "pace_active" : "pace_established";
 }
-export function signedPercent(value) {
+function signedPercent(value) {
   const n = Math.round(value * 10) / 10;
   return `${n > 0 ? "+" : ""}${n}%`;
 }

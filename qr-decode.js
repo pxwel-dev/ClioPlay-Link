@@ -280,7 +280,7 @@ function decodeBitStream(bytes, ver) {
   return UTF8.decode(new Uint8Array(outBytes));
 }
 
-export function decodeQrMatrix(matrix, size) {
+function decodeQrMatrix(matrix, size) {
   const ver = (size - 17) / 4;
   if (!Number.isInteger(ver) || ver < 1 || ver > 10) return null;
 
@@ -450,7 +450,7 @@ function crossCheckVert(bits, w, h, cx, startY, maxRun, origTot) {
   return ratioOk(s) ? (y - s[4] - s[3] - s[2] / 2) : NaN;
 }
 
-function crossCheckHoriz(bits, w, h, startX, cy, maxRun, origTot) {
+function crossCheckHoriz(bits, w, startX, cy, maxRun, origTot) {
   const s = [0, 0, 0, 0, 0];
   let x = startX;
   while (x >= 0 && bits[cy * w + x]) { s[2]++; x--; }
@@ -490,7 +490,7 @@ function findFinders(bits, w, h) {
               const cx = x - s[4] - s[3] - s[2] / 2;
               const cy = crossCheckVert(bits, w, h, Math.round(cx), y, s[2], tot);
               if (!Number.isNaN(cy)) {
-                const cx2 = crossCheckHoriz(bits, w, h, Math.round(cx), Math.round(cy), s[2], tot);
+                const cx2 = crossCheckHoriz(bits, w, Math.round(cx), Math.round(cy), s[2], tot);
                 if (!Number.isNaN(cx2)) {
                   const mod = tot / 7;
                   let merged = false;

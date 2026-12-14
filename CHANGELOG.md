@@ -1,5 +1,16 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.0.0
+
+- Added **Adaptive weather** and optional **Habitual weather** controls under **Settings → Car → Weather** with compact 24-hour H2 forecast delivery, single-gesture **Sync to Car** transfer, optional phone cache retention, and explicit car cache clear.
+- Expanded **Settings → Car** to mirror Carminat's full settings suite with bidirectional Bluetooth (`Settings v5`, 19 bytes) and QR (`TLV 0x0e`, 8 bytes) sync: separate **Day/Night brightness** and **Day/Night contrast** sliders, all four **Camera alert** modes (`Off`, `Visual`, `Phone audio`, `Overspeed audio`), manual **Clock offset**, **Fast wake**, **Sleep timeout**, and all seven **Intelligent Navigation** controls.
+- Unified **Places → Recent** into a single chronological list covering recent routes, completed car drives, and trip receipts with no separate sections, and removed the "Recent drives" shortcut from Driving Insights.
+- Kept the Navigate **Sync to Car** button visible and enabled after sending so destinations and multi-stop itineraries can be resent cleanly.
+- Updated **Driving Insights** to focus strictly on cumulative history with clean unified per-road cards showing normalised confidence bars and the most-impactful weather condition per road type (including per-road-class **Cold (`≤3°C`)** synced via optional QR `TLV 0x0f`).
+- Retired the unused **Auto zoom** and **GPS HUD panel** toggles from **Settings → Car** to match ClioPlay 5.0.0's unified Remote/Console controls and expandable Weather / GPS panel.
+- Unified **Intelligent Navigation 2.0** across the offline **Guide** and documentation, removed contextual "Learn more in Guide" buttons, weather status banners, and the Guide chapter-count line.
+- Updated the ClioPlay 5.0.0 release notice, offline Guide, 18 languages and service-worker cache (`clioplay-link-5.0.0`).
+
 ## ClioPlay Link v4.5.3
 
 - Moved recent drives into Places → Recent, merging matched car journeys and saved receipts into a single chronological, expandable history.

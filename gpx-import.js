@@ -8,9 +8,9 @@
  * - Persists a Saved Scenic Drives library in localStorage.
  */
 
-export const SCENIC_KEY = "clp-scenic-drives-v1";
-export const SCENIC_MAX_SAVED = 20;
-export const SCENIC_MAX_TARGETS = 22;
+const SCENIC_KEY = "clp-scenic-drives-v1";
+const SCENIC_MAX_SAVED = 20;
+const SCENIC_MAX_TARGETS = 22;
 
 const DEG2RAD = Math.PI / 180;
 const EARTH_R = 6371000;
@@ -171,7 +171,7 @@ function parseKml(text, fallbackName) {
   return { name: docName, track, waypoints };
 }
 
-export function computeTrackStats(track) {
+function computeTrackStats(track) {
   let distM = 0, gainM = 0, hasEle = false;
   for (let i = 1; i < track.length; i++) {
     distM += haversineMeters(track[i - 1].lat, track[i - 1].lon, track[i].lat, track[i].lon);
@@ -225,7 +225,7 @@ function decimateTraceForMap(track, maxPts = 240) {
  *   through them at full road speed without popping an "Arrived at stop" modal!
  * - The final point is always `via: false`.
  */
-export function simplifyScenicTrack(track, waypoints = [], maxTargets = SCENIC_MAX_TARGETS, routeName = "Scenic drive") {
+function simplifyScenicTrack(track, waypoints = [], maxTargets = SCENIC_MAX_TARGETS, routeName = "Scenic drive") {
   if (!Array.isArray(track) || track.length < 2) return [];
   const cap = Math.max(2, Math.min(24, Math.floor(maxTargets)));
   const n = track.length;

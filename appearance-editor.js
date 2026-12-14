@@ -4,7 +4,7 @@ import {
   THEME_LIBRARY_MAX, normaliseThemeLibrary, addTheme, renameTheme, removeTheme, loadTheme
 } from "./appearance.js";
 
-export function mountAppearanceEditor(root, { getState, change, send, scan, libraryChange, t }) {
+export function mountAppearanceEditor(root, { getState, change, scan, libraryChange, t }) {
   if (!root) return { render() {} };
   const tr = (key, args) => t("ap_" + key, args);
   const labels = [];
@@ -165,7 +165,6 @@ export function mountAppearanceEditor(root, { getState, change, send, scan, libr
   const actions = element("div", root, "ap-actions");
   const discard = button(actions, "Discard edits", "pill-action");
   const save = button(actions, "Save on phone", "pill-action pill-action-primary");
-  const apply = button(actions, "Apply to car", "pill-action pill-action-accent");
   const scanCar = button(actions, "Sync from Car", "pill-action");
   scanCar.addEventListener("click", () => scan());
   const conflict = element("div", root, "ap-actions");
@@ -219,8 +218,6 @@ export function mountAppearanceEditor(root, { getState, change, send, scan, libr
     else createTheme.disabled = busy || !working.enabled || !validAppearance(working) || normaliseThemeLibrary(car.appearanceLibrary).length >= THEME_LIBRARY_MAX;
     save.hidden = discard.hidden = !dirty;
     save.disabled = issues.length > 0 || busy;
-    apply.hidden = dirty || !hasBase || (!pending && !busy) || Boolean(car.appearanceConflict);
-    apply.disabled = busy || !pending;
     scanCar.hidden = busy || dirty || (hasBase && car.appearanceStatus !== "Car rejected colours");
     conflict.hidden = !car.appearanceConflict;
     useCar.disabled = usePhone.disabled = busy;
@@ -260,7 +257,6 @@ export function mountAppearanceEditor(root, { getState, change, send, scan, libr
   viewButtons.forEach((node, index) => node.addEventListener("click", () => { view = index; paint(); }));
   save.addEventListener("click", () => { if (validAppearance(working)) change(cloneAppearance(working)); });
   discard.addEventListener("click", () => { working = cloneAppearance(source); paint(); });
-  apply.addEventListener("click", () => send());
   useCar.addEventListener("click", () => {
     const profile = getState().appearanceBase;
     if (validAppearance(profile)) {

@@ -1,17 +1,19 @@
-const CACHE = "clioplay-link-4.5.3-ui-polish-6";
+const CACHE = "clioplay-link-5.0.0";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",
   "el", "uk", "ru", "ar", "zh-Hans", "ja", "ko", "hi", "he"
 ];
 const ASSETS = [
+  "./weather-network.js", "./forecast-h2.js", "./forecast-banks.js",
+  "./spatial-weather.js", "./batched-weather.js", "./weather-session.js", "./weather-controls.js", "./habitual-weather.js",
   "./", "./index.html", "./styles.css", "./app.js", "./parser.js", "./short-links.js",
-  "./protocol.js", "./qr-sync.js", "./qr-decode.js", "./qr-scanner.js", "./transport.js",
+  "./protocol.js", "./qr-sync.js", "./qr-decode.js", "./qr-scanner.js", "./transport.js", "./diagnostics.js",
   "./mini-map.js", "./trip-rail.js", "./insights.js", "./drive-insights.js", "./i18n.js",
-  "./gpx-import.js", "./weather.js", "./pace.js", "./guide.js", "./guide-content.js",
+  "./gpx-import.js", "./weather.js", "./pace.js", "./intelligence.js", "./guide.js", "./guide-content.js",
   "./places-store.js", "./trip-store.js", "./release-notice.js", "./release.json", "./appearance.js", "./appearance-editor.js",
   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png", "./icons/appearance-map-day.webp", "./icons/appearance-map-night.webp",
+  "./icons/apple-touch-icon.png", "./icons/appearance-map-day.webp", "./icons/appearance-map-night.webp", "./adaptive-weather.js",
   ...LOCALES.map(code => `./locales/${code}.json`)
 ];
 

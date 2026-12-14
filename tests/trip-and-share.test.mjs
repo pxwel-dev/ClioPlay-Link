@@ -15,34 +15,36 @@ function memoryStorage() {
   };
 }
 
-test("trip-store adds, reorders, removes, clears, and caps at TRIP_MAX (10)", () => {
+test("trip-store adds, reorders, removes, clears, and caps at TRIP_MAX", () => {
   const store = memoryStorage();
   assert.deepEqual(loadTrip(store), []);
 
-  let list = addTripStop(store, { name: "Heron Foods", lat: 54.971118, lon: -1.617628 });
-  list = addTripStop(store, { name: "Petrol Station", lat: 54.9801, lon: -1.605 });
-  list = addTripStop(store, { name: "Home", lat: 54.9912, lon: -1.59 });
+  let list = addTripStop([], { name: "Heron Foods", lat: 54.971118, lon: -1.617628 });
+  list = addTripStop(list, { name: "Petrol Station", lat: 54.9801, lon: -1.605 });
+  list = addTripStop(list, { name: "Home", lat: 54.9912, lon: -1.59 });
   assert.deepEqual(list.map(s => s.name), ["Heron Foods", "Petrol Station", "Home"]);
 
-  list = moveTripStop(store, 1, -1);
+  list = moveTripStop(list, 1, -1);
   assert.deepEqual(list.map(s => s.name), ["Petrol Station", "Heron Foods", "Home"]);
 
-  list = moveTripStop(store, 0, 1);
+  list = moveTripStop(list, 0, 1);
   assert.deepEqual(list.map(s => s.name), ["Heron Foods", "Petrol Station", "Home"]);
 
   // Out-of-bounds moves are safe no-ops
-  assert.deepEqual(moveTripStop(store, 0, -1).map(s => s.name), ["Heron Foods", "Petrol Station", "Home"]);
-  assert.deepEqual(moveTripStop(store, 2, 1).map(s => s.name), ["Heron Foods", "Petrol Station", "Home"]);
+  assert.deepEqual(moveTripStop(list, 0, -1).map(s => s.name), ["Heron Foods", "Petrol Station", "Home"]);
+  assert.deepEqual(moveTripStop(list, 2, 1).map(s => s.name), ["Heron Foods", "Petrol Station", "Home"]);
 
-  list = removeTripStop(store, 1);
+  list = removeTripStop(list, 1);
   assert.deepEqual(list.map(s => s.name), ["Heron Foods", "Home"]);
 
-  // Cap at TRIP_MAX (10 matching clio040.c TRIP_MAX_TARGETS)
+  // Cap at TRIP_MAX (matching clio040.c TRIP_MAX_TARGETS)
   for (let i = 0; i < TRIP_MAX + 5; i++) {
-    list = addTripStop(store, { name: `Stop ${i}`, lat: 51 + i * 0.01, lon: -0.1 });
+    list = addTripStop(list, { name: `Stop ${i}`, lat: 51 + i * 0.01, lon: -0.1 });
   }
   assert.equal(list.length, TRIP_MAX);
 
+  assert.deepEqual(saveTrip(store, list), list);
+  assert.deepEqual(loadTrip(store), list);
   assert.deepEqual(clearTrip(store), []);
   assert.deepEqual(loadTrip(store), []);
 
@@ -139,4 +141,20 @@ test("parseShareParams handles iOS Shortcuts URLs, direct coords, action=stop, a
 
   // Invalid coordinates fall back cleanly instead of throwing
   assert.equal(parseShareParams("?lat=999&lon=0"), null);
+});
+
+
+test("live trip edits normalise metadata without storage and reject invalid edits", () => {
+  const initial = [];
+  const list = addTripStop(initial, {name: "  Test  ", lat: 51.12345678, lon: -1, via: true, legDistM: 123.6, legDurS: 45.4});
+  assert.deepEqual(initial, []);
+  assert.deepEqual(list, [{name:"Test", lat:51.123457, lon:-1, via:true, legDistM:124, legDurS:45}]);
+  assert.equal(addTripStop(list, {lat:999, lon:0}), list);
+  assert.equal(addTripStop(list, null), list);
+  assert.equal(moveTripStop(list, 0, 0), list);
+  assert.equal(moveTripStop(list, -1, 1), list);
+  assert.equal(removeTripStop(list, 0.5), list);
+  const full = Array(TRIP_MAX).fill(list[0]);
+  assert.equal(addTripStop(full, list[0]), full);
+  assert.deepEqual(removeTripStop(list, 0), []);
 });

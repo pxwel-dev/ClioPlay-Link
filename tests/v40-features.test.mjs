@@ -154,6 +154,7 @@ test("Global Open-Meteo WMO mapper detects ice, fog, storm, heavy rain, wind & c
 
 test("Open-Meteo fetcher decodes current conditions", async () => {
   const mockWeatherFetch = async () => Response.json({
+    latitude:54.98,longitude:-1.62,
     current: { temperature_2m: 4, weather_code: 65, wind_speed_10m: 35, wind_gusts_10m: 50, visibility: 4000, precipitation: 6.2 }
   });
   const w = await fetchOpenMeteoWeather(54.9783, -1.6178, mockWeatherFetch);
@@ -174,6 +175,7 @@ test("weather rides inside sendDestination, sendTrip & syncChanges in one sessio
       clockSyncedThisSession: true,
       batchSeq: 1,
       getForceLegacy: () => false,
+      isWeatherAllowed: () => true,
       getLegacySeconds: () => 4,
       nextSeq: () => seq++,
       _runBurst: fn => fn(),

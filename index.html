@@ -10,11 +10,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ClioPlay Link">
-  <link rel="manifest" href="./manifest.webmanifest?v=4.5.3">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4.5.3">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4.5.3">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4.5.3">
-  <link rel="stylesheet" href="./styles.css?v=4.5.3-ui-polish-6">
+  <link rel="manifest" href="./manifest.webmanifest?v=5.0.0">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=5.0.0">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=5.0.0">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=5.0.0">
+  <link rel="stylesheet" href="./styles.css?v=5.0.0">
   <title>ClioPlay Link</title>
 </head>
 <body>
@@ -254,7 +254,7 @@
               </svg>
             </span>
             <span class="send-copy">
-              <strong id="sendLabel" data-i18n="send_to_car">Send to ClioPlay</strong>
+              <strong id="sendLabel" data-i18n="btn_sync_to_car_clean">Sync to Car</strong>
               <small id="sendSubtext"></small>
             </span>
             <span class="send-progress" aria-hidden="true"><span id="sendProgressFill" class="send-progress-fill"></span></span>
@@ -326,10 +326,9 @@
           <button id="presetsTabButton" class="segmented-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-i18n="subtab_presets">Presets</button>
         </div>
 
-        <section id="recentDrivesSection" class="surface recent-drives-section" hidden></section>
         <div id="recentRoutesToolbar" class="places-toolbar" hidden>
-          <h3 data-i18n="recent_routes">Recent routes</h3>
-          <button id="clearRecentsButton" class="chip-button chip-danger" type="button" hidden data-i18n="recent_clear_routes">Clear routes</button>
+          <span></span>
+          <button id="clearRecentsButton" class="chip-button chip-danger" type="button" hidden data-i18n="btn_clear">Clear</button>
         </div>
 
         <ul id="placesList" class="places-list"></ul>
@@ -418,10 +417,8 @@
         <section class="surface insights-card" aria-labelledby="insightsTitle">
           <div class="section-head">
             <h2 id="insightsTitle" data-i18n="insights_heading">Driving Insights</h2>
-            <button id="viewRecentDrivesButton" class="chip-button" type="button" hidden data-i18n="insights_recent_drives">Recent drives</button>
           </div>
           <div id="insightsContainer"></div>
-          <button type="button" class="chip-button" data-guide="intelligence" data-i18n="guide_learn_more">Learn more in Guide</button>
         </section>
       </section>
 
@@ -436,6 +433,8 @@
 
         <!-- Head-unit preferences -->
         <div id="settingsPanelCar" class="settings-panel" role="tabpanel" aria-labelledby="settingsTabCar">
+
+
           <!-- 1. Display -->
           <details class="surface settings-accordion" data-cat="display" open>
             <summary class="accordion-summary">
@@ -451,11 +450,32 @@
               </span>
             </summary>
             <div class="accordion-body">
-              <div class="setting-row" data-pref-key="bright">
-                <label class="setting-label" for="prefBright"><strong data-i18n="pref_bright">Brightness</strong></label>
+              <div class="setting-row" data-pref-key="dayBright">
+                <label class="setting-label" for="prefDayBright"><strong data-i18n="pref_day_bright">Day brightness</strong></label>
                 <div class="setting-range-wrap">
-                  <input id="prefBright" class="setting-range" type="range" min="10" max="100" step="5" value="80">
-                  <span id="prefBrightVal" class="value-pill">80%</span>
+                  <input id="prefDayBright" class="setting-range" type="range" min="10" max="100" step="5" value="80">
+                  <span id="prefDayBrightVal" class="value-pill">80%</span>
+                </div>
+              </div>
+              <div class="setting-row" data-pref-key="nightBright">
+                <label class="setting-label" for="prefNightBright"><strong data-i18n="pref_night_bright">Night brightness</strong></label>
+                <div class="setting-range-wrap">
+                  <input id="prefNightBright" class="setting-range" type="range" min="10" max="100" step="5" value="80">
+                  <span id="prefNightBrightVal" class="value-pill">80%</span>
+                </div>
+              </div>
+              <div class="setting-row" data-pref-key="dayContrast">
+                <label class="setting-label" for="prefDayContrast"><strong data-i18n="pref_day_contrast">Day contrast</strong></label>
+                <div class="setting-range-wrap">
+                  <input id="prefDayContrast" class="setting-range" type="range" min="0" max="100" step="5" value="0">
+                  <span id="prefDayContrastVal" class="value-pill">0%</span>
+                </div>
+              </div>
+              <div class="setting-row" data-pref-key="nightContrast">
+                <label class="setting-label" for="prefNightContrast"><strong data-i18n="pref_night_contrast">Night contrast</strong></label>
+                <div class="setting-range-wrap">
+                  <input id="prefNightContrast" class="setting-range" type="range" min="0" max="100" step="5" value="0">
+                  <span id="prefNightContrastVal" class="value-pill">0%</span>
                 </div>
               </div>
               <div class="setting-row" data-pref-key="theme">
@@ -501,10 +521,6 @@
             </summary>
             <div class="accordion-body">
               <div id="appearanceEditor" class="appearance-editor"></div>
-              <div class="setting-row" data-pref-key="gpsHud">
-                <span class="setting-label"><strong data-i18n="pref_gps_hud">GPS HUD panel</strong></span>
-                <button id="prefGpsHud" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
-              </div>
               <div class="setting-row" data-pref-key="topSwap">
                 <span class="setting-label"><strong data-i18n="pref_top_swap">Swap top pills</strong></span>
                 <button id="prefTopSwap" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
@@ -539,16 +555,13 @@
                   <option value="2" data-i18n="opt_imperial">Imperial (mi)</option>
                 </select>
               </div>
-              <div class="setting-row" data-pref-key="autozoom">
-                <span class="setting-label"><strong data-i18n="pref_autozoom">Auto zoom</strong></span>
-                <button id="prefAutozoom" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
-              </div>
               <div class="setting-row" data-pref-key="cameras">
                 <label class="setting-label" for="prefCameras"><strong data-i18n="pref_cameras">Camera alerts</strong></label>
                 <select id="prefCameras" class="setting-select">
                   <option value="0" data-i18n="opt_off">Off</option>
-                  <option value="1" data-i18n="opt_on">On</option>
-                  <option value="2" data-i18n="opt_silent">Silent</option>
+                  <option value="1" data-i18n="opt_visual">Visual</option>
+                  <option value="2" data-i18n="opt_phone_audio">Phone audio</option>
+                  <option value="3" data-i18n="opt_overspeed_audio">Overspeed audio</option>
                 </select>
               </div>
               <div class="setting-row" data-pref-key="navChimes">
@@ -578,14 +591,14 @@
             </div>
           </details>
 
-          <!-- 4. Driving history -->
+          <!-- 4. Intelligent Navigation -->
           <details class="surface settings-accordion" data-cat="history">
             <summary class="accordion-summary">
               <span class="accordion-title">
                 <span class="cat-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 </span>
-                <strong data-i18n="cat_history">Driving history</strong>
+                <strong data-i18n="cat_history">Intelligent Navigation</strong>
               </span>
               <span class="accordion-right">
                 <span class="cat-badge" data-cat-badge="history" hidden></span>
@@ -597,6 +610,14 @@
                 <span class="setting-label"><strong data-i18n="pref_learn">Learn driving history</strong></span>
                 <button id="prefLearnHistory" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
               </div>
+              <div class="setting-row" data-pref-key="navAutonomy">
+                <label class="setting-label" for="prefNavAutonomy"><strong data-i18n="pref_nav_autonomy">Navigation autonomy</strong></label>
+                <select id="prefNavAutonomy" class="setting-select">
+                  <option value="0" data-i18n="opt_manual">Manual</option>
+                  <option value="1" data-i18n="opt_assisted">Assisted</option>
+                  <option value="2" data-i18n="opt_intelligent">Intelligent</option>
+                </select>
+              </div>
               <div class="setting-row" data-pref-key="destPred">
                 <span class="setting-label"><strong data-i18n="pref_dest_pred">Destination suggestions</strong></span>
                 <button id="prefDestPred" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
@@ -605,6 +626,57 @@
                 <span class="setting-label"><strong data-i18n="pref_diversions">Intelligent diversions</strong></span>
                 <button id="prefDiversions" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
               </div>
+              <div class="setting-row" data-pref-key="navAutoDest">
+                <span class="setting-label"><strong data-i18n="pref_nav_auto_dest">Automatic destinations</strong></span>
+                <button id="prefNavAutoDest" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="setting-row" data-pref-key="navAutoTraffic">
+                <span class="setting-label"><strong data-i18n="pref_nav_auto_traffic">Automatic diversions</strong></span>
+                <button id="prefNavAutoTraffic" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="setting-row" data-pref-key="navAutoUsual">
+                <span class="setting-label"><strong data-i18n="pref_nav_auto_usual">Automatic usual routes</strong></span>
+                <button id="prefNavAutoUsual" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+              </div>
+            </div>
+          </details>
+
+          <details id="adaptiveWeatherPanel" class="surface settings-accordion" data-cat="weather">
+            <summary class="accordion-summary">
+              <span class="accordion-title">
+                <span class="cat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.5 1A3.5 3.5 0 1 0 7 16Z"/><path d="m9 19-1 2m5-2-1 2m5-2-1 2"/></svg>
+                </span>
+                <strong id="adaptiveWeatherTitle" data-i18n="aw_section">Weather</strong>
+              </span>
+              <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="accordion-body weather-settings">
+              <div class="setting-row">
+                <span id="adaptiveWeatherLabel" class="setting-label"><strong data-i18n="aw_title">Adaptive weather</strong></span>
+                <button id="adaptiveWeatherEnable" class="toggle-switch" type="button" role="switch" aria-labelledby="adaptiveWeatherLabel" aria-describedby="adaptiveWeatherIntro" aria-checked="true"></button>
+              </div>
+              <p id="adaptiveWeatherIntro" class="weather-note" data-i18n="aw_intro">Adaptive weather adds forecasts for your route in ClioPlay.</p>
+              <div class="setting-row">
+                <span id="habitualWeatherLabel" class="setting-label"><strong data-i18n="aw_habitual">Habitual weather</strong></span>
+                <button id="habitualWeatherEnable" class="toggle-switch" type="button" role="switch" aria-labelledby="habitualWeatherLabel" aria-describedby="habitualWeatherPrivacy" aria-checked="false"></button>
+              </div>
+              <p id="habitualWeatherPrivacy" class="weather-note" data-i18n="habitual_privacy">Habitual weather adds forecasts for places you visit often. It shares approximate areas with Open-Meteo.</p>
+              <div class="weather-actions">
+                <button id="adaptiveWeatherCancel" type="button" class="pill-action" data-i18n="aw_cancel" disabled hidden>Cancel refresh</button>
+              </div>
+              <details class="weather-disclosure">
+                <summary data-i18n="aw_manage">Manage forecast data</summary>
+                <div class="weather-disclosure-body">
+                  <div class="setting-row">
+                    <span id="adaptiveWeatherStorageLabel" class="setting-label"><strong data-i18n="aw_remember">Remember forecasts on this phone</strong></span>
+                    <button id="adaptiveWeatherStorage" class="toggle-switch" type="button" role="switch" aria-labelledby="adaptiveWeatherStorageLabel" aria-checked="false"></button>
+                  </div>
+                  <div class="weather-actions">
+                    <button id="adaptiveWeatherClear" type="button" class="pill-action pill-action-danger" data-i18n="aw_clear">Clear car forecast</button>
+                  </div>
+                </div>
+              </details>
             </div>
           </details>
 
@@ -635,15 +707,32 @@
                 <span class="setting-label"><strong data-i18n="pref_clock_auto">Automatic clock</strong></span>
                 <button id="prefClockAuto" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
               </div>
+              <div class="setting-row" data-pref-key="tzMin">
+                <label class="setting-label" for="prefTzOffset"><strong data-i18n="pref_tz_offset">Clock offset</strong></label>
+                <select id="prefTzOffset" class="setting-select"></select>
+              </div>
+              <div class="setting-row" data-pref-key="fastWake">
+                <span class="setting-label"><strong data-i18n="pref_fast_wake">Fast wake</strong></span>
+                <button id="prefFastWake" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
+              </div>
+              <div class="setting-row" data-pref-key="sleepTimeout">
+                <label class="setting-label" for="prefSleepTimeout"><strong data-i18n="pref_sleep_timeout">Sleep timeout</strong></label>
+                <select id="prefSleepTimeout" class="setting-select">
+                  <option value="15">15m</option>
+                  <option value="60">1h</option>
+                  <option value="360">6h</option>
+                  <option value="720">12h</option>
+                  <option value="1440">1d</option>
+                  <option value="4320">3d</option>
+                  <option value="10080">7d</option>
+                </select>
+              </div>
               <div class="setting-row" data-pref-key="debug">
                 <span class="setting-label"><strong data-i18n="pref_debug">Debug log</strong></span>
                 <button id="prefDebug" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
               </div>
             </div>
           </details>
-
-          <button type="button" class="chip-button" data-guide="settings" data-i18n="guide_learn_more">Learn more in Guide</button>
-          <button id="restoreFullProfileBtn" class="pill-action full-width-btn" type="button" data-i18n="btn_restore_profile">Restore Full Profile to Car</button>
 
           <!-- Sticky Apply Changes Bar -->
           <div id="stickyApplyBar" class="sticky-apply-bar" hidden>
@@ -687,6 +776,7 @@
               <button id="exportBackupBtn" class="pill-action" type="button" data-i18n="btn_export_backup">Export JSON</button>
               <button id="importBackupBtn" class="pill-action" type="button" data-i18n="btn_import_backup">Import JSON</button>
               <input id="importBackupInput" type="file" accept="application/json,.json" hidden>
+              <button id="restoreFullProfileBtn" class="pill-action" type="button" data-i18n="btn_restore_profile">Restore Full Profile to Car</button>
             </div>
           </section>
 
@@ -733,7 +823,6 @@
           <p class="guide-note" data-i18n="guide_language">English manual · available offline after first load</p>
           <label for="guideSearch" data-i18n="guide_search">Search the manual</label>
           <div class="guide-search"><input id="guideSearch" type="search" data-i18n-placeholder="guide_search" autocomplete="off"><button id="guideClear" class="chip-button" type="button" data-i18n="btn_clear">Clear</button></div>
-          <p id="guideStatus" class="guide-note" role="status" aria-live="polite"></p>
           <div id="guideChapters"></div>
         </section>
       </section>
@@ -795,6 +884,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
   <audio id="txAudio" playsinline preload="none"></audio>
 
-  <script type="module" src="./app.js?v=4.5.3-ui-polish-6"></script>
+  <script type="module" src="./app.js?v=5.0.0"></script>
 </body>
 </html>
