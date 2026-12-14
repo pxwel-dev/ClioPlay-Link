@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.0.2
+
+- Updated the offline Guide and release notice for ClioPlay v5.0.2 (instant boot/Fast-wake forecast recovery using the hardware RTC and last saved GPS location, strict 8.3 SD filenames and sleeping-remote wake-up for Bluetooth updates).
+- v5.0.2 is distributed as a one-time desktop SD-card update so both the launcher (`ttn`) and app pick up the 8.3 Bluetooth updater markers for future releases.
+
 ## ClioPlay Link v5.0.1
 
 - **Sync from Car** requests the next missing QR frame immediately and uses the camera to confirm progress.

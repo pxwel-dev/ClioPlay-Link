@@ -52,12 +52,13 @@ right zooms in. Keyboard and menu controls stay the same.
 
 ## Intelligent Navigation 2.0 and Adaptive Weather
 
-After installing v5.0.1, sync a forecast once from Link with a GPS fix.
-After a cold start or Fast wake, **Acquiring GPS** appears while the car
-checks the time. With fresh GPS readings, the panel resumes the remaining
-forecast for your location without a phone connection. Time parked counts
-towards the original 24-hour window. Later hours disappear as the forecast
-runs out. Alerts and driving predictions still require fresher data.
+After installing v5.0.2, sync a forecast once from Link with a GPS fix.
+After a cold start or Fast wake, remaining forecasts appear immediately using
+the hardware RTC and your last saved GPS location, then switch automatically to
+live GPS once a fix locks. Time parked counts towards the original 24-hour
+window; beyond 24 hours, the panel shows **Forecast expired** immediately.
+Later hours disappear as the forecast runs out. Alerts and driving predictions
+still require live GPS and fresher data.
 
 Driving Insights reflects your cumulative driving history: drive totals, driving-time charts, learned driving pace per road type, summary badges, frequent places and slowdown hotspots. Tap any road type under **Learned driving pace** to view its normalised confidence progress and the weather condition that impacts your pace most on that road type (comparing Rain / reduced visibility, Adverse conditions and per-road-class Cold (`≤3°C`) from the vehicle ambient sensor). Open the **Guide** tab for the full Intelligent Navigation 2.0 and weather documentation. Weather uses the foreground connection, and the vehicle ambient temperature always takes priority over a forecast estimate.
 

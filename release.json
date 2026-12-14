@@ -1,25 +1,12 @@
 {
-  "version": "5.0.1",
-  "title": "Forecast recovery, HUD controls and faster QR sync",
+  "version": "5.0.2",
+  "title": "Instant forecast recovery and Bluetooth updater fixes",
   "features": [
-    "Sync a forecast once after upgrading. After a restart or Fast wake, the remaining forecast returns when GPS is ready. Time parked counts towards the original 24 hours.",
-    "The driving-map soft keys follow the top HUD pills. Choose Clock left to open Weather / GPS with the left key and BT CTRL with the right.",
-    "Sync from Car requests the next QR code as soon as the camera reads a frame. Keep the camera on the screen until sync finishes.",
-    "With a compatible v5.0.0 installation, scan Sync from Car and choose Update over Bluetooth while parked. Confirm the verified version on the Carminat."
+    "Saved forecasts now appear immediately on cold boot and Fast wake using the hardware RTC and last saved GPS location, transitioning automatically to live GPS once fixed.",
+    "If more than 24 hours have passed since the forecast was synced, ClioPlay immediately shows Forecast expired from startup.",
+    "Fixed strict 8.3 SD filenames for Bluetooth runtime updates (ota.nxt / ota.try / ota.cur) and forecast clock persistence (wxc.tmp), plus remote wake-up discovery during the update confirmation screen.",
+    "Apply v5.0.2 once using the desktop SD updater so both the launcher (ttn) and main app pick up the 8.3 updater markers for future Bluetooth updates."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.1",
-  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
-  "bluetooth": {
-    "0": {
-      "size": 940878,
-      "sha256": "3da2b74ad59015b2d97370c6a3b62eca6a4b459460b82074cc9ddf3153aca2bc",
-      "deltas": {
-        "5.0.0": {
-          "size": 151317,
-          "sha256": "0c218516d7ba857c90697299e3e187c272793677eca0bc3cbe311a07dc50c997",
-          "baseHash": "5a10026e186870dabf552c6afe5b669a38c203e064cb462de68102b9d14e3aaf"
-        }
-      }
-    }
-  }
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.2",
+  "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md"
 }
