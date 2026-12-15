@@ -242,7 +242,7 @@
   "ap_Light glass required": "Выберите более светлое стекло для режима День.",
   "ap_Contrast detail": "В режиме {mode} увеличьте контраст между «{colour}» и «{surface}».",
   "appearance_sync_failed": "Ошибка синхронизации. Проверьте Bluetooth и повторите попытку.",
-  "ap_Edit colours": "Изменить цвета",
+  "ap_HUD Colours": "Цвета HUD",
   "ap_Reset this palette": "Сбросить эту палитру",
   "ap_Trip": "Поездка",
   "ap_Navigation": "Навигация",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Звук при превышении",
   "pref_tz_offset": "Сдвиг часов",
   "pref_fast_wake": "Быстрый выход",
-  "pref_sleep_timeout": "Таймаут сна"
+  "pref_sleep_timeout": "Таймаут сна",
+  "ap_Map colours": "Цвета карты",
+  "ap_Map background": "Фон карты",
+  "ap_Minor roads": "Местные дороги",
+  "ap_Major roads": "Главные дороги",
+  "ap_Motorways": "Автомагистрали",
+  "ap_Road outlines": "Контуры дорог",
+  "ap_Water": "Вода",
+  "ap_Green spaces": "Зелёные зоны",
+  "ap_Navigation route": "Маршрут",
+  "ap_Vehicle marker": "Значок авто",
+  "ap_Match theme": "По теме",
+  "ap_Original": "Исходная",
+  "ap_Low map contrast": "Низкая контрастность карты"
 }

@@ -4,7 +4,12 @@ export function updateOffer(release, car) {
   if (!release || ![0,1].includes(car.updateVariant) ||
       !/^\d+\.\d+\.\d+$/.test(release.version)) return null;
   // Earlier launchers cannot boot the short SD update markers.
-  if (release.bluetoothFrom && car.version !== release.bluetoothFrom) return null;
+  // Old notices name one base. A release can also list several tested launchers.
+  const bases = release.bluetoothFrom;
+  if (bases !== undefined) {
+    const allowed = Array.isArray(bases) ? bases : [bases];
+    if (typeof car.version !== "string" || !allowed.includes(car.version)) return null;
+  }
   const entry = release.bluetooth?.[car.updateVariant];
   const valid = item => item && Number.isInteger(item.size) && item.size>=152 &&
     item.size<=1572864 && /^[0-9a-f]{64}$/.test(item.sha256);

@@ -242,7 +242,7 @@
   "ap_Light glass required": "दिन के लिए हल्के रंग का ग्लास चुनें।",
   "ap_Contrast detail": "{mode} मोड में {colour} और {surface} का कंट्रास्ट बढ़ाएँ।",
   "appearance_sync_failed": "सिंक नहीं हुआ। ब्लूटूथ जाँचकर फिर कोशिश करें।",
-  "ap_Edit colours": "रंग बदलें",
+  "ap_HUD Colours": "HUD के रंग",
   "ap_Reset this palette": "यह पैलेट रीसेट करें",
   "ap_Trip": "यात्रा",
   "ap_Navigation": "नेविगेशन",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "ओवरस्पीड ऑडियो",
   "pref_tz_offset": "घड़ी का अंतर",
   "pref_fast_wake": "तेज़ वेक",
-  "pref_sleep_timeout": "स्लीप टाइमआउट"
+  "pref_sleep_timeout": "स्लीप टाइमआउट",
+  "ap_Map colours": "मानचित्र के रंग",
+  "ap_Map background": "मानचित्र की पृष्ठभूमि",
+  "ap_Minor roads": "छोटी सड़कें",
+  "ap_Major roads": "मुख्य सड़कें",
+  "ap_Motorways": "मोटरमार्ग",
+  "ap_Road outlines": "सड़क की सीमाएँ",
+  "ap_Water": "जल",
+  "ap_Green spaces": "हरित क्षेत्र",
+  "ap_Navigation route": "नेविगेशन मार्ग",
+  "ap_Vehicle marker": "वाहन चिह्न",
+  "ap_Match theme": "थीम के अनुसार",
+  "ap_Original": "मूल",
+  "ap_Low map contrast": "मानचित्र का कंट्रास्ट कम है"
 }

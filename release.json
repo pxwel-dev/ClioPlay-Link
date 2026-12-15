@@ -1,23 +1,32 @@
 {
-  "version": "5.0.3",
-  "title": "Fresh learning and optional history migration",
+  "version": "5.1.0",
+  "title": "Map colours and optional Phone controls",
   "features": [
-    "Carminat archives pre-v5.0.3 driving history once, even if you skip this release. Later updates keep new and restored journeys.",
-    "Use migrate_legacy_driving_history.py in the extracted desktop ZIP to merge journeys and optionally estimate road pace. Sync from Car to see unique drives per road group.",
-    "Standard v5.0.2 installations can update over Bluetooth while parked. For older versions, use the desktop SD updater to install the updated launcher."
+    "Maps now follow your HUD theme. In Personalisation → Map colours, choose Original for the previous look or customise nine colours for Day and Night. Save them with your theme.",
+    "Calls (beta) is off by default. Enable it in Carminat Settings → Phone to dial favourites and answer calls. Use the handset or speaker for audio. Contact sharing is optional.",
+    "Standard v5.0.2 and v5.0.3 installations can update over Bluetooth after Sync from Car. Older installations need the desktop SD updater.",
+    "Coming from v5.0.2? Your old journeys are archived once. The desktop ZIP includes the optional history migration tool."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.0.3",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
-  "bluetoothFrom": "5.0.2",
+  "bluetoothFrom": [
+    "5.0.2",
+    "5.0.3"
+  ],
   "bluetooth": {
     "0": {
-      "size": 945846,
-      "sha256": "7df75907881a1741c1900a5061e90c088afed387c7fe09be8a1d39fd4af3f70e",
+      "size": 974881,
+      "sha256": "69811ec7de6cb78b2eab82dbd52cb5a68b392fdf2989e2a792ac43c2c1e1d491",
       "deltas": {
         "5.0.2": {
-          "size": 464370,
-          "sha256": "8bfdb67420e9f3df8b5b075ae35cd7fb38eab4bf38956528ef42f8b1189ecb0c",
+          "size": 531181,
+          "sha256": "981e2b6484ebdd8799942f72a597a11ca8e86bd82a018f788b1c1af895f3dfae",
           "baseHash": "2281d7b426bbb65dbc8a00f6c5177cd687c3f4e50927448a3abbd8d1918ac795"
+        },
+        "5.0.3": {
+          "size": 273609,
+          "sha256": "e1e8f36adf0a9caabf85a8f5053a2dd98bf43990f1244a7ac6cb1c26de28e2de",
+          "baseHash": "350775eac6aa1d7274b6141c0c1b6a1866f423708ba0df245f0d4cefdea7fa28"
         }
       }
     }

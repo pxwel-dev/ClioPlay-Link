@@ -216,6 +216,48 @@ export function preset(index = 0, revision = 0) {
   return { revision, enabled: Boolean(overrides), colors: colours };
 }
 
+const mapPresets = [
+  [[55068, 61375, 25942, 19576, 48730, 42684, 40533, 57680, 60291], [2211, 10795, 17394, 19543, 66, 6732, 11082, 64310, 62696]],
+  [[55101, 61407, 30071, 17400, 42489, 38493, 46809, 45293, 58178], [2244, 10827, 17525, 21755, 99, 4522, 6599, 64567, 64874]],
+  [[63257, 65468, 54573, 45990, 50545, 40506, 50868, 39208, 4816], [8353, 20997, 41928, 56520, 4160, 6600, 12740, 65037, 36735]],
+  [[59133, 65471, 44184, 33590, 48506, 44604, 46777, 37162, 56066], [6244, 18891, 33653, 44156, 2082, 8586, 8679, 64890, 30587]],
+  [[57116, 63422, 40245, 27568, 46584, 44603, 48792, 14958, 56066], [4291, 14890, 27568, 38199, 65, 6536, 8646, 63423, 64712]],
+  [[61179, 65437, 50224, 39434, 50484, 40473, 48789, 34950, 4750], [8290, 20871, 39466, 47821, 4097, 6536, 10726, 64757, 65196]],
+  [[57179, 63454, 34195, 17517, 42484, 38459, 42611, 4774, 53924], [2274, 10855, 21678, 30160, 129, 4553, 6628, 49105, 64842]],
+  [[55100, 61407, 30134, 9201, 40439, 36411, 44694, 683, 54083], [228, 8777, 15474, 17847, 98, 4522, 4582, 30652, 64811]],
+  [[59226, 65501, 44495, 31848, 46546, 42521, 48818, 19137, 41419], [4322, 14917, 33992, 42570, 64, 6536, 8676, 57323, 64686]],
+  [[57150, 63423, 29882, 13014, 42458, 40541, 46775, 45568, 4463], [2214, 10733, 17270, 25724, 99, 4490, 6631, 64872, 34687]]
+];
+export const MAP_ROLES = ["Map background", "Minor roads", "Major roads", "Motorways",
+  "Road outlines", "Water", "Green spaces", "Navigation route", "Vehicle marker"];
+export const MAP_MODES = ["Match theme", "Original", "Custom"];
+export const hasAppearance = p => Boolean(p?.enabled || p?.mapMode || p?.mapColors);
+const sameMap = (a,b) => (a.mapMode ?? 0) === (b.mapMode ?? 0) &&
+  ((!a.mapColors && !b.mapColors) || Boolean(a.mapColors && b.mapColors &&
+    a.mapColors.every((row, i) => row.every((c,j) => c === b.mapColors[i][j]))));
+function mapIssue(row, mode) {
+  const light = lum(row[0]);
+  if (mode ? light > 1200 : light < 5800) return {type:"map", mode, role:0};
+  for (const [role,surface,ratio] of [[7,0,30],[8,0,15],[1,4,12],[3,0,14]]) {
+    if (!contrast(row[role],row[surface],ratio)) return {type:"map", mode, role, surface};
+  }
+  return null;
+}
+export function mapColours(profile, mode) {
+  if (profile.mapMode === 2) return profile.mapColors[mode].slice();
+  const index = profile.mapMode === 1 ? 0 : presetIndex(profile);
+  if (index !== CUSTOM_PRESET) return mapPresets[index][mode].slice();
+  const base = mapPresets[0][mode];
+  const row = base.map((c,i) => i>6 ? c : mix(c,profile.colors[mode][i===0?0:6],
+    i===0 ? 7 : i===2 || i===3 ? 11 : 14));
+  return (mapIssue(row,mode) ? base : row).slice();
+}
+export function setMapMode(profile, index) {
+  if (index===2 && !profile.mapColors) profile.mapColors=[0,1].map(m=>mapColours(profile,m));
+  if (index || profile.mapColors) profile.mapMode=index;
+  else delete profile.mapMode;
+}
+
 export function appearanceIssues(profile) {
   if (!profile || typeof profile.enabled !== "boolean" ||
       !Number.isInteger(profile.revision) || profile.revision < 0 || profile.revision > 0xffffffff ||
@@ -225,6 +267,17 @@ export function appearanceIssues(profile) {
     return [{ type: "profile" }];
   }
   const issues = [];
+  if (![0,1,2].includes(profile.mapMode ?? 0) || (profile.mapMode===2 && !profile.mapColors))
+    return [{type:"profile"}];
+  if (profile.mapColors !== undefined) {
+    if (!Array.isArray(profile.mapColors) || profile.mapColors.length!==2 ||
+        profile.mapColors.some(row=>!Array.isArray(row)||row.length!==MAP_ROLES.length||
+          row.some(c=>!Number.isInteger(c)||c<0||c>65535))) return [{type:"profile"}];
+    profile.mapColors.forEach((row,mode)=>{
+      const issue=mapIssue(row,mode);
+      if(issue) issues.push(issue);
+    });
+  }
   const record = (mode, type, role, surface) => issues.push({ mode, type, role, surface });
   for (const [mode, colours] of profile.colors.entries()) {
     for (const surface of [0, 1]) {
@@ -243,12 +296,14 @@ export function appearanceIssues(profile) {
   return issues;
 }
 export const validAppearance = profile => appearanceIssues(profile).length === 0;
-export const cloneAppearance = profile => ({ ...profile, colors: profile.colors.map(mode => mode.slice()) });
-export const equalAppearance = (a, b) => Boolean(a && b && a.enabled === b.enabled &&
+export const cloneAppearance = profile => ({ ...profile, colors: profile.colors.map(mode => mode.slice()),
+  ...(profile.mapColors ? {mapColors: profile.mapColors.map(row=>row.slice())} : {}) });
+const sameUI = (a, b) => Boolean(a && b && a.enabled === b.enabled &&
   Array.isArray(a.colors) && a.colors.length === 2 && Array.isArray(b.colors) && b.colors.length === 2 &&
   a.colors.every((mode, i) => Array.isArray(mode) && mode.length === ROLES.length &&
     Array.isArray(b.colors[i]) && b.colors[i].length === ROLES.length &&
     mode.every((colour, j) => colour === b.colors[i][j])));
+export const equalAppearance = (a,b) => sameUI(a,b) && sameMap(a,b);
 const factoryPreview = [
   [rgb565(247, 251, 255), rgb565(247, 251, 255), 0x1146, 0x534e, 0x039b, 0xffff, 0x039b, 0xe150, rgb565(128, 151, 174)],
   [rgb565(13, 21, 33), rgb565(13, 21, 33), 0xf7bf, 0x9d76, 0x1a2b, 0xffff, 0x64ff, 0xfb36, rgb565(125, 152, 184)]
@@ -256,21 +311,26 @@ const factoryPreview = [
 export const previewColours = (profile, mode) => profile.enabled ? profile.colors[mode] : factoryPreview[mode];
 export function presetIndex(profile) {
   if (!profile.enabled) return 0;
-  for (let i = 0; i < CUSTOM_PRESET; i++) if (equalAppearance(profile, preset(i))) return i;
+  for (let i = 0; i < CUSTOM_PRESET; i++) if (sameUI(profile, preset(i))) return i;
   return CUSTOM_PRESET;
 }
 export function packAppearance(profile) {
   if (!validAppearance(profile)) throw Error("Invalid or low-contrast appearance");
-  const bytes = new Uint8Array(AP_BYTES);
+  const extended = Boolean(profile.mapMode || profile.mapColors);
+  const bytes = new Uint8Array(extended ? 79 : AP_BYTES);
   const view = new DataView(bytes.buffer);
-  bytes[0] = 1;
+  bytes[0] = extended ? 2 : 1;
   bytes[1] = Number(profile.enabled);
   view.setUint32(2, profile.revision, true);
   profile.colors.flat().forEach((colour, i) => view.setUint16(6 + 2 * i, colour, true));
+  if (extended) {
+    bytes[42] = (profile.mapMode ?? 0) | (profile.mapColors ? 128 : 0);
+    profile.mapColors?.flat().forEach((c,i)=>view.setUint16(43+2*i,c,true));
+  }
   return bytes;
 }
 export function unpackAppearance(bytes) {
-  if (!(bytes instanceof Uint8Array) || bytes.length !== AP_BYTES || bytes[0] !== 1 || bytes[1] > 1) return null;
+  if (!(bytes instanceof Uint8Array) || !((bytes.length===AP_BYTES && bytes[0]===1) || (bytes.length===79 && bytes[0]===2)) || bytes[1] > 1) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const profile = {
     revision: view.getUint32(2, true),
@@ -279,11 +339,16 @@ export function unpackAppearance(bytes) {
       view.getUint16(6 + 2 * (mode * ROLES.length + i), true)
     ))
   };
+  if (bytes[0]===2) {
+    profile.mapMode=bytes[42]&127;
+    if (bytes[42]&128) profile.mapColors=[0,1].map(m=>MAP_ROLES.map((_,i)=>view.getUint16(43+2*(m*9+i),true)));
+    else if (bytes.subarray(43).some(Boolean)) return null;
+  }
   return validAppearance(profile) ? profile : null;
 }
 export function mergeAppearance(draft, base, incoming, localEdit = false) {
   if (!validAppearance(incoming)) return { draft, base, conflict: false };
-  if (!validAppearance(draft) || (!base && !localEdit && !draft.enabled) || equalAppearance(draft, base) || equalAppearance(draft, incoming)) {
+  if (!validAppearance(draft) || (!base && !localEdit && !hasAppearance(draft)) || equalAppearance(draft, base) || equalAppearance(draft, incoming)) {
     return { draft: incoming, base: incoming, conflict: false };
   }
   return {
@@ -328,16 +393,16 @@ export function normaliseThemeLibrary(raw, legacy = null) {
   for (const entry of source) {
     const name = cleanThemeName(entry?.name);
     if (!name || !Number.isInteger(entry?.id) || entry.id < 1 || entry.id > THEME_LIBRARY_MAX ||
-        !validAppearance(entry.profile) || !entry.profile.enabled ||
+        !validAppearance(entry.profile) || !hasAppearance(entry.profile) ||
         result.some(item => item.id === entry.id || item.name.toLowerCase() === name.toLowerCase())) continue;
-    result.push({ id: entry.id, name, profile: { revision: 0, enabled: true, colors: entry.profile.colors.map(mode=>mode.slice()) } });
+    result.push({ id: entry.id, name, profile: { ...cloneAppearance(entry.profile), revision: 0 } });
   }
   return result.sort((a,b) => a.id - b.id);
 }
 export function addTheme(raw, name, profile) {
   const entries = normaliseThemeLibrary(raw);
   name = cleanThemeName(name);
-  if (!validAppearance(profile) || !profile.enabled) return { error: "Choose a custom palette first" };
+  if (!validAppearance(profile) || !hasAppearance(profile)) return { error: "Choose a custom palette first" };
   if (!name) return { error: "Theme name" };
   if (entries.some(item => item.name.toLowerCase() === name.toLowerCase())) return { error: "Theme name already used" };
   if (entries.length >= THEME_LIBRARY_MAX) return { error: "Theme library full" };

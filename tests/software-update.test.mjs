@@ -229,3 +229,28 @@ test("require the short-name launcher for v5.0.3",()=>{
   assert.equal(updateOffer(release,{version:"5.0.1",updateVariant:0}),null);
   assert.ok(updateOffer(release,{version:"5.0.2",updateVariant:0}));
 });
+
+test("Link offers the signed files for each supported launcher and a full fallback", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { createHash } = await import("node:crypto");
+  const read = name => readFile(new URL("../" + name, import.meta.url));
+  const release = JSON.parse(await read("release.json"));
+  const car = {updateVariant:0, deltaUpdates:true, stereoUpdates:true};
+  for (const version of ["5.0.2", "5.0.3"]) {
+    const patch = updateOffer(release, {...car, version});
+    assert.equal(patch.from, version);
+    assert.deepEqual(updateOffer(release, {...car, version, deltaUpdates:false}), {...patch.full, legacy:true});
+    for (const offer of [patch, patch.full]) {
+      const suffix = offer.from ? "-from-" + version : "";
+      const file = await read("clioplay-" + release.version + "-0" + suffix + ".cpupd");
+      assert.equal(file.length, offer.size);
+      assert.equal(createHash("sha256").update(file).digest("hex"), offer.sha256);
+      assert.equal(file.toString("ascii",0,4), offer.from ? "CPD1" : "CPU1");
+      assert.equal(file.subarray(4,7).join("."), release.version);
+      if (offer.from) assert.equal(file.toString("hex",152,184), offer.baseHash);
+    }
+  }
+  for (const version of ["5.0.0", "5.0.1", release.version, undefined])
+    assert.equal(updateOffer(release, {...car,version}), null);
+  assert.equal(updateOffer(release,{...car, version:"5.0.3", updateVariant:1}), null);
+});

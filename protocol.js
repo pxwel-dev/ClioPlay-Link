@@ -120,7 +120,7 @@ export function buildClp3Fave(op, lat, lon, name, seq) {
 
 export function buildClp3Appearance(appearance, seq) {
   const hex = Array.from(packAppearance(appearance), b => b.toString(16).toUpperCase().padStart(2, "0")).join("");
-  return signClp3(`CLP3:A:${hex}`, seq, "Appearance v1");
+  return signClp3(`CLP3:A:${hex}`, seq, hex.startsWith("02") ? "Appearance v2" : "Appearance v1");
 }
 
 export function buildClp3Prefs(prefs, seq, { v5 = false } = {}) {

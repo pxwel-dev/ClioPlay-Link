@@ -242,7 +242,7 @@
   "ap_Light glass required": "请选择更浅的日间玻璃颜色。",
   "ap_Contrast detail": "在{mode}模式下，请提高{colour}与{surface}的对比度。",
   "appearance_sync_failed": "同步失败，请检查蓝牙后重试。",
-  "ap_Edit colours": "编辑颜色",
+  "ap_HUD Colours": "HUD 颜色",
   "ap_Reset this palette": "重置此配色",
   "ap_Trip": "行程",
   "ap_Navigation": "导航",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "超速语音",
   "pref_tz_offset": "时钟偏移",
   "pref_fast_wake": "快速唤醒",
-  "pref_sleep_timeout": "休眠超时"
+  "pref_sleep_timeout": "休眠超时",
+  "ap_Map colours": "地图颜色",
+  "ap_Map background": "地图背景",
+  "ap_Minor roads": "支路",
+  "ap_Major roads": "主干道",
+  "ap_Motorways": "高速公路",
+  "ap_Road outlines": "道路轮廓",
+  "ap_Water": "水域",
+  "ap_Green spaces": "绿地",
+  "ap_Navigation route": "导航路线",
+  "ap_Vehicle marker": "车辆标记",
+  "ap_Match theme": "跟随主题",
+  "ap_Original": "原始",
+  "ap_Low map contrast": "地图对比度低"
 }

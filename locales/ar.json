@@ -242,7 +242,7 @@
   "ap_Light glass required": "اختر لونًا أفتح للزجاج في الوضع النهاري.",
   "ap_Contrast detail": "في وضع {mode}، زِد التباين بين «{colour}» و«{surface}».",
   "appearance_sync_failed": "تعذّرت المزامنة. تحقّق من البلوتوث وحاول مجددًا.",
-  "ap_Edit colours": "تعديل الألوان",
+  "ap_HUD Colours": "ألوان HUD",
   "ap_Reset this palette": "إعادة ضبط هذه اللوحة",
   "ap_Trip": "الرحلة",
   "ap_Navigation": "الملاحة",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "صوت تجاوز السرعة",
   "pref_tz_offset": "فرق التوقيت",
   "pref_fast_wake": "إيقاظ سريع",
-  "pref_sleep_timeout": "مهلة السكون"
+  "pref_sleep_timeout": "مهلة السكون",
+  "ap_Map colours": "ألوان الخريطة",
+  "ap_Map background": "خلفية الخريطة",
+  "ap_Minor roads": "طرق فرعية",
+  "ap_Major roads": "طرق رئيسية",
+  "ap_Motorways": "طرق سريعة",
+  "ap_Road outlines": "حدود الطرق",
+  "ap_Water": "المياه",
+  "ap_Green spaces": "مساحات خضراء",
+  "ap_Navigation route": "مسار الملاحة",
+  "ap_Vehicle marker": "رمز السيارة",
+  "ap_Match theme": "حسب السمة",
+  "ap_Original": "الأصلي",
+  "ap_Low map contrast": "تباين الخريطة منخفض"
 }

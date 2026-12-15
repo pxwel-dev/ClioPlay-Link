@@ -242,7 +242,7 @@
   "ap_Light glass required": "Scegli un vetro più chiaro per Giorno.",
   "ap_Contrast detail": "In modalità {mode}, aumenta il contrasto tra {colour} e {surface}.",
   "appearance_sync_failed": "Sincronizzazione non riuscita. Controlla il Bluetooth e riprova.",
-  "ap_Edit colours": "Modifica colori",
+  "ap_HUD Colours": "Colori HUD",
   "ap_Reset this palette": "Ripristina questa palette",
   "ap_Trip": "Viaggio",
   "ap_Navigation": "Navigazione",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Audio eccesso",
   "pref_tz_offset": "Fuso orario",
   "pref_fast_wake": "Risveglio rapido",
-  "pref_sleep_timeout": "Timeout sospensione"
+  "pref_sleep_timeout": "Timeout sospensione",
+  "ap_Map colours": "Colori mappa",
+  "ap_Map background": "Sfondo mappa",
+  "ap_Minor roads": "Strade secondarie",
+  "ap_Major roads": "Strade principali",
+  "ap_Motorways": "Autostrade",
+  "ap_Road outlines": "Bordi stradali",
+  "ap_Water": "Acqua",
+  "ap_Green spaces": "Aree verdi",
+  "ap_Navigation route": "Percorso",
+  "ap_Vehicle marker": "Icona veicolo",
+  "ap_Match theme": "Segui tema",
+  "ap_Original": "Originale",
+  "ap_Low map contrast": "Contrasto mappa basso"
 }

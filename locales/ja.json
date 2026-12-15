@@ -242,7 +242,7 @@
   "ap_Light glass required": "昼間のガラスにはより明るい色を選んでください。",
   "ap_Contrast detail": "{mode}モードで「{colour}」と「{surface}」のコントラストを上げてください。",
   "appearance_sync_failed": "同期できませんでした。Bluetooth を確認して再試行してください。",
-  "ap_Edit colours": "色を編集",
+  "ap_HUD Colours": "HUD の色",
   "ap_Reset this palette": "この配色をリセット",
   "ap_Trip": "旅程",
   "ap_Navigation": "ナビゲーション",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "速度超過音声",
   "pref_tz_offset": "時刻オフセット",
   "pref_fast_wake": "クイック起動",
-  "pref_sleep_timeout": "スリープ時間"
+  "pref_sleep_timeout": "スリープ時間",
+  "ap_Map colours": "地図の色",
+  "ap_Map background": "地図の背景",
+  "ap_Minor roads": "一般道",
+  "ap_Major roads": "主要道路",
+  "ap_Motorways": "高速道路",
+  "ap_Road outlines": "道路の輪郭",
+  "ap_Water": "水域",
+  "ap_Green spaces": "緑地",
+  "ap_Navigation route": "案内ルート",
+  "ap_Vehicle marker": "自車マーク",
+  "ap_Match theme": "テーマに合わせる",
+  "ap_Original": "オリジナル",
+  "ap_Low map contrast": "地図のコントラスト不足"
 }

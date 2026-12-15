@@ -242,7 +242,7 @@
   "ap_Light glass required": "יש לבחור זכוכית בהירה יותר למצב יום.",
   "ap_Contrast detail": "במצב {mode}, יש להגדיל את הניגודיות בין {colour} לבין {surface}.",
   "appearance_sync_failed": "הסנכרון נכשל. יש לבדוק את הבלוטות׳ ולנסות שוב.",
-  "ap_Edit colours": "עריכת צבעים",
+  "ap_HUD Colours": "צבעי HUD",
   "ap_Reset this palette": "איפוס לוח צבעים זה",
   "ap_Trip": "נסיעה",
   "ap_Navigation": "ניווט",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "שמע חריגת מהירות",
   "pref_tz_offset": "היסט שעון",
   "pref_fast_wake": "התעוררות מהירה",
-  "pref_sleep_timeout": "זמן שינה"
+  "pref_sleep_timeout": "זמן שינה",
+  "ap_Map colours": "צבעי המפה",
+  "ap_Map background": "רקע המפה",
+  "ap_Minor roads": "כבישים משניים",
+  "ap_Major roads": "כבישים ראשיים",
+  "ap_Motorways": "כבישים מהירים",
+  "ap_Road outlines": "קווי מתאר",
+  "ap_Water": "מים",
+  "ap_Green spaces": "שטחים ירוקים",
+  "ap_Navigation route": "מסלול הניווט",
+  "ap_Vehicle marker": "סמל הרכב",
+  "ap_Match theme": "לפי ערכת הנושא",
+  "ap_Original": "מקורי",
+  "ap_Low map contrast": "ניגודיות מפה נמוכה"
 }

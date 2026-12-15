@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.1.0
+
+- Preview HUD Colours and Map colours together. Choose Match theme, Original or Custom. Both Day and Night map palettes travel with saved themes, backups and appearance sync.
+- The Guide covers opt-in Phone controls, contact sharing and handset audio on Carminat.
+- Offer signed full and changes-only Bluetooth updates to standard v5.0.2 and v5.0.3 installations. Older builds use the desktop SD updater.
+
 ## ClioPlay Link v5.0.3
 
 - Driving Insights shows unique contributing drives per road group, learning coverage and skipped records from v5.0.3. Older versions keep their existing display.

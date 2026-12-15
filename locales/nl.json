@@ -242,7 +242,7 @@
   "ap_Light glass required": "Kies lichter glas voor Dag.",
   "ap_Contrast detail": "Vergroot in {mode} het contrast tussen {colour} en {surface}.",
   "appearance_sync_failed": "Synchronisatie mislukt. Controleer Bluetooth en probeer opnieuw.",
-  "ap_Edit colours": "Kleuren bewerken",
+  "ap_HUD Colours": "HUD-kleuren",
   "ap_Reset this palette": "Dit palet herstellen",
   "ap_Trip": "Rit",
   "ap_Navigation": "Navigatie",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Audio bij te snel",
   "pref_tz_offset": "Klokverschil",
   "pref_fast_wake": "Snel ontwaken",
-  "pref_sleep_timeout": "Slaaptijd"
+  "pref_sleep_timeout": "Slaaptijd",
+  "ap_Map colours": "Kaartkleuren",
+  "ap_Map background": "Kaartachtergrond",
+  "ap_Minor roads": "Zijwegen",
+  "ap_Major roads": "Hoofdwegen",
+  "ap_Motorways": "Snelwegen",
+  "ap_Road outlines": "Wegranden",
+  "ap_Water": "Water",
+  "ap_Green spaces": "Groenzones",
+  "ap_Navigation route": "Navigatieroute",
+  "ap_Vehicle marker": "Voertuigmarkering",
+  "ap_Match theme": "Volg thema",
+  "ap_Original": "Origineel",
+  "ap_Low map contrast": "Laag kaartcontrast"
 }

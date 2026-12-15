@@ -108,3 +108,42 @@ test('library backup round trip retains all named entries without sync approval'
  const backup=buildBackupPayload(storage);assert.deepEqual(backup.appearanceLibrary,lib);
  const restored=restoreBackupPayload(storage,backup).carState;assert.deepEqual(restored.appearanceLibrary,lib);assert.equal(restored.appearanceBase,null);
 });
+
+import { mapColours, setMapMode, cloneAppearance, CUSTOM_PRESET as mapPresetCount } from '../appearance.js';
+test('Day and Night maps round-trip over the extended appearance packet', () => {
+  for (let i = 0; i < mapPresetCount; ++i) {
+    const profile = preset(i, 7);
+    const pair = [0, 1].map(m => mapColours(profile, m));
+    assert.equal(packAppearance(profile).length, 42);
+    setMapMode(profile, 2);
+    assert.deepEqual(profile.mapColors, pair);
+    const bytes = packAppearance(profile);
+    assert.equal(bytes.length, 79);
+    if (!i) assert.equal(hex(profile), "020007000000FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C821CD7BFEF5665784C5ABEBCA6559E50E183EBA3082B2AF243574C42004C1A4A2B36FBE8F4");
+    assert.equal(buildClp3Appearance(profile, 1).title.length, 175);
+    assert.deepEqual(unpackAppearance(bytes), profile);
+    assert.equal(unpackAppearance(bytes.slice(0, 42)), null);
+    bytes[42] = 3;
+    assert.equal(unpackAppearance(bytes), null);
+    const invalid = cloneAppearance(profile);
+    invalid.mapColors[0][7] = pair[0][0];
+    assert.equal(validAppearance(invalid), false);
+    setMapMode(profile, 1);
+    assert.deepEqual(mapColours(profile, 0), mapColours(preset(), 0));
+    setMapMode(profile, 2);
+    assert.deepEqual(profile.mapColors, pair);
+  }
+});
+test('factory HUD with custom map survives theme, backup and conflict resolution', () => {
+  const profile = preset(0, 2);
+  setMapMode(profile, 2);
+  profile.mapColors[1][5] = 0x1864;
+  const lib = addTheme([], 'River', profile).entries;
+  const values = new Map();
+  const storage = {getItem: k => values.get(k) ?? null, setItem: (k,v) => values.set(k,v)};
+  saveCarState(storage, {...defaultCarState(), appearance: profile, appearanceLibrary: lib});
+  const car = restoreBackupPayload(storage, buildBackupPayload(storage)).carState;
+  assert.deepEqual(loadTheme(car.appearanceLibrary, 1, 2), profile);
+  assert.ok(equalAppearance(car.appearance, profile));
+  assert.ok(mergeAppearance(profile, preset(0,2), preset(1,3)).conflict);
+});

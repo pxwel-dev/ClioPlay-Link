@@ -242,7 +242,7 @@
   "ap_Light glass required": "주간 유리는 더 밝은 색을 선택하세요.",
   "ap_Contrast detail": "{mode} 모드에서 {colour}과(와) {surface}의 대비를 높이세요.",
   "appearance_sync_failed": "동기화에 실패했습니다. 블루투스를 확인하고 다시 시도하세요.",
-  "ap_Edit colours": "색상 편집",
+  "ap_HUD Colours": "HUD 색상",
   "ap_Reset this palette": "이 팔레트 초기화",
   "ap_Trip": "여정",
   "ap_Navigation": "내비게이션",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "과속 시 오디오",
   "pref_tz_offset": "시간 오프셋",
   "pref_fast_wake": "빠른 절전 해제",
-  "pref_sleep_timeout": "절전 대기 시간"
+  "pref_sleep_timeout": "절전 대기 시간",
+  "ap_Map colours": "지도 색상",
+  "ap_Map background": "지도 배경",
+  "ap_Minor roads": "보조 도로",
+  "ap_Major roads": "주요 도로",
+  "ap_Motorways": "고속도로",
+  "ap_Road outlines": "도로 윤곽",
+  "ap_Water": "물",
+  "ap_Green spaces": "녹지",
+  "ap_Navigation route": "안내 경로",
+  "ap_Vehicle marker": "차량 표시",
+  "ap_Match theme": "테마에 맞춤",
+  "ap_Original": "기본",
+  "ap_Low map contrast": "지도 대비 부족"
 }

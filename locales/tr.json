@@ -242,7 +242,7 @@
   "ap_Light glass required": "Gündüz için daha açık cam rengi seçin.",
   "ap_Contrast detail": "{mode} modunda {colour} ile {surface} arasındaki kontrastı artırın.",
   "appearance_sync_failed": "Eşitleme başarısız. Bluetooth’u kontrol edip tekrar deneyin.",
-  "ap_Edit colours": "Renkleri düzenle",
+  "ap_HUD Colours": "HUD renkleri",
   "ap_Reset this palette": "Bu paleti sıfırla",
   "ap_Trip": "Yolculuk",
   "ap_Navigation": "Navigasyon",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Hız aşımı sesi",
   "pref_tz_offset": "Saat farkı",
   "pref_fast_wake": "Hızlı uyanma",
-  "pref_sleep_timeout": "Uyku zaman aşımı"
+  "pref_sleep_timeout": "Uyku zaman aşımı",
+  "ap_Map colours": "Harita renkleri",
+  "ap_Map background": "Harita zemini",
+  "ap_Minor roads": "Yan yollar",
+  "ap_Major roads": "Ana yollar",
+  "ap_Motorways": "Otoyollar",
+  "ap_Road outlines": "Yol kenarları",
+  "ap_Water": "Su",
+  "ap_Green spaces": "Yeşil alanlar",
+  "ap_Navigation route": "Rota",
+  "ap_Vehicle marker": "Araç simgesi",
+  "ap_Match theme": "Temaya uy",
+  "ap_Original": "Orijinal",
+  "ap_Low map contrast": "Harita kontrastı düşük"
 }

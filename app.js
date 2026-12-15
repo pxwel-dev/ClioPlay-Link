@@ -2,7 +2,7 @@ import { LocalDiagnostics } from "./diagnostics.js";
 const localDiagnostics=new LocalDiagnostics();
 import { mountGuide } from "./guide.js";
 import {
-  CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
+  hasAppearance, CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
   equalAppearance, mergeAppearance, applyAppearance, normaliseThemeLibrary
 } from "./appearance.js";
 import { mountAppearanceEditor } from "./appearance-editor.js";
@@ -154,7 +154,7 @@ let appearanceStatus = "";
 function appearancePending() {
   const { appearance, appearanceBase } = state.car;
   return validAppearance(appearance) && (validAppearance(appearanceBase)
-    ? !equalAppearance(appearance, appearanceBase) : appearance.enabled || Boolean(state.car.appearanceUnpairedEdit));
+    ? !equalAppearance(appearance, appearanceBase) : hasAppearance(appearance) || Boolean(state.car.appearanceUnpairedEdit));
 }
 function rememberCustomAppearance() {
   const { appearance } = state.car;

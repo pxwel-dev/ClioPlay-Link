@@ -242,7 +242,7 @@
   "ap_Light glass required": "Day glass needs a lighter colour.",
   "ap_Contrast detail": "In {mode}, increase the contrast between {colour} and {surface}.",
   "appearance_sync_failed": "The car sync failed. Check Bluetooth and retry.",
-  "ap_Edit colours": "Edit colours",
+  "ap_HUD Colours": "HUD Colours",
   "ap_Reset this palette": "Reset this palette",
   "ap_Trip": "Trip",
   "ap_Navigation": "Navigation",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Overspeed audio",
   "pref_tz_offset": "Clock offset",
   "pref_fast_wake": "Fast wake",
-  "pref_sleep_timeout": "Sleep timeout"
+  "pref_sleep_timeout": "Sleep timeout",
+  "ap_Map colours": "Map colours",
+  "ap_Map background": "Map background",
+  "ap_Minor roads": "Minor roads",
+  "ap_Major roads": "Major roads",
+  "ap_Motorways": "Motorways",
+  "ap_Road outlines": "Road outlines",
+  "ap_Water": "Water",
+  "ap_Green spaces": "Green spaces",
+  "ap_Navigation route": "Navigation route",
+  "ap_Vehicle marker": "Vehicle marker",
+  "ap_Match theme": "Match theme",
+  "ap_Original": "Original",
+  "ap_Low map contrast": "Low map contrast"
 }

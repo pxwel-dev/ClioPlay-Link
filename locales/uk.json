@@ -242,7 +242,7 @@
   "ap_Light glass required": "Виберіть світліше скло для режиму День.",
   "ap_Contrast detail": "У режимі {mode} збільшіть контраст між «{colour}» і «{surface}».",
   "appearance_sync_failed": "Помилка синхронізації. Перевірте Bluetooth і спробуйте ще раз.",
-  "ap_Edit colours": "Змінити кольори",
+  "ap_HUD Colours": "Кольори HUD",
   "ap_Reset this palette": "Скинути цю палітру",
   "ap_Trip": "Поїздка",
   "ap_Navigation": "Навігація",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Звук перевищення",
   "pref_tz_offset": "Зсув годинника",
   "pref_fast_wake": "Швидке пробудження",
-  "pref_sleep_timeout": "Таймаут сну"
+  "pref_sleep_timeout": "Таймаут сну",
+  "ap_Map colours": "Кольори карти",
+  "ap_Map background": "Тло карти",
+  "ap_Minor roads": "Другорядні дороги",
+  "ap_Major roads": "Головні дороги",
+  "ap_Motorways": "Автомагістралі",
+  "ap_Road outlines": "Контури доріг",
+  "ap_Water": "Вода",
+  "ap_Green spaces": "Зелені зони",
+  "ap_Navigation route": "Маршрут",
+  "ap_Vehicle marker": "Позначка авто",
+  "ap_Match theme": "За темою",
+  "ap_Original": "Оригінал",
+  "ap_Low map contrast": "Низький контраст карти"
 }

@@ -242,7 +242,7 @@
   "ap_Light glass required": "Επιλέξτε πιο ανοιχτό γυαλί για την Ημέρα.",
   "ap_Contrast detail": "Στη λειτουργία {mode}, αυξήστε την αντίθεση μεταξύ «{colour}» και «{surface}».",
   "appearance_sync_failed": "Ο συγχρονισμός απέτυχε. Ελέγξτε το Bluetooth και δοκιμάστε ξανά.",
-  "ap_Edit colours": "Επεξεργασία χρωμάτων",
+  "ap_HUD Colours": "Χρώματα HUD",
   "ap_Reset this palette": "Επαναφορά παλέτας",
   "ap_Trip": "Διαδρομή",
   "ap_Navigation": "Πλοήγηση",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Ήχος υπέρβασης",
   "pref_tz_offset": "Απόκλιση ρολογιού",
   "pref_fast_wake": "Γρήγορη εκκίνηση",
-  "pref_sleep_timeout": "Χρόνος αναστολής"
+  "pref_sleep_timeout": "Χρόνος αναστολής",
+  "ap_Map colours": "Χρώματα χάρτη",
+  "ap_Map background": "Φόντο χάρτη",
+  "ap_Minor roads": "Μικροί δρόμοι",
+  "ap_Major roads": "Κύριοι δρόμοι",
+  "ap_Motorways": "Αυτοκινητόδρομοι",
+  "ap_Road outlines": "Άκρα δρόμων",
+  "ap_Water": "Νερό",
+  "ap_Green spaces": "Χώροι πρασίνου",
+  "ap_Navigation route": "Διαδρομή",
+  "ap_Vehicle marker": "Σήμα οχήματος",
+  "ap_Match theme": "Όπως το θέμα",
+  "ap_Original": "Αρχικό",
+  "ap_Low map contrast": "Χαμηλή αντίθεση χάρτη"
 }

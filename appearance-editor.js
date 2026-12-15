@@ -1,8 +1,35 @@
 import {
+  MAP_ROLES, MAP_MODES, mapColours, setMapMode, hasAppearance,
   ROLES, PRESETS, CUSTOM_PRESET, preset, presetIndex, toHex, fromHex, validAppearance,
   equalAppearance, cloneAppearance, appearanceIssues, previewColours,
   THEME_LIBRARY_MAX, normaliseThemeLibrary, addTheme, renameTheme, removeTheme, loadTheme
 } from "./appearance.js";
+
+// Schematic streets keep every editable layer visible in both preview modes.
+function mapImage(colours) {
+  const [land, minor, major, motorway, edge, water, park, route, car] = colours.map(toHex);
+  const road = (path, width, colour, border = edge) =>
+    '<path d="'+path+'" stroke="'+border+'" stroke-width="'+(width+3)+'"/>'+
+    '<path d="'+path+'" stroke="'+colour+'" stroke-width="'+width+'"/>';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210">
+    <defs><pattern id="blocks" width="54" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+      <rect width="54" height="36" fill="${land}"/>
+      <rect x="2" y="2" width="50" height="32" rx="4" fill="none" stroke="${edge}"/>
+      <path d="M0 0H54V36H0Z" fill="none" stroke="${minor}" stroke-width="3"/>
+    </pattern></defs>
+    <rect width="420" height="210" fill="url(#blocks)"/>
+    <path fill="${park}" d="M244 78L256 119 329 98 317 57Z M35 92L60 173 131 152 108 71Z"/>
+    <path fill="none" stroke="${water}" stroke-width="26" d="M66 -20C188 58 83 107 186 154S356 157 377 230"/>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      ${road("M-8 180L310 89Q331 83 350 91L430 116M146 -14L213 220",8,major)}
+      ${road("M-6 38C122 92 215 1 321 45S366 157 426 173",12,motorway)}
+      ${road("M231 216L202 120L270 100L248 22",9,major)}
+      ${road("M211 150L202 120L270 100L251 33",5,route,"white")}
+    </g>
+    <path d="M204 125L225 151L211 148L200 158Z" fill="${car}" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+  </svg>`;
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
 
 export function mountAppearanceEditor(root, { getState, change, scan, libraryChange, t }) {
   if (!root) return { render() {} };
@@ -74,7 +101,12 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
     label(element("span", node), key);
     node.addEventListener("click", () => {
       const custom = getState().appearanceCustom;
+      const { mapMode, mapColors } = working;
       working = index === CUSTOM_PRESET ? cloneAppearance(custom) : preset(index, working.revision);
+      delete working.mapMode;
+      delete working.mapColors;
+      if (mapMode !== undefined) working.mapMode = mapMode;
+      if (mapColors) working.mapColors = mapColors;
       working.revision = source.revision;
       render();
     });
@@ -82,7 +114,7 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
   });
 
   const advanced = element("details", root, "ap-advanced");
-  label(element("summary", advanced), "Edit colours");
+  label(element("summary", advanced), "HUD Colours");
   const fields = element("div", advanced, "ap-fields");
   const inputs = ROLES.map((key, index) => {
     const row = element("label", fields, "ap-field");
@@ -104,6 +136,34 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
     paint();
   });
 
+  const maps = element("details", root, "ap-advanced");
+  label(element("summary", maps), "Map colours");
+  const mapGroup = element("div", maps, "ap-mode");
+  mapGroup.setAttribute("role", "group");
+  const mapButtons = MAP_MODES.map((key, index) => {
+    const node = button(mapGroup, key);
+    node.addEventListener("click", () => { setMapMode(working, index); paint(); });
+    return node;
+  });
+  const mapFields = element("div", maps, "ap-fields");
+  const mapInputs = MAP_ROLES.map((key, index) => {
+    const row = element("label", mapFields, "ap-field");
+    label(element("span", row), key);
+    const input = element("input", row);
+    input.type = "color";
+    input.addEventListener("input", () => {
+      setMapMode(working, 2);
+      working.mapColors[mode][index] = fromHex(input.value);
+      paint(false);
+    });
+    input.addEventListener("change", () => paint());
+    return input;
+  });
+  button(maps, "Reset this palette", "ap-reset").addEventListener("click", () => {
+    setMapMode(working, 2);
+    working.mapColors[mode] = mapColours({ ...working, mapMode: 0 }, mode);
+    paint();
+  });
 
   const library = element("details", root, "ap-library ap-advanced");
   label(element("summary", library), "Saved themes");
@@ -130,7 +190,7 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
   function paintLibrary(car) {
     const entries = normaliseThemeLibrary(car.appearanceLibrary, car.appearanceCustom);
     const busy = Boolean(car.appearanceSending);
-    createTheme.disabled = busy || !working.enabled || !validAppearance(working) || entries.length >= THEME_LIBRARY_MAX;
+    createTheme.disabled = busy || !hasAppearance(working) || !validAppearance(working) || entries.length >= THEME_LIBRARY_MAX;
     libraryList.replaceChildren();
     for (const entry of entries) {
       const row=element("div",libraryList,"ap-library-row");
@@ -180,7 +240,7 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
     const issue = issues.find(item => item.mode === mode) || issues[0];
     const dirty = !equalAppearance(working, source);
     const hasBase = validAppearance(car.appearanceBase);
-    const pending = hasBase ? !equalAppearance(source, car.appearanceBase) : source.enabled || car.appearanceUnpairedEdit;
+    const pending = hasBase ? !equalAppearance(source, car.appearanceBase) : hasAppearance(source) || car.appearanceUnpairedEdit;
     const palette = previewColours(working, mode);
 
     preview.dataset.palette = mode ? "night" : "day";
@@ -194,6 +254,18 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
       preview.style.setProperty("--ap-" + name, toHex(palette[i]))
     );
     const selected = presetIndex(working);
+    const mapMode = working.mapMode ?? 0;
+    const colours = mapColours(working, mode);
+    const stock = mapMode === 1 || (!mapMode && selected === 0);
+    preview.style.backgroundImage = stock ? "" : mapImage(colours);
+    credit.parentElement.hidden = !stock;
+    mapGroup.setAttribute("aria-label", tr("Map colours"));
+    mapButtons.forEach((node, index) => node.setAttribute("aria-pressed", String(mapMode === index)));
+    mapInputs.forEach((input, index) => {
+      if (updateInputs) input.value = toHex(colours[index]);
+      input.disabled = mapMode !== 2;
+      input.setAttribute("aria-invalid", String(issues.some(item => item.type === "map" && item.mode === mode && item.role === index)));
+    });
     modeButtons.forEach((node, index) => node.setAttribute("aria-pressed", String(mode === index)));
     viewButtons.forEach((node, index) => node.setAttribute("aria-pressed", String(view === index)));
     presetButtons.forEach(({ node, dots }, index) => {
@@ -210,19 +282,21 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
     });
     inputs.forEach((input, index) => {
       if (updateInputs) input.value = toHex(working.colors[mode][index]);
-      input.setAttribute("aria-invalid", String(issues.some(item => item.mode === mode && item.role === index)));
+      input.setAttribute("aria-invalid", String(issues.some(item => item.type !== "map" && item.mode === mode && item.role === index)));
     });
 
     const busy = Boolean(car.appearanceSending);
     if(updateInputs)paintLibrary(car);
-    else createTheme.disabled = busy || !working.enabled || !validAppearance(working) || normaliseThemeLibrary(car.appearanceLibrary).length >= THEME_LIBRARY_MAX;
+    else createTheme.disabled = busy || !hasAppearance(working) || !validAppearance(working) || normaliseThemeLibrary(car.appearanceLibrary).length >= THEME_LIBRARY_MAX;
     save.hidden = discard.hidden = !dirty;
     save.disabled = issues.length > 0 || busy;
     scanCar.hidden = busy || dirty || (hasBase && car.appearanceStatus !== "Car rejected colours");
     conflict.hidden = !car.appearanceConflict;
     useCar.disabled = usePhone.disabled = busy;
     message.classList.toggle("invalid", Boolean(issue || car.appearanceConflict || car.appearanceStatus));
-    if (issue?.type === "contrast") {
+    if (issue?.type === "map") {
+      message.textContent = [tr("Low map contrast"), tr(issue.mode ? "Night" : "Day"), tr(MAP_ROLES[issue.role])].join(" · ");
+    } else if (issue?.type === "contrast") {
       message.textContent = tr("Contrast detail", {
         mode: tr(issue.mode ? "Night" : "Day"),
         colour: tr(ROLES[issue.role]),

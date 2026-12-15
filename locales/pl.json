@@ -242,7 +242,7 @@
   "ap_Light glass required": "Wybierz jaśniejsze szkło dla trybu Dzień.",
   "ap_Contrast detail": "W trybie {mode} zwiększ kontrast między „{colour}” a „{surface}”.",
   "appearance_sync_failed": "Synchronizacja nie powiodła się. Sprawdź Bluetooth i spróbuj ponownie.",
-  "ap_Edit colours": "Edytuj kolory",
+  "ap_HUD Colours": "Kolory HUD",
   "ap_Reset this palette": "Zresetuj tę paletę",
   "ap_Trip": "Podróż",
   "ap_Navigation": "Nawigacja",
@@ -362,5 +362,18 @@
   "opt_overspeed_audio": "Dźwięk przekroczenia",
   "pref_tz_offset": "Przesunięcie zegara",
   "pref_fast_wake": "Szybkie wybudzanie",
-  "pref_sleep_timeout": "Czas uśpienia"
+  "pref_sleep_timeout": "Czas uśpienia",
+  "ap_Map colours": "Kolory mapy",
+  "ap_Map background": "Tło mapy",
+  "ap_Minor roads": "Drogi lokalne",
+  "ap_Major roads": "Drogi główne",
+  "ap_Motorways": "Autostrady",
+  "ap_Road outlines": "Obrysy dróg",
+  "ap_Water": "Woda",
+  "ap_Green spaces": "Tereny zielone",
+  "ap_Navigation route": "Trasa nawigacji",
+  "ap_Vehicle marker": "Znacznik auta",
+  "ap_Match theme": "Według motywu",
+  "ap_Original": "Oryginalna",
+  "ap_Low map contrast": "Niski kontrast mapy"
 }
