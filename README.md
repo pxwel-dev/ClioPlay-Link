@@ -164,7 +164,7 @@ After a cold start, repeat **Sync from Car** to check the version. The offline
 
 Until a cold start, the previous software is still running. Fast wake can resume that session. Link shows the version sent until you scan again. A scan reports the running version, even if you cancelled the installation.
 
-After a successful Bluetooth trial boot, v5.1.3 shows a brief version notice. Older SD splash programs can still show the original card version before the car selects the Bluetooth software. A desktop update to v5.1.3 refreshes that splash program.
+After a successful Bluetooth trial boot, v5.1.3+ shows a brief version notice. From v5.1.4, promoting a Bluetooth update also atomically updates the SD card's `cliospl` boot splash program so older SD cards stop showing a stale card version on subsequent cold starts.
 
 Link downloads a matching same-origin
 bundle before transmission. See the [SD project update guide](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md)

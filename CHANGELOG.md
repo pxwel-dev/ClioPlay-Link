@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.1.4
+
+- Added signed full and changes-only Bluetooth downloads for standard Carminat installations running v5.0.2, v5.0.3, v5.1.0, v5.1.1, v5.1.2 or v5.1.3.
+- Promoting v5.1.4 over Bluetooth now also atomically refreshes the SD card's `cliospl` boot splash binary so older SD cards stop showing a stale version on subsequent cold boots.
+- Updated the offline Guide for the compact under-clock active-call Phone widget and bumped the PWA cache and asset version to `5.1.4`.
+
 ## ClioPlay Link v5.1.3
 
 - Added signed full and changes-only Bluetooth downloads for standard Carminat installations running v5.0.2, v5.0.3, v5.1.0, v5.1.1 or v5.1.2.

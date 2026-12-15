@@ -1,51 +1,57 @@
 {
-  "version": "5.1.3",
-  "title": "Steady widgets and call status",
+  "version": "5.1.4",
+  "title": "Compact call widget and splash refresh",
   "features": [
-    "Weather, temperature and the clock divider stay level when you open a menu.",
-    "In call and the timer stay together on one line alongside ETA, Bluetooth controls and other notices.",
-    "The version footer is gone from Settings. After a Bluetooth update, wait for a cold start and use Sync from Car to confirm the running version.",
-    "Standard v5.0.2, v5.0.3, v5.1.0, v5.1.1 and v5.1.2 installations can update over Bluetooth. Earlier versions need the desktop SD updater.",
+    "No duplicate In call status row when the Phone widget is already showing the active call.",
+    "Press Down on the main active-call Phone widget (outside OK: Actions) or close it to compact into an In call | 0:00 strip directly underneath the clock. Press Down or the clock-side soft key again to expand.",
+    "Promoting a Bluetooth update now also refreshes the SD card's boot splash so older cards stop showing a stale version after the first cold boot.",
+    "Standard v5.0.2, v5.0.3, v5.1.0, v5.1.1, v5.1.2 and v5.1.3 installations can update over Bluetooth. Earlier versions need the desktop SD updater.",
     "Coming from v5.0.2? Your old journeys are archived once. The desktop ZIP includes the optional history migration tool."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.3",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.4",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
     "5.0.2",
     "5.0.3",
     "5.1.0",
     "5.1.1",
-    "5.1.2"
+    "5.1.2",
+    "5.1.3"
   ],
   "bluetooth": {
     "0": {
-      "size": 977700,
-      "sha256": "01136ecee51f064cf455808b5e59fa7b23f10473acd042f8a9a5ade1e474235d",
+      "size": 1015047,
+      "sha256": "8d88d9f7386970e109eb761b90579b110058096d6afa045a1444d8eceddd76ad",
       "deltas": {
         "5.0.2": {
-          "size": 534684,
-          "sha256": "39e8ff363d8b698be68eda9f440a046f413568316a28d769ebf865c246f57e80",
+          "size": 572588,
+          "sha256": "68d5f45a72e7423b5c06216600b1e73aef999e603c9734db006971a1cd1370e0",
           "baseHash": "2281d7b426bbb65dbc8a00f6c5177cd687c3f4e50927448a3abbd8d1918ac795"
         },
         "5.0.3": {
-          "size": 286408,
-          "sha256": "92ef09a296b7a583b057b918b182e0a0b8d663683e104d5cb7d36777da0c283c",
+          "size": 326630,
+          "sha256": "958421a973cdbd983c69b5a36089b48cd0f5028e9f5b0e38c45f386495b263f8",
           "baseHash": "350775eac6aa1d7274b6141c0c1b6a1866f423708ba0df245f0d4cefdea7fa28"
         },
         "5.1.0": {
-          "size": 186343,
-          "sha256": "0b776ddb312c7375422fc3bb6ae06dc3a94129aa2565f286562ece8818599bb1",
+          "size": 240239,
+          "sha256": "95b32ead5200a096e49d92c1d8511b2d31eb0000bfefdd2d0a7f8ac7387ff7fc",
           "baseHash": "a66448151926d0f618347f0c59dc27bba4da3fb54f10d2ba0c3a46227d1d4a0e"
         },
         "5.1.1": {
-          "size": 159570,
-          "sha256": "4955ea9b40f4af534014c63be5cad66b5bc5772257c2faf7c28167ba70760840",
+          "size": 213581,
+          "sha256": "b895bcc0dc5a169045db73f9b771501dbbd13c9f040ccb2b654f7221af0d7219",
           "baseHash": "0bc11ce65645536757d0bf1e513d06ae1311b241215b422e888e780699b6a116"
         },
         "5.1.2": {
-          "size": 146258,
-          "sha256": "b2c680c67cb47bc7ab4770f10a6d48948e7ea0d2f0ee389af74bb54fa834e5c0",
+          "size": 203295,
+          "sha256": "b1f4eebdf7f573704767c89f65e616ef6f050cc381b34a5e5376d22bd03f44b0",
           "baseHash": "7d57f6a209054642fca0b671d46063175fc132b757aabfaa7657c05aa41ca5dc"
+        },
+        "5.1.3": {
+          "size": 158641,
+          "sha256": "16c0433b70fb6c465cd8544acc281b4bb5ea44aabdbc03d5ec37f67cc39fd7f1",
+          "baseHash": "d5bfe1e80f4c64a10b2a268b576b22845365dd074a5b3da9789a4b0f2ae7b0c0"
         }
       }
     }
