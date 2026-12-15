@@ -43,7 +43,7 @@ import {
   LANGUAGES, LANGUAGE_LABELS, detectOsLanguage, languageForIndex,
   loadLanguage, getCurrentLanguage, t, applyTranslations
 } from "./i18n.js";
-import { showUpdate, updateOffer } from "./software-update.js";
+import { carUpdateStatus, showUpdate, updateOffer } from "./software-update.js";
 import { initReleaseNotice, compareVersions } from "./release-notice.js";
 
 let guideController = null;
@@ -1499,7 +1499,11 @@ function renderCarTab() {
   const offer = car.version && state.latestRelease && compareVersions(state.latestRelease.version,car.version)>0
     ? updateOffer(state.latestRelease,car) : null;
   update.hidden = !offer || !mediaSupported() || !window.AudioContext;
-  update.onclick = offer ? () => showUpdate(offer,transport) : null;
+  update.onclick = offer ? () => showUpdate(offer, transport, version => {
+    state.car.sentUpdateVersion = version;
+    saveCarState(localStorage, state.car);
+    renderCarTab();
+  }) : null;
   const badge = $("carVersionBadge");
   if (car.version) {
     const parts = [`v${car.version}`];
@@ -1508,14 +1512,21 @@ function renderCarTab() {
     if (car.lastSyncAt) {
       parts.push(new Date(car.lastSyncAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
     }
+    const status = carUpdateStatus(car, state.latestRelease, compareVersions);
+    if (status?.state === "sent") parts.push("Restart car, then Sync from Car");
     $("carHeroSubtitle").textContent = parts.join(" · ");
 
-    const updateAvail = state.latestRelease && compareVersions(state.latestRelease.version, car.version) > 0;
     badge.hidden = false;
-    badge.className = `value-pill ${updateAvail ? "warn" : "ok"}`;
-    badge.textContent = updateAvail
-      ? t("update_available", { ver: state.latestRelease.version })
-      : t("up_to_date");
+    if (status?.state === "sent") {
+      badge.className = "value-pill";
+      badge.textContent = `Sent v${status.version}`;
+    } else if (status?.state === "available") {
+      badge.className = "value-pill warn";
+      badge.textContent = t("update_available", { ver: status.version });
+    } else {
+      badge.className = "value-pill ok";
+      badge.textContent = t("up_to_date");
+    }
   } else {
     $("carHeroSubtitle").textContent = t("car_not_synced");
     badge.hidden = true;
@@ -1810,6 +1821,7 @@ function applyConnectQr(conn) {
   state.car.deltaUpdates = false;
   state.car.updateVariant = null;
   state.car.version = conn.version;
+  state.car.sentUpdateVersion = null;
   state.car.regionIso = conn.regionIso || state.car.regionIso;
   state.car.units = conn.units;
   state.car.imperial = conn.imperial;
@@ -1835,6 +1847,7 @@ async function applySyncBundle(bundle) {
   state.car.deltaUpdates = bundle.deltaUpdates;
   state.car.updateVariant = bundle.updateVariant;
   state.car.version = bundle.version;
+  state.car.sentUpdateVersion = null;
   state.car.regionIso = bundle.regionIso || state.car.regionIso;
   state.car.imperial = bundle.imperial;
   state.car.learnHistory = bundle.learnHistory;

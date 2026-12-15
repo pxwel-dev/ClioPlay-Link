@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.1.3
+
+- Added signed full and changes-only Bluetooth downloads for standard Carminat installations running v5.0.2, v5.0.3, v5.1.0, v5.1.1 or v5.1.2.
+- Car status now distinguishes a sent Bluetooth update (`Sent vX.Y.Z`) from a confirmed installation until you cold-start the car and run **Sync from Car**.
+- Updated the offline Guide and Bluetooth update walkthrough for v5.1.3 and bumped the PWA cache and asset version to `5.1.3`.
+
 ## ClioPlay Link v5.1.2
 
 - Added signed full and changes-only Bluetooth downloads for standard Carminat installations running v5.0.2, v5.0.3, v5.1.0 or v5.1.1.

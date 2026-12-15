@@ -10,7 +10,7 @@ test('manual chapters have unique IDs, pinned source URLs and broad feature cove
  assert.equal(GUIDE_CHAPTERS[1].title,'Controls');
  for(const c of GUIDE_CHAPTERS){assert.doesNotMatch(c.body,/never closes|never does|without affecting|without closing/i,c.id);}
  assert.equal(new Set(GUIDE_CHAPTERS.map(c=>c.id)).size,GUIDE_CHAPTERS.length);
- assert.match(GUIDE_SOURCE,/5\.1\.2/);
+ assert.match(GUIDE_SOURCE,/5\.1\.3/);
  assert.ok(GUIDE_CHAPTERS.some(c=>c.id==='intelligence'&&c.title==='Intelligent Navigation 2.0'));
  assert.ok(!GUIDE_CHAPTERS.some(c=>c.id==='predictive'||/Driving Intelligence/i.test(c.title)));
  assert.ok(searchGuide('habitual weather').some(c=>c.id==='intelligence'));

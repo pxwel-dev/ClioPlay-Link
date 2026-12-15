@@ -1,5 +1,16 @@
 import { packet, packetSamples, rate, stereoPacket, stereoSamples } from "./update-modem.js";
 
+export function carUpdateStatus(car, release, compare) {
+  if (!car?.version) return null;
+  if (car.sentUpdateVersion && compare(car.sentUpdateVersion, car.version) > 0) {
+    return { state: "sent", version: car.sentUpdateVersion };
+  }
+  if (release?.version && compare(release.version, car.version) > 0) {
+    return { state: "available", version: release.version };
+  }
+  return { state: "current", version: car.version };
+}
+
 export function updateOffer(release, car) {
   if (!release || ![0,1].includes(car.updateVariant) ||
       !/^\d+\.\d+\.\d+$/.test(release.version)) return null;
@@ -209,7 +220,8 @@ async function stream(data, transport, signal, status, progress, cursor) {
       cursor.base+=width;
       progress.value=Math.min(1,cursor.base/count);
     }
-    status.textContent="Sent. Check the version on the car and press OK to install.";
+    status.textContent="Sent. Check the version on the car and press OK to install. After a cold start, use Sync from Car.";
+    return "sent";
   } finally {
     signal.removeEventListener("abort",stop);
     stop();
@@ -220,7 +232,7 @@ async function stream(data, transport, signal, status, progress, cursor) {
   }
 }
 
-export function showUpdate(offer,transport) {
+export function showUpdate(offer,transport,onSent) {
   const dialog=document.getElementById("softwareUpdate");
   const status=dialog.querySelector("output"), progress=dialog.querySelector("progress");
   const start=dialog.querySelector("button");
@@ -271,6 +283,8 @@ export function showUpdate(offer,transport) {
         const result=await stream(data,transport,transfer.signal,status,progress,cursor);
         if(result==="full"&&!transfer.signal.aborted)
           await prepare(item.full,"Different installed build. ");
+        else if(result==="sent"&&!transfer.signal.aborted)
+          onSent?.(item.version);
       }
       catch(error){
         status.textContent=transfer.signal.aborted?"Paused. Resume here to continue.":error.message;

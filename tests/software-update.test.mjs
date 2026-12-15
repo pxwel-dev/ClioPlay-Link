@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {sendGroup,updateOffer} from "../software-update.js";
+import {carUpdateStatus,sendGroup,updateOffer} from "../software-update.js";
 
 test("multiple losses and lost ACK only retransmit missing indices",async()=>{
   const batches=[];
@@ -111,11 +111,23 @@ test("dialog verifies download, waits for car and retransmits only the NACKed pa
   assert.equal(tx.updateSignal,null);
   mismatch=false;
   dialog.button.onclick=null;
-  showUpdate(offer,tx);
+  const sent=[];
+  showUpdate(offer,tx,v=>sent.push(v));
   for(let i=0;i<100&&!dialog.button.onclick;i++)await new Promise(resolve=>setTimeout(resolve,5));
   await dialog.button.onclick();
   assert.equal(audio.length,3);
   assert.equal(dialog.progress.value,1);
+  assert.deepEqual(sent,["5.0.1"]);
+});
+
+test("carUpdateStatus distinguishes a sent package from a confirmed installation",async()=>{
+  const {compareVersions}=await import("../release-notice.js");
+  const release={version:"5.1.3"};
+  assert.equal(carUpdateStatus({},release,compareVersions),null);
+  assert.deepEqual(carUpdateStatus({version:"5.1.2"},release,compareVersions),{state:"available",version:"5.1.3"});
+  assert.deepEqual(carUpdateStatus({version:"5.1.2",sentUpdateVersion:"5.1.3"},release,compareVersions),{state:"sent",version:"5.1.3"});
+  assert.deepEqual(carUpdateStatus({version:"5.1.3",sentUpdateVersion:"5.1.3"},release,compareVersions),{state:"current",version:"5.1.3"});
+  assert.deepEqual(carUpdateStatus({version:"5.1.2",sentUpdateVersion:null},release,compareVersions),{state:"available",version:"5.1.3"});
 });
 
 test("stereo calibration, manual full selection, 64-packet parity and 6-bit gap feedback",async t=>{
@@ -236,7 +248,7 @@ test("Link offers the signed files for each supported launcher and a full fallba
   const read = name => readFile(new URL("../" + name, import.meta.url));
   const release = JSON.parse(await read("release.json"));
   const car = {updateVariant:0, deltaUpdates:true, stereoUpdates:true};
-  assert.deepEqual(release.bluetoothFrom, ["5.0.2", "5.0.3", "5.1.0", "5.1.1"]);
+  assert.deepEqual(release.bluetoothFrom, ["5.0.2", "5.0.3", "5.1.0", "5.1.1", "5.1.2"]);
   assert.deepEqual(Object.keys(release.bluetooth["0"].deltas), release.bluetoothFrom);
   for (const version of release.bluetoothFrom) {
     const patch = updateOffer(release, {...car, version});

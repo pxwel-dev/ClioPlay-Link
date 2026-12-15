@@ -220,6 +220,7 @@ export function removePreset(storage, index) {
 export function defaultCarState() {
   return {
     version: "",
+    sentUpdateVersion: null,
     regionIso: "",
     units: 0,
     imperial: false,
