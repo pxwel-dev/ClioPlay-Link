@@ -236,7 +236,7 @@ test("Link offers the signed files for each supported launcher and a full fallba
   const read = name => readFile(new URL("../" + name, import.meta.url));
   const release = JSON.parse(await read("release.json"));
   const car = {updateVariant:0, deltaUpdates:true, stereoUpdates:true};
-  for (const version of ["5.0.2", "5.0.3"]) {
+  for (const version of ["5.0.2", "5.0.3", "5.1.0"]) {
     const patch = updateOffer(release, {...car, version});
     assert.equal(patch.from, version);
     assert.deepEqual(updateOffer(release, {...car, version, deltaUpdates:false}), {...patch.full, legacy:true});

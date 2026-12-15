@@ -74,7 +74,9 @@ Habitual weather is optional and off by default. Link uses saved Home and Work a
 
 ## Phone controls on Carminat
 
-Phone controls are an opt-in beta in v5.1.0. While parked, open **Settings → Phone** on the Carminat. Turn on **Calls (beta)** for call controls. Enable **Auto-sync contacts** separately to browse contacts and recent calls and save favourites. Voice audio uses your phone. Select handset or speaker manually if needed. [Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings-beta)
+Phone controls are an opt-in beta from v5.1.0. While parked, open **Settings → Phone** on the Carminat. Turn on **Calls (beta)** for call controls. Enable **Auto-sync contacts** separately to browse contacts and recent calls and save favourites. Voice audio uses your phone. Select handset or speaker manually if needed. [Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings-beta)
+
+If music works on v5.1.0 but **Refresh contacts** shows **Sync failed**, check contact sharing on the paired phone and update Carminat to **v5.1.1** via **Car → Update over Bluetooth** or the desktop SD updater. The v5.1.1 receiver fix was confirmed on an iPhone. Link cannot apply a receiver update through settings sync.
 
 ## Personalise the display
 
@@ -89,6 +91,7 @@ On v5.1.0 or later, open **Map colours** below **HUD Colours**. Choose
 **Custom** to edit nine map colours separately for Day and Night. Check
 the preview before saving. **Reset this palette** restores the matching
 theme for the selected period. Map settings are included in saved themes.
+If the parked map on v5.1.0 keeps its old colours after **Sync to Car**, open **Trips Preview** and return to the map, or update Carminat to **v5.1.1** for automatic redraws.
 
 Open **Saved themes** to save up to eight named palettes. Choose **Save as new
 theme** after entering a unique name, tap a saved theme to preview it, or use
@@ -141,7 +144,7 @@ Use the desktop SD updater first if your card predates Bluetooth software update
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
 
-Standard v5.0.2 and v5.0.3 installations can update to v5.1.0 over Bluetooth. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
+Standard v5.0.2, v5.0.3 and v5.1.0 installations can update to v5.1.1 over Bluetooth. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

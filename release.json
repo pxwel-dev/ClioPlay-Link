@@ -1,32 +1,38 @@
 {
-  "version": "5.1.0",
-  "title": "Map colours and optional Phone controls",
+  "version": "5.1.1",
+  "title": "Phone sync and parked map colour fixes",
   "features": [
-    "Maps now follow your HUD theme. In Personalisation → Map colours, choose Original for the previous look or customise nine colours for Day and Night. Save them with your theme.",
-    "Calls (beta) is off by default. Enable it in Carminat Settings → Phone to dial favourites and answer calls. Use the handset or speaker for audio. Contact sharing is optional.",
-    "Standard v5.0.2 and v5.0.3 installations can update over Bluetooth after Sync from Car. Older installations need the desktop SD updater.",
+    "Fixed a Bluetooth receiver connection failure that could leave contacts and recent calls showing Sync failed and call controls unavailable even when music worked. Confirmed on an iPhone; calls remain an opt-in beta with audio on the phone.",
+    "Fixed the parked map keeping its previous colours until Trips Preview opened. Applying a preset, saved theme or Link appearance now redraws the map immediately.",
+    "Standard v5.0.2, v5.0.3 and v5.1.0 installations can update over Bluetooth after Sync from Car. Older installations need the desktop SD updater.",
     "Coming from v5.0.2? Your old journeys are archived once. The desktop ZIP includes the optional history migration tool."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.0",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.1",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
     "5.0.2",
-    "5.0.3"
+    "5.0.3",
+    "5.1.0"
   ],
   "bluetooth": {
     "0": {
-      "size": 974881,
-      "sha256": "69811ec7de6cb78b2eab82dbd52cb5a68b392fdf2989e2a792ac43c2c1e1d491",
+      "size": 976626,
+      "sha256": "d757b3c3d8c79514758043d0085c4e1b5d410524aacfd8c509910c33f5c604b8",
       "deltas": {
         "5.0.2": {
-          "size": 531181,
-          "sha256": "981e2b6484ebdd8799942f72a597a11ca8e86bd82a018f788b1c1af895f3dfae",
+          "size": 534540,
+          "sha256": "7cf02fef213dcb2e56c8b9b75ce74efb923076a37daad482332433ac312692f8",
           "baseHash": "2281d7b426bbb65dbc8a00f6c5177cd687c3f4e50927448a3abbd8d1918ac795"
         },
         "5.0.3": {
-          "size": 273609,
-          "sha256": "e1e8f36adf0a9caabf85a8f5053a2dd98bf43990f1244a7ac6cb1c26de28e2de",
+          "size": 276025,
+          "sha256": "b779317f144582b825fb201889adbff9564f7723b33e641e4d76985923cfc045",
           "baseHash": "350775eac6aa1d7274b6141c0c1b6a1866f423708ba0df245f0d4cefdea7fa28"
+        },
+        "5.1.0": {
+          "size": 71100,
+          "sha256": "d88a34084e1bc351a4bf4d073dbe9a99ec103cfb93283c75bfef823903b9b17b",
+          "baseHash": "a66448151926d0f618347f0c59dc27bba4da3fb54f10d2ba0c3a46227d1d4a0e"
         }
       }
     }

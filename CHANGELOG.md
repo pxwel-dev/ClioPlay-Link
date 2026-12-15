@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.1.1
+
+- Offer signed full and changes-only Bluetooth updates for **ClioPlay v5.1.1** to standard v5.0.2, v5.0.3 and v5.1.0 installations, fixing the v5.1.0 contact sync / Bluetooth receiver connection issue and parked map colour redraws.
+- Updated the offline Guide and README with v5.1.1 troubleshooting and upgrade details, and bumped the PWA cache and asset version to `5.1.1`.
+
 ## ClioPlay Link v5.1.0
 
 - Preview HUD Colours and Map colours together. Choose Match theme, Original or Custom. Both Day and Night map palettes travel with saved themes, backups and appearance sync.
