@@ -1,38 +1,45 @@
 {
-  "version": "5.1.1",
-  "title": "Phone sync and parked map colour fixes",
+  "version": "5.1.2",
+  "title": "Phone audio, local forecasts and theme colours",
   "features": [
-    "Fixed a Bluetooth receiver connection failure that could leave contacts and recent calls showing Sync failed and call controls unavailable even when music worked. Confirmed on an iPhone; calls remain an opt-in beta with audio on the phone.",
-    "Fixed the parked map keeping its previous colours until Trips Preview opened. Applying a preset, saved theme or Link appearance now redraws the map immediately.",
-    "Standard v5.0.2, v5.0.3 and v5.1.0 installations can update over Bluetooth after Sync from Car. Older installations need the desktop SD updater.",
+    "Phone only requests audio on the handset and keeps the widget available during and after calls. Some phones still require manual audio selection.",
+    "Sync to Car can send a local forecast for up to 24 hours without a destination. Allow location access if prompted.",
+    "POI icons, the compass, weather symbols and the speed limit inset now follow your Day and Night HUD colours.",
+    "Standard v5.0.2, v5.0.3, v5.1.0 and v5.1.1 installations can update over Bluetooth after Sync from Car. Earlier versions need the desktop SD updater.",
     "Coming from v5.0.2? Your old journeys are archived once. The desktop ZIP includes the optional history migration tool."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.1",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.2",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
     "5.0.2",
     "5.0.3",
-    "5.1.0"
+    "5.1.0",
+    "5.1.1"
   ],
   "bluetooth": {
     "0": {
-      "size": 976626,
-      "sha256": "d757b3c3d8c79514758043d0085c4e1b5d410524aacfd8c509910c33f5c604b8",
+      "size": 977517,
+      "sha256": "1020113c28c18e476502777ed9722fe84f141c76753c8533d86ad6d518f9ddf5",
       "deltas": {
         "5.0.2": {
-          "size": 534540,
-          "sha256": "7cf02fef213dcb2e56c8b9b75ce74efb923076a37daad482332433ac312692f8",
+          "size": 535944,
+          "sha256": "1d5e170fdd63949d61e21bed57c2707385de55214db1ecd364d8972ad99a6804",
           "baseHash": "2281d7b426bbb65dbc8a00f6c5177cd687c3f4e50927448a3abbd8d1918ac795"
         },
         "5.0.3": {
-          "size": 276025,
-          "sha256": "b779317f144582b825fb201889adbff9564f7723b33e641e4d76985923cfc045",
+          "size": 279312,
+          "sha256": "638d62af3a260cc9c469fe2391fc1794feb08e4b8421ac5138e263aa6889bc49",
           "baseHash": "350775eac6aa1d7274b6141c0c1b6a1866f423708ba0df245f0d4cefdea7fa28"
         },
         "5.1.0": {
-          "size": 71100,
-          "sha256": "d88a34084e1bc351a4bf4d073dbe9a99ec103cfb93283c75bfef823903b9b17b",
+          "size": 128597,
+          "sha256": "d832d1f5cffc6b023c103a95cb618e784fef17220331f7730a6d8437ae288d73",
           "baseHash": "a66448151926d0f618347f0c59dc27bba4da3fb54f10d2ba0c3a46227d1d4a0e"
+        },
+        "5.1.1": {
+          "size": 105211,
+          "sha256": "176e2e265c5f5be70ecec78bfdfb275d7875869d1101e3ff94df485f16924af3",
+          "baseHash": "0bc11ce65645536757d0bf1e513d06ae1311b241215b422e888e780699b6a116"
         }
       }
     }

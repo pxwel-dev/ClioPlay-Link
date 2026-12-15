@@ -2,6 +2,7 @@
 
 ## ClioPlay Link v5.1.2
 
+- Added signed full and changes-only Bluetooth downloads for standard Carminat installations running v5.0.2, v5.0.3, v5.1.0 or v5.1.1.
 - Sync to Car includes local hourly forecasts alongside scanned route regions. With no route or recent fix, Link can request the phone location during a foreground weather sync.
 - Updated the offline guide for Phone only and themed icons on Carminat.
 
