@@ -68,6 +68,8 @@ The coverage line compares drives with usable road timings against complete sess
 
 Driving Insights reflects your cumulative driving history: drive totals, driving-time charts, learned driving pace per road type, summary badges, frequent places and slowdown hotspots. Tap any road type under **Learned driving pace** to view its normalised confidence progress and the weather condition that impacts your pace most on that road type (comparing Rain / reduced visibility, Adverse conditions and per-road-class Cold (`≤3°C`) from the vehicle ambient sensor). Open the **Guide** tab for the full Intelligent Navigation 2.0 and weather documentation. Weather uses the foreground connection, and the vehicle ambient temperature always takes priority over a forecast estimate.
 
+With Adaptive weather and online services on, **Sync to Car** can send a local forecast for up to 24 hours even with no destination. Allow location access if prompted and keep Link open until sync finishes. Link includes a recent phone location alongside scanned route regions when available. Expand the Weather panel to check the next six hours. Current conditions alone do not confirm an hourly forecast.
+
 Manage **Adaptive weather** and **Habitual weather** in **Settings → Car → Weather** in Link. **Sync to Car** applies the preference and sends available forecasts. The head unit uses the forecasts for the display and supported prediction. Its driving history, ETA+ and navigation assistance have their own settings and work without Link.
 
 Habitual weather is optional and off by default. Link uses saved Home and Work and regular destinations from the drives it already knows about and confirmed routes sent while opted in. Forecast requests to Open-Meteo use approximate 20 km areas, which can reveal recurring destinations. Turning Habitual weather off stops new requests. Existing forecasts on the car expire or give way to regular forecasts.
@@ -75,6 +77,8 @@ Habitual weather is optional and off by default. Link uses saved Home and Work a
 ## Phone controls on Carminat
 
 Phone controls are an opt-in beta from v5.1.0. While parked, open **Settings → Phone** on the Carminat. Turn on **Calls (beta)** for call controls. Enable **Auto-sync contacts** separately to browse contacts and recent calls and save favourites. Voice audio uses your phone. Select handset or speaker manually if needed. [Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings-beta)
+
+On Carminat v5.1.2, **Phone only** requests audio on the handset and keeps the call widget available. If necessary, select the handset or speaker on the phone.
 
 If music works on v5.1.0 but **Refresh contacts** shows **Sync failed**, check contact sharing on the paired phone and update Carminat to **v5.1.1** via **Car → Update over Bluetooth** or the desktop SD updater. The v5.1.1 receiver fix was confirmed on an iPhone. Link cannot apply a receiver update through settings sync.
 
@@ -144,7 +148,7 @@ Use the desktop SD updater first if your card predates Bluetooth software update
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
 
-Standard v5.0.2, v5.0.3 and v5.1.0 installations can update to v5.1.1 over Bluetooth. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
+Use **Sync from Car** to check whether Link offers a compatible Bluetooth update for your installation. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

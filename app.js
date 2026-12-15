@@ -323,7 +323,7 @@ function syncMiniMap(fit = false) {
 }
 
 function freshWeatherGps(){const fix=state.phoneGps;return fix&&Number.isFinite(fix.fixAt)&&Date.now()>=fix.fixAt&&Date.now()-fix.fixAt<=300000?fix:null;}
-async function ensureWeatherOriginGps() {
+async function ensureWeatherOriginGps({requestLocation = false} = {}) {
   const existing = freshWeatherGps();
   if (existing) return existing;
   if (!navigator.geolocation) return null;
@@ -334,11 +334,11 @@ async function ensureWeatherOriginGps() {
       canQuery = p?.state === "granted";
     } catch { /* unsupported */ }
   }
-  if (!canQuery) return null;
+  if (!canQuery && !requestLocation) return null;
   try {
     const fix = await Promise.race([
       requestOneGpsFix(),
-      new Promise(resolve => setTimeout(() => resolve(null), 2000))
+      new Promise(resolve => setTimeout(() => resolve(null), requestLocation ? 10000 : 2000))
     ]);
     if (fix && Number.isFinite(fix.lat) && Number.isFinite(fix.lon)) {
       state.phoneGps = fix;
@@ -1735,6 +1735,10 @@ async function pushPendingDelta({fullRestore = false, includeWeather = false} = 
   }
 }
 
+function recentWeatherRegions() {
+  return scannedWeatherRoute && Date.now()-scannedWeatherRoute.at<600000 ? scannedWeatherRoute.points : null;
+}
+
 async function syncToCar({fullRestore = false, forceRoute = false} = {}) {
   if (syncingToCar || adaptiveWeather?.busy || state.sending || transport?.busy || scanner?.active) {
     showToast(weatherText("aw_busy"));
@@ -1749,7 +1753,13 @@ async function syncToCar({fullRestore = false, forceRoute = false} = {}) {
   updateSendDock();
   let sent = null, deferredComplete = false;
   try {
-    const gps = weatherAllowed() && !state.forceLegacy && !fullRestore ? await ensureWeatherOriginGps() : null;
+    // Snapshot the same itinerary for both gestures. A previously sent
+    // destination still defines forecast coverage without being sent again.
+    const plan = route ?? currentRoutePlan();
+    const stops = plan ? (plan.stops ?? [plan.coords]).map(({lat,lon})=>({lat,lon})) : [];
+    const gps = weatherAllowed() && !state.forceLegacy && !fullRestore
+      ? await ensureWeatherOriginGps() : null;
+    if (document.hidden) return;
     const settings = state.forceLegacy && route
       ? {ok:true,status:"noop"}
       : await pushPendingDelta({fullRestore, includeWeather:!route && !fullRestore});
@@ -1762,10 +1772,14 @@ async function syncToCar({fullRestore = false, forceRoute = false} = {}) {
       rememberSyncedRoute(route);
       scannedWeatherRoute = null;
     }
-    const stops = route ? (route.stops ?? [route.coords]).map(({lat,lon})=>({lat,lon})) : null;
-    if (stops && gps) stops.unshift({lat:gps.lat,lon:gps.lon});
+    // A QR carries unordered regions. Include the local fix separately
+    // without drawing a corridor between unrelated cells.
+    const regions = !route ? recentWeatherRegions() : null;
     const forecasts = !state.forceLegacy && !fullRestore && (!sent || sent.status==="ack")
-      ? await adaptiveWeather?.sync(stops) : null;
+      ? await adaptiveWeather?.sync(stops, {
+          regions, origin: freshWeatherGps() ?? gps,
+          requestOrigin: () => ensureWeatherOriginGps({requestLocation:true})
+        }) : null;
     if (deferredComplete) {
       deferredComplete = false;
       const sub = route.stops
@@ -1997,8 +2011,6 @@ async function init() {
   adaptiveWeather = mountWeatherControls({
     root: $("adaptiveWeatherPanel"), transport, storage: canStore ? localStorage : null,
     onRender: updatePendingBadges,
-    getStops: () => {const stops=state.tripStops.length ? state.tripStops : [currentCoords()].filter(Boolean);const gps=freshWeatherGps();return gps?[gps,...stops]:stops;},
-    getScannedRegions:()=>scannedWeatherRoute&&Date.now()-scannedWeatherRoute.at<600000?scannedWeatherRoute.points:null,
     getHabitualAreas: now=>habitualForecastAreas({saved:state.savedPlaces,recents:state.recentPlaces,
       drives:buildDriveHistory(state.car).drives,offsetDays:state.car.dateOffsetDays,now}),
     onHabitualOff:()=>{if(canStore)state.recentPlaces=forgetRecentRouteDays(localStorage);},

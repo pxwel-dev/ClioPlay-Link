@@ -40,7 +40,7 @@ export function forecastCorridor(stops){
  if(!Array.isArray(stops)||!stops.length||stops.length>64)throw RangeError('Forecast stops');
  return sampleForecastRoute(stops.map(p=>[p.lat,p.lon]));
 }
-export function mountWeatherControls({root,transport,storage,getStops,getScannedRegions=()=>null,getHabitualAreas=()=>[],isOnlineAllowed,isOtherBusy,isVisible=()=>!document.hidden,onRender=()=>{},onPreference=()=>{},onHabitualOff=()=>{},now=Date.now,confirmAction=message=>globalThis.confirm(message),sessionFactory=options=>new WeatherSession(options)}){
+export function mountWeatherControls({root,transport,storage,getStops=()=>[],getScannedRegions=()=>null,getHabitualAreas=()=>[],isOnlineAllowed,isOtherBusy,isVisible=()=>!document.hidden,onRender=()=>{},onPreference=()=>{},onHabitualOff=()=>{},now=Date.now,confirmAction=message=>globalThis.confirm(message),sessionFactory=options=>new WeatherSession(options)}){
  if(!root)throw Error('Weather controls missing');
  const el=id=>root.querySelector('#'+id),enable=el('adaptiveWeatherEnable'),cancel=el('adaptiveWeatherCancel'),clearCar=el('adaptiveWeatherClear');
  const storageToggle=el('adaptiveWeatherStorage');
@@ -186,7 +186,7 @@ export function mountWeatherControls({root,transport,storage,getStops,getScanned
   setStatus(names[result.status]??'aw_failed');
   return result;
  };
- const sync=(selectedStops=null)=>run(async signal=>{
+ const sync=(selectedStops=null,{regions,origin,requestOrigin}={})=>run(async signal=>{
   const allowed=await reconcileTransport();
   if(signal.aborted)return {ok:false,status:'cancelled'};
   if(pendingClear&&!preferencePending){
@@ -196,13 +196,24 @@ export function mountWeatherControls({root,transport,storage,getStops,getScanned
    return result;
   }
   if(preferencePending)return {ok:false,status:'preference-pending'};
-  if(allowed!==true||!enabled)return {ok:!habitualNeedsSync,status:'noop'};
+  if(!enabled)return {ok:!habitualNeedsSync,status:'noop'};
+  if(allowed!==true)return {ok:false,status:'preference-unconfirmed'};
   if(isOnlineAllowed()!==true){setStatus('aw_offline');return {ok:true,status:'offline'};}
   const stops=selectedStops??getStops();
-  const scannedPoints=selectedStops===null?getScannedRegions():null;
-  const points=scannedPoints??(stops.length?forecastCorridor(stops):null);
+  const scannedPoints=regions??(selectedStops===null?getScannedRegions():null);
+  // Only ask for a missing fix during an explicit, consented foreground
+  // sync. A single point uses the same hourly H2 acquisition as a trip.
+  if(!origin&&!stops.length&&!scannedPoints?.length&&requestOrigin){
+   origin=await requestOrigin();
+   if(signal.aborted||!enabled||!isVisible()||!isOnlineAllowed())return {ok:false,status:'cancelled'};
+  }
+  const route=origin?[origin,...stops]:stops;
+  const points=scannedPoints?.length
+   ? (origin?[[origin.lat,origin.lon],...scannedPoints]:scannedPoints)
+   : (route.length?forecastCorridor(route):null);
   const dynamic=points?await syncDynamic(points,signal):null;
   const habitual=habitualEnabled&&!signal.aborted?await syncHabitual(signal):null;
+  if(!points&&requestOrigin&&!habitual)return {ok:false,status:'location-unavailable'};
   if(dynamic?.ok&&habitual?.status==='committed'){
    setStatus('aw_committed');
   }

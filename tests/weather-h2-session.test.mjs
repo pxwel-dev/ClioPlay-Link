@@ -45,3 +45,25 @@ test('retired memo removal failure cannot skip the active H2 memo removal on opt
  const s=new WeatherSession({transport:{},storage,isAllowed:()=>false});s.forget();
  assert.equal(keys.has('clioplay.weather.session.v3'),false);assert.equal(keys.has('clioplay.weather.session.v1'),true);
 });
+
+test('destination-free foreground sync commits the 24-hour local H2 record',async()=>{
+ const {mountWeatherControls}=await import('../weather-controls.js');
+ const m=mock();
+ const transport={...m.transport,withWeatherForeground:fn=>fn(),
+  syncWeatherPreference:reconcile=>reconcile({read:async()=>true})};
+ const controls=mountWeatherControls({
+  root:{querySelector:()=>({addEventListener(){},setAttribute(){}})},
+  transport,storage:{getItem:()=>null,setItem(){}},
+  isOnlineAllowed:()=>true,isVisible:()=>true,isOtherBusy:()=>false,
+  sessionFactory:()=>m.create()
+ });
+ const result=await controls.sync([],{requestOrigin:async()=>({lat:53.48,lon:-2.24})});
+ assert.equal(result.dynamic.status,'committed');
+ assert.equal(m.sends.length,1);
+ const rows=decodeH2(m.live);
+ assert.ok(rows.length>0);
+ const streams=unpackH2(rows[0]);
+ assert.equal(streams[7].length,25);
+ assert.equal(streams[7][8],9);
+ assert.equal(streams[0].at(-1),streams[0][0]);
+});

@@ -119,3 +119,26 @@ test('an immediate explicit retry is allowed after a failed transfer',async()=>{
  assert.equal((await f.controls.sync([{lat:1,lon:2}])).ok,true);
  assert.equal(f.calls,2);
 });
+test('Sync to Car keeps local hourly coverage with no destination or a scanned route',async()=>{
+ const f=fake(),origin={lat:53.4,lon:-2.3},regions=[[54,-3],[55,-2]];
+ const result=await f.controls.sync([],{requestOrigin:async()=>origin});
+ assert.equal(result.dynamic.status,'committed');
+ assert.deepEqual(f.usedPoints,[[53.4,-2.3]]);
+ await f.controls.sync([],{origin,regions});
+ assert.deepEqual(f.usedPoints,[[53.4,-2.3],[54,-3],[55,-2]]);
+ const stops=[{lat:53.6,lon:-2.2}];
+ await f.controls.sync(stops,{origin});
+ assert.deepEqual(f.usedPoints,forecastCorridor([origin,...stops]));
+ assert.equal(stops.length,1);
+ assert.equal((await f.controls.sync([],{requestOrigin:async()=>null})).ok,false);
+ assert.equal(f.calls,3);
+});
+test('unconfirmed preference or backgrounding during location lookup stops forecast sync',async()=>{
+ const f=fake();
+ f.transport.syncWeatherPreference=async()=>false;
+ assert.equal((await f.controls.sync([],{requestOrigin:()=>assert.fail()})).ok,false);
+ delete f.transport.syncWeatherPreference;
+ const result=await f.controls.sync([],{requestOrigin:()=>{f.visible=false;return {lat:1,lon:2};}});
+ assert.equal(result.status,'cancelled');
+ assert.equal(f.calls,0);
+});

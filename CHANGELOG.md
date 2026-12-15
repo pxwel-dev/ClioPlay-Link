@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.1.2
+
+- Sync to Car includes local hourly forecasts alongside scanned route regions. With no route or recent fix, Link can request the phone location during a foreground weather sync.
+- Updated the offline guide for Phone only and themed icons on Carminat.
+
 ## ClioPlay Link v5.1.1
 
 - Offer signed full and changes-only Bluetooth updates for **ClioPlay v5.1.1** to standard v5.0.2, v5.0.3 and v5.1.0 installations, fixing the v5.1.0 contact sync / Bluetooth receiver connection issue and parked map colour redraws.
