@@ -109,7 +109,7 @@ test('library backup round trip retains all named entries without sync approval'
  const restored=restoreBackupPayload(storage,backup).carState;assert.deepEqual(restored.appearanceLibrary,lib);assert.equal(restored.appearanceBase,null);
 });
 
-import { mapColours, setMapMode, cloneAppearance, CUSTOM_PRESET as mapPresetCount } from '../appearance.js';
+import { routeInks, mapColours, setMapMode, cloneAppearance, CUSTOM_PRESET as mapPresetCount } from '../appearance.js';
 test('Day and Night maps round-trip over the extended appearance packet', () => {
   for (let i = 0; i < mapPresetCount; ++i) {
     const profile = preset(i, 7);
@@ -118,9 +118,10 @@ test('Day and Night maps round-trip over the extended appearance packet', () => 
     setMapMode(profile, 2);
     assert.deepEqual(profile.mapColors, pair);
     const bytes = packAppearance(profile);
-    assert.equal(bytes.length, 79);
+    assert.equal(bytes.length, i ? 83 : 79);
+    for(const row of pair) assert.notEqual(row[9],row[7]);
     if (!i) assert.equal(hex(profile), "020007000000FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C821CD7BFEF5665784C5ABEBCA6559E50E183EBA3082B2AF243574C42004C1A4A2B36FBE8F4");
-    assert.equal(buildClp3Appearance(profile, 1).title.length, 175);
+    assert.equal(buildClp3Appearance(profile, 1).title.length, i ? 183 : 175);
     assert.deepEqual(unpackAppearance(bytes), profile);
     assert.equal(unpackAppearance(bytes.slice(0, 42)), null);
     bytes[42] = 3;
@@ -146,4 +147,30 @@ test('factory HUD with custom map survives theme, backup and conflict resolution
   assert.deepEqual(loadTheme(car.appearanceLibrary, 1, 2), profile);
   assert.ok(equalAppearance(car.appearance, profile));
   assert.ok(mergeAppearance(profile, preset(0,2), preset(1,3)).conflict);
+});
+
+test('future routes preserve legacy defaults and round-trip extended v3 colours',()=>{
+  const p=preset(0,7);setMapMode(p,2);
+  const legacy=packAppearance(p);assert.equal(legacy.length,79);
+  assert.deepEqual(unpackAppearance(legacy),p);
+  const old=cloneAppearance(p);old.mapColors=old.mapColors.map(row=>row.slice(0,9));
+  assert.ok(validAppearance(old));assert.ok(equalAppearance(old,p));assert.deepEqual(cloneAppearance(old),p);
+  p.mapColors[0][9]=0x001f;p.mapColors[1][9]=0xffe0;
+  const bytes=packAppearance(p);assert.equal(bytes.length,83);assert.equal(bytes[0],3);
+  assert.deepEqual(unpackAppearance(bytes),p);assert.equal(unpackAppearance(bytes.slice(0,79)),null);
+  assert.equal(buildClp3Appearance(p,1).title.length,183);
+  assert.equal(buildClp3Appearance(p,1).artist,"Appearance v3");
+  p.mapColors[0][9]=p.mapColors[0][0];assert.equal(validAppearance(p),false);
+});
+
+test("Link map distinguishes future legs across built-in day and night themes", () => {
+  for (const dark of [false,true]) {
+    const colours = new Set();
+    for (let i=1; i<mapPresetCount; i++) {
+      const inks = routeInks(preset(i),dark);
+      assert.notEqual(inks.route, inks.future);
+      colours.add(inks.future);
+    }
+    assert.equal(colours.size,mapPresetCount-1);
+  }
 });

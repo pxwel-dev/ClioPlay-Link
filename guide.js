@@ -56,21 +56,26 @@ function renderBody(parent, text) {
   }
 }
 
-// Only this bundled walkthrough can add media. Markdown remains text-only.
-function updateWalkthrough() {
+// Media is restricted to local recordings. Markdown remains text-only.
+const walkthroughs = [
+  ["Map colours", "personalisation", "Edit Future route colours (15 seconds)", "Change the HUD accent, edit later trip legs and save a theme."],
+  ["Hands-free calling with an RCA microphone", "phone-beta", "Set up hands-free calling (30 seconds)", "Select RCA audio, dial from Recent calls, answer and switch to Phone only."],
+  ["Message alerts and contacts", "status-notifications", "See status and message alerts (15 seconds)", "The status pill shows weather, route alerts and a message from Jamie."]
+];
+function walkthrough(file, title, alt) {
   const demo = document.createElement("details");
   const summary = document.createElement("summary");
-  summary.textContent = "Watch Link update the Carminat (15 seconds)";
+  summary.textContent = title;
   demo.appendChild(summary);
   const image = document.createElement("img");
-  image.alt = "Link starts the transfer. The Carminat verifies the update and asks for OK before saving.";
+  image.alt = alt;
   image.width = 480;
   image.height = 272;
   image.style.maxWidth = "100%";
   image.style.height = "auto";
   demo.addEventListener("toggle", () => {
     if (demo.open) {
-      image.src = "./demo/v500-bluetooth-update.gif";
+      image.src = "./demo/" + file + ".gif";
       demo.appendChild(image);
     } else {
       image.remove();
@@ -102,7 +107,16 @@ export function mountGuide({ search, clear, chapters, t }) {
       if (!details.open || details.querySelector(".guide-body")) return;
       const body = document.createElement("div"); body.className = "guide-body";
       renderBody(body, c.body);
-      if (c.id === "updates") body.querySelector("h3").after(updateWalkthrough());
+      if (c.id === "updates") body.querySelector("h3").after(walkthrough(
+        "v500-bluetooth-update", "Watch Link update the Carminat (15 seconds)",
+        "Link sends the changes from v5.1.4. Carminat asks for OK before installing v5.2.0."
+      ));
+      if (c.id === "appearance") {
+        const headings = Array.from(body.querySelectorAll("h3, h4"));
+        for (const [heading, ...clip] of walkthroughs) {
+          headings.find(h => h.textContent === heading)?.after(walkthrough(...clip));
+        }
+      }
       const source = document.createElement("a"); source.href = c.source; source.target = "_blank"; source.rel = "noopener noreferrer";
       source.textContent = "Source documentation (online)"; body.appendChild(source); details.appendChild(body);
     });

@@ -61,12 +61,13 @@ function xToLon(x) {
 }
 
 export class ClioMiniMap {
-  constructor(canvas, { onPinMoved, onSelectOverlay, isOnlineAllowed, isDarkTheme } = {}) {
+  constructor(canvas, { onPinMoved, onSelectOverlay, isOnlineAllowed, isDarkTheme, routeColours } = {}) {
     this.canvas = canvas;
     this.ctx = canvas?.getContext("2d") || null;
     this.onPinMoved = onPinMoved || (() => {});
     this.onSelectOverlay = onSelectOverlay || (() => {});
     this.isOnlineAllowed = isOnlineAllowed || (() => true);
+    this.routeColours = routeColours;
     this.isDarkTheme = isDarkTheme || (() => true);
 
     this.centerLat = 54.9783;
@@ -279,7 +280,7 @@ export class ClioMiniMap {
   draw() {
     if (!this.ctx || !this.width || !this.height) return;
     const dark = this.isDarkTheme();
-    const pal = dark ? PALETTES.dark : PALETTES.light;
+    const pal = { ...(dark ? PALETTES.dark : PALETTES.light), ...this.routeColours?.(dark) };
     const ctx = this.ctx;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
@@ -336,7 +337,7 @@ export class ClioMiniMap {
       ctx.restore();
     }
 
-    // 4. Route itinerary lines (Leg 0 = ClioPlay C_ROUTE pink, future legs = C_ROUTE_FUTURE lavender!)
+    // 4. Route itinerary lines (active and future legs use the current appearance)
     const routePts = [];
     if (this.phoneGps && (this.stops.length || this.pin)) {
       routePts.push({ lat: this.phoneGps.lat, lon: this.phoneGps.lon, isOrigin: true });

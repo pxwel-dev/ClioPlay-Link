@@ -7,7 +7,7 @@ import {
 
 // Schematic streets keep every editable layer visible in both preview modes.
 function mapImage(colours) {
-  const [land, minor, major, motorway, edge, water, park, route, car] = colours.map(toHex);
+  const [land, minor, major, motorway, edge, water, park, route, car, future] = colours.map(toHex);
   const road = (path, width, colour, border = edge) =>
     '<path d="'+path+'" stroke="'+border+'" stroke-width="'+(width+3)+'"/>'+
     '<path d="'+path+'" stroke="'+colour+'" stroke-width="'+width+'"/>';
@@ -24,7 +24,8 @@ function mapImage(colours) {
       ${road("M-8 180L310 89Q331 83 350 91L430 116M146 -14L213 220",8,major)}
       ${road("M-6 38C122 92 215 1 321 45S366 157 426 173",12,motorway)}
       ${road("M231 216L202 120L270 100L248 22",9,major)}
-      ${road("M211 150L202 120L270 100L251 33",5,route,"white")}
+      ${road("M211 150L202 120L270 100",5,route,"white")}
+      ${road("M270 100L251 33",5,future,"white")}
     </g>
     <path d="M204 125L225 151L211 148L200 158Z" fill="${car}" stroke="white" stroke-width="3" stroke-linejoin="round"/>
   </svg>`;

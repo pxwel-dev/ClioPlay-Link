@@ -76,9 +76,18 @@ Habitual weather is optional and off by default. Link uses saved Home and Work a
 
 ## Phone controls on Carminat
 
-Phone controls are an opt-in beta from v5.1.0. While parked, open **Settings → Phone** on the Carminat. Turn on **Calls (beta)** for call controls. Enable **Auto-sync contacts** separately to browse contacts and recent calls and save favourites. Voice audio uses your phone. Select handset or speaker manually if needed. [Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings-beta)
+Phone controls are an opt-in beta from v5.1.0. While parked, open **Settings → Phone** on the Carminat. Turn on **Calls (beta)** for call controls. Enable **Auto-sync contacts** separately to browse contacts and recent calls and save favourites. On v5.2.0, enable **Message alerts** for MAP sender and text previews where supported. With both calls and contact sharing enabled, press Up from the first favourite for Recent calls.
 
-On Carminat v5.1.2, **Phone only** requests audio on the handset and keeps the call widget available. If necessary, select the handset or speaker on the phone.
+**Hands-free calling in v5.2.0** works in two modes under **Settings → Phone → Car call audio** on Carminat. Try both directions while parked.
+
+- **Phone only** (default) keeps call controls on Carminat and uses the phone’s microphone and audio. For smoother use, try setting speakerphone as the default if available. On iPhone, choose **Settings → Accessibility → Touch → Call Audio Routing → Speaker**. This applies outside the car too.
+- **RCA / AUX mic** plays calls through the car speakers on compatible units. **The RCA sockets do not power microphones.** Use a self-powered mic or a powered microphone preamp with line output. For example, the original **BOYA BY-M1** uses an LR44 battery in **Camera / ON** mode. A compatible 3.5 mm female to dual RCA male adapter connects it to the car. It may still need a preamp and has not been verified with ClioPlay. Select the Bluetooth music source and start with **Mic gain → Auto**. All audio entering RCA can reach the caller.
+
+We confirmed two-way RCA calling in a car without factory hands-free. We also investigated a possible microphone connector behind the driver-side A-pillar trim and the possibility of soldering a connection to unused microphone inputs on the Carminat board. Both remain unverified. Neither is required for ClioPlay.
+
+[Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings-beta)
+
+During an RCA call, **OK → Phone only** requests a handoff for the current call. If needed, select the handset or speaker on the phone.
 
 If music works on v5.1.0 but **Refresh contacts** shows **Sync failed**, check contact sharing on the paired phone and update Carminat to **v5.1.1** via **Car → Update over Bluetooth** or the desktop SD updater. The v5.1.1 receiver fix was confirmed on an iPhone. Link cannot apply a receiver update through settings sync.
 
@@ -92,7 +101,7 @@ text, selection and accents with contrast feedback.
 
 On v5.1.0 or later, open **Map colours** below **HUD Colours**. Choose
 **Match theme** to follow the HUD, **Original** for the factory map, or
-**Custom** to edit nine map colours separately for Day and Night. Check
+**Custom** to edit ten map colours separately for Day and Night. Check
 the preview before saving. **Reset this palette** restores the matching
 theme for the selected period. Map settings are included in saved themes.
 If the parked map on v5.1.0 keeps its old colours after **Sync to Car**, open **Trips Preview** and return to the map, or update Carminat to **v5.1.1** for automatic redraws.
@@ -142,13 +151,13 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ![Start an update in Link and confirm installation on the Carminat](./demo/v500-bluetooth-update.gif)
 
-*The walkthrough shows an example version and a simulated, accelerated transfer.*
+*The walkthrough shows the v5.1.4 to v5.2.0 changes-only update with simulated Bluetooth replies and accelerated timing.*
 
 Use the desktop SD updater first if your card predates Bluetooth software updates. A newer matching package
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
 
-Use **Sync from Car** to check whether Link offers a compatible Bluetooth update for your installation. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
+Standard v5.1.4 can receive v5.2.0 over Bluetooth, including the fast-wake helper. The signed app installs the helper in RAM each cold boot and leaves the SD launcher intact. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

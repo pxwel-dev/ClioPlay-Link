@@ -2,7 +2,7 @@ import { LocalDiagnostics } from "./diagnostics.js";
 const localDiagnostics=new LocalDiagnostics();
 import { mountGuide } from "./guide.js";
 import {
-  hasAppearance, CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
+  hasAppearance, routeInks, CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
   equalAppearance, mergeAppearance, applyAppearance, normaliseThemeLibrary
 } from "./appearance.js";
 import { mountAppearanceEditor } from "./appearance-editor.js";
@@ -2035,6 +2035,7 @@ async function init() {
   miniMap = new ClioMiniMap($("miniMapCanvas"), {
     isOnlineAllowed: () => state.onlineEnabled,
     isDarkTheme: () => resolveDarkTheme(),
+    routeColours: dark => routeInks(state.car.appearance, dark),
     onPinMoved: (lat, lon) => {
       $("latInput").value = lat.toFixed(6);
       $("lonInput").value = lon.toFixed(6);

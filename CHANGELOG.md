@@ -1,5 +1,13 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.2.0
+
+- Send signed changes-only or full updates from standard v5.1.4. Both include the fast-wake helper.
+
+- Edit the colour of later trip legs under **Map colours → Future route**. Update Carminat to v5.2.0 before syncing this setting.
+- The trip map and appearance editor share Carminat’s day and night colours for future legs across all built-in themes.
+- The guide covers two-way hands-free calling with a powered RCA microphone, microphone settings, the Recent calls widget, message previews and sharing permissions.
+
 ## ClioPlay Link v5.1.4
 
 - Added signed full and changes-only Bluetooth downloads for standard Carminat installations running v5.0.2, v5.0.3, v5.1.0, v5.1.1, v5.1.2 or v5.1.3.

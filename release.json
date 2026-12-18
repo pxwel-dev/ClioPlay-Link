@@ -1,57 +1,28 @@
 {
-  "version": "5.1.4",
-  "title": "Compact call widget and splash refresh",
+  "version": "5.2.0",
+  "title": "Hands-free calling, message previews and fast wake",
   "features": [
-    "No duplicate In call status row when the Phone widget is already showing the active call.",
-    "Press Down on the main active-call Phone widget (outside OK: Actions) or close it to compact into an In call | 0:00 strip directly underneath the clock. Press Down or the clock-side soft key again to expand.",
-    "Promoting a Bluetooth update now also refreshes the SD card's boot splash so older cards stop showing a stale version after the first cold boot.",
-    "Standard v5.0.2, v5.0.3, v5.1.0, v5.1.1, v5.1.2 and v5.1.3 installations can update over Bluetooth. Earlier versions need the desktop SD updater.",
-    "Coming from v5.0.2? Your old journeys are archived once. The desktop ZIP includes the optional history migration tool."
+    "Make two-way hands-free calls on compatible units. Connect a powered line-level microphone to RCA, then enable Calls (beta) and select Car call audio → RCA / AUX mic. Otherwise keep Phone only. Test while parked.",
+    "Open Recent calls from the first favourite with Up. Enable Calls (beta) and Auto-sync contacts first.",
+    "Message alerts can show the sender and a short preview. Passengers can see the text. Availability depends on your phone.",
+    "Fast wake restarts vehicle services to help the clock and GPS reconnect.",
+    "Later trip legs now match your theme. Choose Map colours → Custom → Future route to change them.",
+    "Standard v5.1.4 can update over Bluetooth with Changes only or Use full update. Restart the car after installation. Other builds need the desktop updater."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.1.4",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.2.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
-    "5.0.2",
-    "5.0.3",
-    "5.1.0",
-    "5.1.1",
-    "5.1.2",
-    "5.1.3"
+    "5.1.4"
   ],
   "bluetooth": {
     "0": {
-      "size": 1015047,
-      "sha256": "8d88d9f7386970e109eb761b90579b110058096d6afa045a1444d8eceddd76ad",
+      "size": 1037507,
+      "sha256": "bf148aff6a905fbfe6c99042c3651e534966a7e7ddad7caabc8861b69d597ee2",
       "deltas": {
-        "5.0.2": {
-          "size": 572588,
-          "sha256": "68d5f45a72e7423b5c06216600b1e73aef999e603c9734db006971a1cd1370e0",
-          "baseHash": "2281d7b426bbb65dbc8a00f6c5177cd687c3f4e50927448a3abbd8d1918ac795"
-        },
-        "5.0.3": {
-          "size": 326630,
-          "sha256": "958421a973cdbd983c69b5a36089b48cd0f5028e9f5b0e38c45f386495b263f8",
-          "baseHash": "350775eac6aa1d7274b6141c0c1b6a1866f423708ba0df245f0d4cefdea7fa28"
-        },
-        "5.1.0": {
-          "size": 240239,
-          "sha256": "95b32ead5200a096e49d92c1d8511b2d31eb0000bfefdd2d0a7f8ac7387ff7fc",
-          "baseHash": "a66448151926d0f618347f0c59dc27bba4da3fb54f10d2ba0c3a46227d1d4a0e"
-        },
-        "5.1.1": {
-          "size": 213581,
-          "sha256": "b895bcc0dc5a169045db73f9b771501dbbd13c9f040ccb2b654f7221af0d7219",
-          "baseHash": "0bc11ce65645536757d0bf1e513d06ae1311b241215b422e888e780699b6a116"
-        },
-        "5.1.2": {
-          "size": 203295,
-          "sha256": "b1f4eebdf7f573704767c89f65e616ef6f050cc381b34a5e5376d22bd03f44b0",
-          "baseHash": "7d57f6a209054642fca0b671d46063175fc132b757aabfaa7657c05aa41ca5dc"
-        },
-        "5.1.3": {
-          "size": 158641,
-          "sha256": "16c0433b70fb6c465cd8544acc281b4bb5ea44aabdbc03d5ec37f67cc39fd7f1",
-          "baseHash": "d5bfe1e80f4c64a10b2a268b576b22845365dd074a5b3da9789a4b0f2ae7b0c0"
+        "5.1.4": {
+          "size": 250385,
+          "sha256": "a2f116ee2610b4222b0e38238b2b35aecb742d2c18ff7347e799a5deadcee427",
+          "baseHash": "74b3eb8e3eda64d1707b9b9b8810164bbb1dc55ca372793c6b51d739b5f02840"
         }
       }
     }
