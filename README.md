@@ -81,13 +81,13 @@ Phone controls are an opt-in beta from v5.1.0. While parked, open **Settings →
 **Hands-free calling in v5.2.0** works in two modes under **Settings → Phone → Car call audio** on Carminat. Try both directions while parked.
 
 - **Phone only** (default) keeps call controls on Carminat and uses the phone’s microphone and audio. For smoother use, try setting speakerphone as the default if available. On iPhone, choose **Settings → Accessibility → Touch → Call Audio Routing → Speaker**. This applies outside the car too.
-- **RCA / AUX mic** plays calls through the car speakers on compatible units. **The RCA sockets do not power microphones.** Use a self-powered mic or a powered microphone preamp with line output. For example, the original **BOYA BY-M1** uses an LR44 battery in **Camera / ON** mode. A compatible 3.5 mm female to dual RCA male adapter connects it to the car. It may still need a preamp and has not been verified with ClioPlay. Select the Bluetooth music source and start with **Mic gain → Auto**. All audio entering RCA can reach the caller.
+- **RCA / AUX mic** plays calls through the car speakers on compatible units. **The AUX input does not power microphones.** Use a self-powered mic or a powered microphone preamp with line output. For example, the original **BOYA BY-M1** uses an LR44 battery in **Camera / ON** mode. This microphone is unverified and may still need a preamp. For red and white RCA sockets, use a compatible 3.5 mm female to dual RCA male adapter. A 3.5 mm AUX jack may accept a compatible line output directly if it feeds Carminat’s recording circuit. Only the RCA connection has been tested. Select the Bluetooth music source and start with **Mic gain → Auto**. All audio entering AUX can reach the caller.
 
-We confirmed two-way RCA calling in a car without factory hands-free. We also investigated a possible microphone connector behind the driver-side A-pillar trim and the possibility of soldering a connection to unused microphone inputs on the Carminat board. Both remain unverified. Neither is required for ClioPlay.
+Two-way calling worked in a car without factory hands-free. The test setup used an iPhone paired to Carminat and a MacBook feeding microphone audio into the RCA inputs. Two alternatives remain unverified. An unused connector behind the driver-side A-pillar trim may be intended for a microphone, and the Carminat board may allow a soldered connection to unused microphone inputs. Neither modification is required.
 
 [Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings-beta)
 
-During an RCA call, **OK → Phone only** requests a handoff for the current call. If needed, select the handset or speaker on the phone.
+During a car audio call, **OK → Phone only** requests a handoff for the current call. If needed, select the handset or speaker on the phone.
 
 If music works on v5.1.0 but **Refresh contacts** shows **Sync failed**, check contact sharing on the paired phone and update Carminat to **v5.1.1** via **Car → Update over Bluetooth** or the desktop SD updater. The v5.1.1 receiver fix was confirmed on an iPhone. Link cannot apply a receiver update through settings sync.
 
@@ -157,7 +157,7 @@ Use the desktop SD updater first if your card predates Bluetooth software update
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
 
-Standard v5.1.4 can receive v5.2.0 over Bluetooth, including the fast-wake helper. The signed app installs the helper in RAM each cold boot and leaves the SD launcher intact. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
+Standard v5.2.0 and v5.1.4 can receive v5.2.1 over Bluetooth for the reverse camera fix. Download the v5.2.1 desktop ZIP for the Windows map builder fixes. The signed app installs the helper in RAM each cold boot and leaves the SD launcher intact. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

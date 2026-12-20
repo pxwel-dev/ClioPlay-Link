@@ -1,27 +1,30 @@
 {
-  "version": "5.2.0",
-  "title": "Hands-free calling, message previews and fast wake",
+  "version": "5.2.1",
+  "title": "Reverse camera and Windows map builder fixes",
   "features": [
-    "Make two-way hands-free calls on compatible units. Connect a powered line-level microphone to RCA, then enable Calls (beta) and select Car call audio → RCA / AUX mic. Otherwise keep Phone only. Test while parked.",
-    "Open Recent calls from the first favourite with Up. Enable Calls (beta) and Auto-sync contacts first.",
-    "Message alerts can show the sender and a short preview. Passengers can see the text. Availability depends on your phone.",
-    "Fast wake restarts vehicle services to help the clock and GPS reconnect.",
-    "Later trip legs now match your theme. Choose Map colours → Custom → Future route to change them.",
-    "Standard v5.1.4 can update over Bluetooth with Changes only or Use full update. Restart the car after installation. Other builds need the desktop updater."
+    "ClioPlay restores the screen after the factory reversing camera returns control.",
+    "Use Changes only or the full Bluetooth update from standard v5.2.0 or v5.1.4. Restart the car after installation.",
+    "Download the v5.2.1 desktop ZIP for the Windows map builder fixes. These cover uppercase osmium.EXE paths and the shared coastline cache."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.2.0",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.2.1",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
+    "5.2.0",
     "5.1.4"
   ],
   "bluetooth": {
     "0": {
-      "size": 1037507,
-      "sha256": "bf148aff6a905fbfe6c99042c3651e534966a7e7ddad7caabc8861b69d597ee2",
+      "size": 1038055,
+      "sha256": "7f33cd068d8f9aefcba57332745542d991b87b5d2a9130a68f4d95026d9a5304",
       "deltas": {
+        "5.2.0": {
+          "size": 127295,
+          "sha256": "10f8e154c84001496c6d249834df5afe35a6e7577e4916db542945a6a75c02b2",
+          "baseHash": "9e947e9f2aa906696d57155ce2da226efff81ee599000b9cd9961ceffcd1e33c"
+        },
         "5.1.4": {
-          "size": 250385,
-          "sha256": "a2f116ee2610b4222b0e38238b2b35aecb742d2c18ff7347e799a5deadcee427",
+          "size": 278222,
+          "sha256": "c5d17868f2b1e679770744320478101687121c80d3d81efd3280bfb56eae760d",
           "baseHash": "74b3eb8e3eda64d1707b9b9b8810164bbb1dc55ca372793c6b51d739b5f02840"
         }
       }

@@ -10,7 +10,7 @@ test('manual chapters have unique IDs, pinned source URLs and broad feature cove
  assert.equal(GUIDE_CHAPTERS[1].title,'Controls');
  for(const c of GUIDE_CHAPTERS){assert.doesNotMatch(c.body,/never closes|never does|without affecting|without closing/i,c.id);}
  assert.equal(new Set(GUIDE_CHAPTERS.map(c=>c.id)).size,GUIDE_CHAPTERS.length);
- assert.match(GUIDE_SOURCE,/5\.2\.0/);
+ assert.match(GUIDE_SOURCE,/5\.2\.1/);
  assert.ok(GUIDE_CHAPTERS.some(c=>c.id==='intelligence'&&c.title==='Intelligent Navigation 2.0'));
  assert.ok(!GUIDE_CHAPTERS.some(c=>c.id==='predictive'||/Driving Intelligence/i.test(c.title)));
  assert.ok(searchGuide('habitual weather').some(c=>c.id==='intelligence'));
@@ -23,6 +23,7 @@ test('manual chapters have unique IDs, pinned source URLs and broad feature cove
  assert.deepEqual(searchGuide('absent-guide-term-8c70'),[]);
  assert.ok(searchGuide('RCA microphone').some(c=>c.id==='appearance'&&c.body.includes('RCA / AUX mic')&&c.body.includes('Mic gain')));
  assert.ok(searchGuide('echo cancellation').length);
+ assert.ok(searchGuide('3.5 mm AUX').some(c=>c.id==='appearance' && c.body.includes('wired only to the radio')));
  for(const c of GUIDE_CHAPTERS) assert.doesNotMatch(c.body,/no microphone uplink|requires separate microphone selection/i);
  assert.equal(searchGuide('cafe', [{title:'Café',body:''}]).length,1);
  assert.ok(searchGuide('Start transfer').some(c=>c.id==='updates'&&/opens the update screen automatically/.test(c.body)));
@@ -66,7 +67,7 @@ test('Guide documents the driving-map swap and fixed Explore zoom',()=>{
 test('Carminat walkthroughs have offline GIFs and matching guide headings', async () => {
  const chapter = GUIDE_CHAPTERS.find(c=>c.id==='appearance').body;
  const sw = await readFile(new URL('../sw.js',import.meta.url),'utf8');
- for (const [clip,heading] of [['phone-beta','Hands-free calling with an RCA microphone'],['personalisation','Map colours'],['status-notifications','Message alerts and contacts']]) {
+ for (const [clip,heading] of [['phone-beta','Hands-free calling with an external microphone'],['personalisation','Map colours'],['status-notifications','Message alerts and contacts']]) {
   assert.ok(chapter.includes('# '+heading),heading);
   assert.ok(sw.includes('./demo/'+clip+'.gif'));
   const gif = await readFile(new URL('../demo/'+clip+'.gif',import.meta.url));

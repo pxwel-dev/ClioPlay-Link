@@ -1,12 +1,17 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.2.1
+
+- Send the factory reverse camera display fix as a signed full or changes-only update from standard v5.2.0 and v5.1.4.
+- The release notice points Windows map builders to the desktop ZIP for the osmium and coastline fixes.
+
 ## ClioPlay Link v5.2.0
 
 - Send signed changes-only or full updates from standard v5.1.4. Both include the fast-wake helper.
 
 - Edit the colour of later trip legs under **Map colours → Future route**. Update Carminat to v5.2.0 before syncing this setting.
 - The trip map and appearance editor share Carminat’s day and night colours for future legs across all built-in themes.
-- The guide covers two-way hands-free calling with a powered RCA microphone, microphone settings, the Recent calls widget, message previews and sharing permissions.
+- The guide covers two-way hands-free calling with a powered external microphone, microphone settings, the Recent calls widget, message previews and sharing permissions.
 
 ## ClioPlay Link v5.1.4
 
