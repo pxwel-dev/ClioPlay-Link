@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.2.2
+
+- Clear skies show a crescent moon during solar night on Carminat.
+- Add **Settings → System → Reverse knob** on Carminat for consoles that scroll backwards.
+- Send the camera display and settings controls update from standard v5.2.1, v5.2.0 or v5.1.4. The guide shows the new controls.
+
 ## ClioPlay Link v5.2.1
 
 - Send the factory reverse camera display fix as a signed full or changes-only update from standard v5.2.0 and v5.1.4.

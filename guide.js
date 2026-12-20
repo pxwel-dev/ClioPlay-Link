@@ -59,7 +59,7 @@ function renderBody(parent, text) {
 // Media is restricted to local recordings. Markdown remains text-only.
 const walkthroughs = [
   ["Map colours", "personalisation", "Edit Future route colours (15 seconds)", "Change the HUD accent, edit later trip legs and save a theme."],
-  ["Hands-free calling with an external microphone", "phone-beta", "Set up hands-free calling (30 seconds)", "Select RCA / AUX mic, dial from Recent calls, answer and switch to Phone only."],
+  ["Hands-free calling with an external microphone", "phone-beta", "Hands-free calling (opt-in beta)", "Select RCA / AUX mic, dial from Recent calls, answer and switch to Phone only."],
   ["Message alerts and contacts", "status-notifications", "See status and message alerts (15 seconds)", "The status pill shows weather, route alerts and a message from Jamie."]
 ];
 function walkthrough(file, title, alt) {
