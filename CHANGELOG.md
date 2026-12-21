@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.3.0
+
+- Send the full update or changes only from standard v5.2.2, v5.2.1, v5.2.0 or v5.1.4.
+- Find motorway signs, lane arrows, free-driving guidance and automatic route retries in the navigation guide.
+
 ## ClioPlay Link v5.2.2
 
 - Clear skies show a crescent moon during solar night on Carminat.

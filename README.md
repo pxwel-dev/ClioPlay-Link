@@ -157,7 +157,7 @@ Use the desktop SD updater first if your card predates Bluetooth software update
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
 
-Standard v5.2.1, v5.2.0 and v5.1.4 can receive v5.2.2 over Bluetooth for the updated settings controls and reverse camera fix. Download the v5.2.2 desktop ZIP for the Windows map builder fixes. The signed app installs the helper in RAM each cold boot and leaves the SD launcher intact. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For older versions or the no-antialiasing build, use the desktop SD updater.
+Standard v5.2.2, v5.2.1, v5.2.0 and v5.1.4 can update to v5.3.0 over Bluetooth. Both full and changes-only updates include road guidance, automatic route retries and adaptive menus. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For other versions or the no-antialiasing build, use the desktop SD updater.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for
