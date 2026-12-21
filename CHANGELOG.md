@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.3.1
+
+- Show the Standard glass effect in the Personalisation and Phone previews. The guide explains how to adjust it on Carminat.
+- Offer the signed full update and changes-only downloads from standard v5.3.0, v5.2.2, v5.2.1, v5.2.0 and v5.1.4.
+
 ## ClioPlay Link v5.3.0
 
 - Send the full update or changes only from standard v5.2.2, v5.2.1, v5.2.0 or v5.1.4.

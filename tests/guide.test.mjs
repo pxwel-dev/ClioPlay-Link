@@ -9,11 +9,12 @@ test('manual chapters have unique IDs, pinned source URLs and broad feature cove
  const navigation=GUIDE_CHAPTERS.find(c=>c.id==='navigate').body;
  assert.match(navigation,/Free-driving signs/);
  assert.match(navigation,/Retrying route/);
+ assert.match(GUIDE_CHAPTERS.find(c=>c.id==="appearance").body,/Frosted glass/);
  assert.equal(GUIDE_CHAPTERS[1].id,'controls');
  assert.equal(GUIDE_CHAPTERS[1].title,'Controls');
  for(const c of GUIDE_CHAPTERS){assert.doesNotMatch(c.body,/never closes|never does|without affecting|without closing/i,c.id);}
  assert.equal(new Set(GUIDE_CHAPTERS.map(c=>c.id)).size,GUIDE_CHAPTERS.length);
- assert.match(GUIDE_SOURCE,/5\.3\.0/);
+ assert.match(GUIDE_SOURCE,/5\.3\.1/);
  assert.ok(GUIDE_CHAPTERS.some(c=>c.id==='intelligence'&&c.title==='Intelligent Navigation 2.0'));
  assert.ok(!GUIDE_CHAPTERS.some(c=>c.id==='predictive'||/Driving Intelligence/i.test(c.title)));
  assert.ok(searchGuide('habitual weather').some(c=>c.id==='intelligence'));
