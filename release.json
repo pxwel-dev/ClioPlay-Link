@@ -1,15 +1,16 @@
 {
-  "version": "5.3.1",
-  "title": "Frosted glass for every theme",
+  "version": "5.3.2",
+  "title": "Hands-free calls, message previews and themed startup",
   "features": [
-    "All presets and custom themes now use the original Factory glass effect by default, day and night.",
-    "On Carminat, open Settings → Personalisation → Frosted glass. Use Left, Right or OK to choose Off, Subtle, Standard or Strong.",
-    "The setting survives restarts, theme changes and palette transfers from Link.",
-    "Restart the car after installing the update."
+    "Enable Calls in Settings → Phone. Two-way calling has been tested with a battery-powered BOYA BY-M1 through the car’s RCA inputs. Phone only remains available.",
+    "Message alerts now show a speech bubble, highlighted sender and preview when the phone permits it.",
+    "The startup screen follows your Day and Night colours, including custom themes. After a Bluetooth update, the new splash appears on the next cold start after validation.",
+    "Open the offline Guide for new Phone and Weather chapters."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.3.1",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.3.2",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
+    "5.3.1",
     "5.3.0",
     "5.2.2",
     "5.2.1",
@@ -18,32 +19,37 @@
   ],
   "bluetooth": {
     "0": {
-      "size": 1051239,
-      "sha256": "f32efafd0bb5cdc9121d5d6a2fe8025035a5c72fc275ca847b2bcb8b017403f7",
+      "size": 1052922,
+      "sha256": "4cab620e83b66c6f6fa6a77082782b19630a8597874597b015a54bce5d335b86",
       "deltas": {
+        "5.3.1": {
+          "size": 166451,
+          "sha256": "217fffc78b5ac214696a392002d77b7a55d40d023613a014a991e9cda32f9e67",
+          "baseHash": "c10f83d3bfb0a27bcd15533d5618e4417326a52518ef566ba47a6f5458ffec1e"
+        },
         "5.3.0": {
-          "size": 145748,
-          "sha256": "a1b04615babf649ea36d5a45dcb625ec39d8d8d875ae9c63f2a44adaba494183",
+          "size": 171586,
+          "sha256": "7b6478b725247d1b4a5b27feb9c118764c70e177e1eb97739f234c3cbd38689f",
           "baseHash": "cf46284294d5fda75660ae655c1d246a96028e87bd112a0313b3e4751d464044"
         },
         "5.2.2": {
-          "size": 264377,
-          "sha256": "4a42a4145edc1421a617acc53cf2697ba1c80032f6bb51bc74ad83a1b7a4fe3d",
+          "size": 281634,
+          "sha256": "7f6626d7899b0f26ba7c6a35a01a4156cccddd530175b4f20867e02282000d90",
           "baseHash": "073a6202113564a91522028fe64adbbfb14166e1559c1e89a2dc0d377e6c543c"
         },
         "5.2.1": {
-          "size": 263916,
-          "sha256": "aa2f51c94ff5ed80bcfda582aecc14902175b5ed7f1d24eb2e888db0af9715cb",
+          "size": 321225,
+          "sha256": "e35c9890f54de1ef6ca0409ba01f9212d5f707093cf64ef4c8988d22bd7c80a9",
           "baseHash": "9b7448c5c9ded96bd38e3a74863a427963bd61ca7de1a5f1bdb78a597d1f3184"
         },
         "5.2.0": {
-          "size": 306613,
-          "sha256": "270afb729cad3d2e7f58aedefe207dafc37b7a00866d3b79a3cb6522087d65df",
+          "size": 321687,
+          "sha256": "e2217bcd82fd3660702f3e441706624066c898c3fef17a8acb6236fb5c9c9a9b",
           "baseHash": "9e947e9f2aa906696d57155ce2da226efff81ee599000b9cd9961ceffcd1e33c"
         },
         "5.1.4": {
-          "size": 389589,
-          "sha256": "d691b2f9a275cdd4ddf93b9929dc46ac41af9b942c8fb246b856565ae7f44753",
+          "size": 403815,
+          "sha256": "e788a3af67a754517ea16ca495f9f04f87e3ad91babd80cee499f2117fd40bef",
           "baseHash": "74b3eb8e3eda64d1707b9b9b8810164bbb1dc55ca372793c6b51d739b5f02840"
         }
       }

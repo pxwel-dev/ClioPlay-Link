@@ -58,8 +58,9 @@ function renderBody(parent, text) {
 
 // Media is restricted to local recordings. Markdown remains text-only.
 const walkthroughs = [
+  ["Startup screen", "boot-night", "Watch the Night startup", "The themed logo fades into the driving map."],
   ["Map colours", "personalisation", "Frosted glass and route colours (15 seconds)", "See Standard glass, change the HUD accent, edit later trip legs and save a theme."],
-  ["Hands-free calling with an external microphone", "phone-beta", "Hands-free calling (opt-in beta)", "Select RCA / AUX mic, dial from Recent calls, answer and switch to Phone only."],
+  ["Hands-free calling with an external microphone", "hands-free", "Hands-free calling", "Select RCA / AUX mic, dial from Recent calls, answer and switch to Phone only."],
   ["Message alerts and contacts", "status-notifications", "See status and message alerts (15 seconds)", "The status pill shows weather, route alerts and a message from Jamie."]
 ];
 function walkthrough(file, title, alt) {
@@ -86,6 +87,10 @@ function walkthrough(file, title, alt) {
 }
 
 export function mountGuide({ search, clear, chapters, t }) {
+  const edition = document.createElement("p");
+  edition.className = "guide-note";
+  edition.textContent = GUIDE_SOURCE;
+  chapters.appendChild(edition);
   const nodes = new Map();
   const empty = document.createElement("p");
   empty.className = "guide-note";
@@ -111,7 +116,7 @@ export function mountGuide({ search, clear, chapters, t }) {
         "v500-bluetooth-update", "Watch Link update the Carminat (15 seconds)",
         "Link sends the changes from v5.1.4. Carminat asks for OK before installing v5.2.0."
       ));
-      if (c.id === "appearance") {
+      if (c.id === "appearance" || c.id === "phone") {
         const headings = Array.from(body.querySelectorAll("h3, h4"));
         for (const [heading, ...clip] of walkthroughs) {
           headings.find(h => h.textContent === heading)?.after(walkthrough(...clip));

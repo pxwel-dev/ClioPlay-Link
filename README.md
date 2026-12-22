@@ -43,8 +43,8 @@ then **Sync to Car**.
 
 | Top pill order | Left soft key | Right soft key |
 | --- | --- | --- |
-| Status left (default) | BT CTRL | Weather / GPS |
-| Clock left (swapped) | Weather / GPS | BT CTRL |
+| Status left (default) | BT CTRL | Weather / GPS / Phone |
+| Clock left (swapped) | Weather / GPS / Phone | BT CTRL |
 
 This applies to the remote and the physical console. Swapping the bottom
 pills has no effect on the keys. In Explore, left still zooms out and
@@ -52,7 +52,7 @@ right zooms in. Keyboard and menu controls stay the same.
 
 ## Intelligent Navigation 2.0 and Adaptive Weather
 
-After installing v5.0.2, sync a forecast once from Link with a GPS fix.
+To initialise weather, sync a forecast once from Link with a GPS fix.
 After a cold start or Fast wake, remaining forecasts appear immediately using
 the hardware RTC and your last saved GPS location, then switch automatically to
 live GPS once a fix locks. Time parked counts towards the original 24-hour
@@ -76,20 +76,20 @@ Habitual weather is optional and off by default. Link uses saved Home and Work a
 
 ## Phone controls on Carminat
 
-Phone controls are an opt-in beta from v5.1.0. While parked, open **Settings → Phone** on the Carminat. Turn on **Calls (beta)** for call controls. Enable **Auto-sync contacts** separately to browse contacts and recent calls and save favourites. On v5.2.0, enable **Message alerts** for MAP sender and text previews where supported. With both calls and contact sharing enabled, press Up from the first favourite for Recent calls.
+Calls are off by default. While parked, open **Settings → Phone** on the Carminat. Turn on **Calls** for call controls. Enable **Auto-sync contacts** separately to browse contacts and recent calls and save favourites. Enable **Message alerts** for MAP sender and text previews where supported. With both calls and contact sharing enabled, press Up from the first favourite for Recent calls.
 
-**Hands-free calling in v5.2.0** works in two modes under **Settings → Phone → Car call audio** on Carminat. Try both directions while parked.
+**Hands-free calling** works in two modes under **Settings → Phone → Car call audio** on Carminat. Try both directions while parked.
 
 - **Phone only** (default) keeps call controls on Carminat and uses the phone’s microphone and audio. For smoother use, try setting speakerphone as the default if available. On iPhone, choose **Settings → Accessibility → Touch → Call Audio Routing → Speaker**. This applies outside the car too.
-- **RCA / AUX mic** plays calls through the car speakers on compatible units. **The AUX input does not power microphones.** Use a self-powered mic or a powered microphone preamp with line output. For example, the original **BOYA BY-M1** uses an LR44 battery in **Camera / ON** mode. This microphone is unverified and may still need a preamp. For red and white RCA sockets, use a compatible 3.5 mm female to dual RCA male adapter. A 3.5 mm AUX jack may accept a compatible line output directly if it feeds Carminat’s recording circuit. Only the RCA connection has been tested. Select the Bluetooth music source and start with **Mic gain → Auto**. All audio entering AUX can reach the caller.
+- **RCA / AUX mic** plays calls through the car speakers on compatible units. **The AUX input does not power microphones.** Use a self-powered mic or a powered microphone preamp with line output. For example, the original **BOYA BY-M1** uses an LR44 battery in **Camera / ON** mode. This setup was tested successfully in the car through the RCA inputs. For red and white RCA sockets, use a compatible 3.5 mm female to dual RCA male adapter. A 3.5 mm AUX jack may accept a compatible line output directly if it feeds Carminat’s recording circuit. Only the RCA connection has been tested. Select the Bluetooth music source and start with **Mic gain → Auto**. All audio entering AUX can reach the caller.
 
 Two-way calling worked in a car without factory hands-free. The test setup used an iPhone paired to Carminat and a MacBook feeding microphone audio into the RCA inputs. Two alternatives remain unverified. An unused connector behind the driver-side A-pillar trim may be intended for a microphone, and the Carminat board may allow a soldered connection to unused microphone inputs. Neither modification is required.
 
-[Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings-beta)
+[Phone controls and privacy](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md#phone-settings)
 
 During a car audio call, **OK → Phone only** requests a handoff for the current call. If needed, select the handset or speaker on the phone.
 
-If music works on v5.1.0 but **Refresh contacts** shows **Sync failed**, check contact sharing on the paired phone and update Carminat to **v5.1.1** via **Car → Update over Bluetooth** or the desktop SD updater. The v5.1.1 receiver fix was confirmed on an iPhone. Link cannot apply a receiver update through settings sync.
+**Message alerts** can work with calls and contacts switched off. Allow Bluetooth notification sharing on the phone. Look for the speech bubble and highlighted sender in the status pill. The phone controls which messages include a preview.
 
 ## Personalise the display
 
@@ -99,12 +99,12 @@ Voltage and Rally. Preview the driving HUD or route controls in Day and Night,
 including your HUD pill order. **HUD Colours** lets you customise the glass,
 text, selection and accents with contrast feedback.
 
-On v5.1.0 or later, open **Map colours** below **HUD Colours**. Choose
+Open **Map colours** below **HUD Colours**. Choose
 **Match theme** to follow the HUD, **Original** for the factory map, or
 **Custom** to edit ten map colours separately for Day and Night. Check
 the preview before saving. **Reset this palette** restores the matching
 theme for the selected period. Map settings are included in saved themes.
-If the parked map on v5.1.0 keeps its old colours after **Sync to Car**, open **Trips Preview** and return to the map, or update Carminat to **v5.1.1** for automatic redraws.
+The startup screen follows the active Day or Night HUD palette, including colours sent from Link. On Carminat, **Settings → Personalisation → Frosted glass** changes transparency across themes. This preference stays on the car.
 
 Open **Saved themes** to save up to eight named palettes. Choose **Save as new
 theme** after entering a unique name, tap a saved theme to preview it, or use
@@ -157,7 +157,7 @@ Use the desktop SD updater first if your card predates Bluetooth software update
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
 
-Standard v5.3.0, v5.2.2, v5.2.1, v5.2.0 and v5.1.4 can update to v5.3.1 over Bluetooth. Both full and changes-only updates include the Frosted glass setting. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For other versions or the no-antialiasing build, use the desktop SD updater.
+Standard v5.3.1, v5.3.0, v5.2.2, v5.2.1, v5.2.0 and v5.1.4 can update to v5.3.2 over Bluetooth. The new startup screen appears on the next cold start after the updated software passes validation. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For other versions or the no-antialiasing build, use the desktop SD updater.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

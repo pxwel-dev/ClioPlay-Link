@@ -1,11 +1,11 @@
-const CACHE = "clioplay-link-5.3.1";
+const CACHE = "clioplay-link-5.3.2";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",
   "el", "uk", "ru", "ar", "zh-Hans", "ja", "ko", "hi", "he"
 ];
 const ASSETS = [
-  "./demo/phone-beta.gif", "./demo/personalisation.gif", "./demo/status-notifications.gif",
+  "./demo/boot-night.gif", "./demo/hands-free.gif", "./demo/personalisation.gif", "./demo/status-notifications.gif",
   "./demo/v500-bluetooth-update.gif", "./software-update.js", "./update-modem.js",
   "./weather-network.js", "./forecast-h2.js", "./forecast-banks.js",
   "./spatial-weather.js", "./batched-weather.js", "./weather-session.js", "./weather-controls.js", "./habitual-weather.js",

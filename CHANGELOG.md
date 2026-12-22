@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.3.2
+
+- Offer the signed full Bluetooth update and six changes-only downloads for standard v5.1.4 through v5.3.1.
+- Give calls, contacts and messages their own offline guide chapter, including the tested BOYA BY-M1 setup.
+- Add a Weather and GPS chapter, show the guide edition and refresh the startup, calling and message walkthroughs.
+
 ## ClioPlay Link v5.3.1
 
 - Show the Standard glass effect in the Personalisation and Phone previews. The guide explains how to adjust it on Carminat.
