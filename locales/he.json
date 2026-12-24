@@ -350,6 +350,8 @@
   "pace_retry": "נדרש ניסיון למידה נוסף",
   "pace_skipped": "נסיעות חלקיות {n} · רשומות לא תקינות {bad}",
   "pace_confidence_val": "{pct}% · {n} נסיעות",
+  "pace_detail": "נמדד: {recorded} · מוחל על זמן הגעה: {applied}",
+  "pace_detail_capped": "נמדד: {recorded} · מוחל על זמן הגעה: {applied} (במגבלה)",
   "pace_weather_most": "ההשפעה הגדולה ביותר: {condition} ({delta})",
   "pace_weather_learning": "השפעת מזג האוויר: לומד…",
   "di_cold": "קר (≤3°C)",

@@ -350,6 +350,8 @@
   "pace_retry": "需要重新尝试学习",
   "pace_skipped": "未完成行程 {n} 次 · 无效记录 {bad} 条",
   "pace_confidence_val": "{pct}% · {n} 次行程",
+  "pace_detail": "实测节奏：{recorded} · 用于预计时间：{applied}",
+  "pace_detail_capped": "实测节奏：{recorded} · 用于预计时间：{applied}（已达上限）",
   "pace_weather_most": "影响最大：{condition} ({delta})",
   "pace_weather_learning": "天气影响：学习中…",
   "di_cold": "低温 (≤3°C)",

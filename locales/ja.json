@@ -350,6 +350,8 @@
   "pace_retry": "再学習が必要です",
   "pace_skipped": "未完了の走行 {n}件 · 無効な記録 {bad}件",
   "pace_confidence_val": "{pct}% · {n} 回走行",
+  "pace_detail": "記録ペース: {recorded} · 到着予想に適用: {applied}",
+  "pace_detail_capped": "記録ペース: {recorded} · 到着予想に適用: {applied} (上限)",
   "pace_weather_most": "最大の影響：{condition} ({delta})",
   "pace_weather_learning": "天候の影響：学習中…",
   "di_cold": "低温 (≤3°C)",

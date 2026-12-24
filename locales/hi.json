@@ -350,6 +350,8 @@
   "pace_retry": "दोबारा सीखने की ज़रूरत है",
   "pace_skipped": "अधूरी यात्राएँ {n} · अमान्य रिकॉर्ड {bad}",
   "pace_confidence_val": "{pct}% · {n} यात्राएँ",
+  "pace_detail": "दर्ज गति: {recorded} · ETA में लागू: {applied}",
+  "pace_detail_capped": "दर्ज गति: {recorded} · ETA में लागू: {applied} (सीमा पर)",
   "pace_weather_most": "सबसे अधिक प्रभाव: {condition} ({delta})",
   "pace_weather_learning": "मौसम प्रभाव: सीख रहा है…",
   "di_cold": "ठंड (≤3°C)",

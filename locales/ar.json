@@ -350,6 +350,8 @@
   "pace_retry": "يلزم تكرار محاولة التعلّم",
   "pace_skipped": "رحلات غير مكتملة {n} · سجلات غير صالحة {bad}",
   "pace_confidence_val": "{pct}% · {n} رحلات",
+  "pace_detail": "المسجّل: {recorded} · المطبّق على وقت الوصول: {applied}",
+  "pace_detail_capped": "المسجّل: {recorded} · المطبّق على وقت الوصول: {applied} (عند الحد)",
   "pace_weather_most": "الأكثر تأثيراً: {condition} ({delta})",
   "pace_weather_learning": "تأثير الطقس: جارٍ التعلّم…",
   "di_cold": "بارد (≤3°C)",

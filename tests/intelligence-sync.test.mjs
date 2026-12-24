@@ -57,20 +57,21 @@ test('Driving Insights omits synced ETA+, expands road-type confidence & most-im
   const els=all(c);
   const texts=els.map(x=>x.textContent).filter(Boolean);
   assert.ok(!els.some(x=>x.className==='insight-estimate')&&!texts.includes('insights_synced_eta'));
-  assert.ok(texts.includes('insights_pace_title')&&texts.includes('pace_motorway')&&texts.includes('-33%'));
-  // Collapsed by default: confidence bar and weather impact live inside hidden expand panels.
+  assert.ok(texts.includes('insights_pace_title')&&texts.includes('pace_motorway')&&texts.includes('-30%'));
+  // Collapsed by default: confidence bar, applied/recorded pace detail and weather impact live inside hidden expand panels.
   const toggle=els.find(x=>x.className?.includes('pace-row-toggle'));
   const panel=els.find(x=>x.className==='pace-expand');
   assert.ok(toggle&&panel);
   assert.equal(toggle.getAttribute('aria-expanded'),'false');
   assert.equal(panel.hidden,true);
-  // Clicking expands the road type cleanly and shows normalised 25% (8/32) confidence + supported weather impact.
+  // Clicking expands the road type cleanly and shows normalised 25% (8/32) confidence, uncapped recorded vs applied ETA pace + supported weather impact.
   toggle.click();
   assert.equal(toggle.getAttribute('aria-expanded'),'true');
   assert.equal(panel.hidden,false);
   const panelTexts=all(panel).map(x=>x.textContent).filter(Boolean);
   assert.ok(panelTexts.includes('pace_confidence'));
   assert.ok(panelTexts.includes('pace_confidence_val:{"pct":25,"n":8}'));
+  assert.ok(panelTexts.includes('pace_detail:{"recorded":"-33%","applied":"-30%"}'));
   assert.ok(panelTexts.includes('pace_weather_most:{"condition":"di_reduced","delta":"-4%"}'));
   assert.ok(!els.some(x=>x.tagName==='details'||x.className==='intelligence-profile'||x.className==='pace-details'));
 
@@ -82,14 +83,28 @@ test('Driving Insights omits synced ETA+, expands road-type confidence & most-im
   multi[mwOff+17+3*2]=6; mv.setUint16(mwOff+17+3*2+1,5000,true);
   const aOff=44+2*26; // Main roads (id 2): 16 journeys (50%), no weather bins yet -> quiet learning line
   mv.setUint32(aOff,1048576,true); mv.setUint32(aOff+4,16,true);
+  // Rural / B-roads (id 4): raw 2.6x (-62% recorded, no artificial -50% display floor),
+  // short context hitting 2x cap (ds=60 for base=30) while medium context is 1.8x (ds=180 for base=100)
+  const bOff=44+4*26;
+  mv.setUint32(bOff,Math.round(2.6*1048576),true); mv.setUint32(bOff+4,8,true);
+  multi[bOff+8]=6; mv.setUint16(bOff+9,60,true);
+  multi[bOff+11]=4; mv.setUint16(bOff+12,180,true);
   renderInsights(c,null,{t,intelligenceBytes:multi});
   const panels=all(c).filter(x=>x.className==='pace-expand');
-  assert.equal(panels.length,2);
+  assert.equal(panels.length,3);
   const mwTexts=all(panels[0]).map(x=>x.textContent).filter(Boolean);
   assert.ok(mwTexts.some(s=>s.includes('"condition":"di_adverse"')&&s.includes('"delta":"-18%"')));
   const aTexts=all(panels[1]).map(x=>x.textContent).filter(Boolean);
   assert.ok(aTexts.includes('pace_confidence_val:{"pct":50,"n":16}'));
   assert.ok(aTexts.includes('pace_weather_learning'));
+  const bTexts=all(panels[2]).map(x=>x.textContent).filter(Boolean);
+  assert.ok(bTexts.includes('pace_detail_capped:{"recorded":"-62%","applied":"-48%"}'));
+  // Progress bars visually distinguish -30%, 0%, and -48% rather than clamping everything <= -35% to 15%.
+  const bars=all(c).filter(x=>x.className?.includes('pace-bar'));
+  assert.equal(bars.length,3);
+  assert.notEqual(bars[0].style.width,bars[2].style.width);
+  assert.ok(parseInt(bars[1].style.width,10)>parseInt(bars[0].style.width,10));
+  assert.ok(parseInt(bars[0].style.width,10)>parseInt(bars[2].style.width,10));
 
   // Cold (<=3 C) via optional TLV 0x0f competes per road class and wins when strongest;
   // orphan global cold-pace-note is gone.

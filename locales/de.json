@@ -350,6 +350,8 @@
   "pace_retry": "Lernvorgang wird wiederholt",
   "pace_skipped": "Unvollständige Fahrten {n} · Ungültige Einträge {bad}",
   "pace_confidence_val": "{pct}% · {n} Fahrten",
+  "pace_detail": "Gemessen: {recorded} · Für ETA verwendet: {applied}",
+  "pace_detail_capped": "Gemessen: {recorded} · Für ETA verwendet: {applied} (am Limit)",
   "pace_weather_most": "Stärkster Einfluss: {condition} ({delta})",
   "pace_weather_learning": "Wettereinfluss: lernt…",
   "di_cold": "Kälte (≤3°C)",

@@ -350,6 +350,8 @@
   "pace_retry": "Leren wordt opnieuw geprobeerd",
   "pace_skipped": "Onvolledige ritten {n} · Ongeldige gegevens {bad}",
   "pace_confidence_val": "{pct}% · {n} ritten",
+  "pace_detail": "Gemeten: {recorded} · Toegepast op ETA: {applied}",
+  "pace_detail_capped": "Gemeten: {recorded} · Toegepast op ETA: {applied} (op limiet)",
   "pace_weather_most": "Grootste invloed: {condition} ({delta})",
   "pace_weather_learning": "Weersinvloed: leert…",
   "di_cold": "Kou (≤3°C)",

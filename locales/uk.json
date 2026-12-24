@@ -350,6 +350,8 @@
   "pace_retry": "Потрібна повторна спроба навчання",
   "pace_skipped": "Незавершені поїздки {n} · Хибні записи {bad}",
   "pace_confidence_val": "{pct}% · {n} поїздок",
+  "pace_detail": "Записано: {recorded} · У розрахунку ETA: {applied}",
+  "pace_detail_capped": "Записано: {recorded} · У розрахунку ETA: {applied} (на межі)",
   "pace_weather_most": "Найбільший вплив: {condition} ({delta})",
   "pace_weather_learning": "Вплив погоди: навчання…",
   "di_cold": "Холод (≤3°C)",

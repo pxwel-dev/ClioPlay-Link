@@ -350,6 +350,8 @@
   "pace_retry": "Potrzebna ponowna próba uczenia",
   "pace_skipped": "Niepełne przejazdy {n} · Uszkodzone wpisy {bad}",
   "pace_confidence_val": "{pct}% · {n} przejazdów",
+  "pace_detail": "Zmierzone: {recorded} · Użyte w ETA: {applied}",
+  "pace_detail_capped": "Zmierzone: {recorded} · Użyte w ETA: {applied} (na limicie)",
   "pace_weather_most": "Największy wpływ: {condition} ({delta})",
   "pace_weather_learning": "Wpływ pogody: uczenie…",
   "di_cold": "Mróz (≤3°C)",

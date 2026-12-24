@@ -350,6 +350,8 @@
   "pace_retry": "학습 재시도 필요",
   "pace_skipped": "미완료 주행 {n}건 · 잘못된 기록 {bad}건",
   "pace_confidence_val": "{pct}% · {n}회 주행",
+  "pace_detail": "기록 페이스: {recorded} · 도착 예정 적용: {applied}",
+  "pace_detail_capped": "기록 페이스: {recorded} · 도착 예정 적용: {applied} (한도 도달)",
   "pace_weather_most": "가장 큰 영향: {condition} ({delta})",
   "pace_weather_learning": "날씨 영향: 학습 중…",
   "di_cold": "저온 (≤3°C)",

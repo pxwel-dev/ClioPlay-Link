@@ -350,6 +350,8 @@
   "pace_retry": "Se reintentará el aprendizaje",
   "pace_skipped": "Viajes incompletos {n} · Registros no válidos {bad}",
   "pace_confidence_val": "{pct}% · {n} viajes",
+  "pace_detail": "Registrado: {recorded} · Aplicado a la ETA: {applied}",
+  "pace_detail_capped": "Registrado: {recorded} · Aplicado a la ETA: {applied} (al límite)",
   "pace_weather_most": "Mayor impacto: {condition} ({delta})",
   "pace_weather_learning": "Impacto meteorológico: aprendiendo…",
   "di_cold": "Frío (≤3°C)",

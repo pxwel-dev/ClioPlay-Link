@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.3.4
+
+- Display the applied ETA pace on each Driving Insights road type with proportional progress bars, and expand to show the uncapped recorded pace alongside any 2× limit indicator across all 18 languages.
+- Offer the signed full Bluetooth update and eight changes-only downloads for standard v5.1.4 through v5.3.3, refreshing the Carminat runtime, boot splash and SD launcher together.
+- Refresh the release notice, offline guide and Personalisation / Night startup walkthroughs for v5.3.4 (including the redesigned dial-face startup lockup and all four refined Renault cabin themes).
+
 ## ClioPlay Link v5.3.3
 
 - Offer the signed full Bluetooth update and seven changes-only downloads for standard v5.1.4 through v5.3.2, updating the Carminat runtime, boot splash and SD launcher together.

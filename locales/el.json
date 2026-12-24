@@ -350,6 +350,8 @@
   "pace_retry": "Απαιτείται νέα προσπάθεια",
   "pace_skipped": "Ημιτελείς διαδρομές {n} · Άκυρες εγγραφές {bad}",
   "pace_confidence_val": "{pct}% · {n} διαδρομές",
+  "pace_detail": "Καταγεγραμμένος: {recorded} · Εφαρμόζεται στο ETA: {applied}",
+  "pace_detail_capped": "Καταγεγραμμένος: {recorded} · Εφαρμόζεται στο ETA: {applied} (στο όριο)",
   "pace_weather_most": "Μεγαλύτερη επίδραση: {condition} ({delta})",
   "pace_weather_learning": "Επίδραση καιρού: εκμάθηση…",
   "di_cold": "Κρύο (≤3°C)",

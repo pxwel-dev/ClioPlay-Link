@@ -350,6 +350,8 @@
   "pace_retry": "Öğrenme yeniden denenecek",
   "pace_skipped": "Eksik yolculuklar {n} · Geçersiz kayıtlar {bad}",
   "pace_confidence_val": "{pct}% · {n} sürüş",
+  "pace_detail": "Kaydedilen: {recorded} · Varış süresine uygulanan: {applied}",
+  "pace_detail_capped": "Kaydedilen: {recorded} · Varış süresine uygulanan: {applied} (sınırda)",
   "pace_weather_most": "En çok etkileyen: {condition} ({delta})",
   "pace_weather_learning": "Hava etkisi: öğreniliyor…",
   "di_cold": "Soğuk (≤3°C)",

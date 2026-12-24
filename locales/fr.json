@@ -350,6 +350,8 @@
   "pace_retry": "Apprentissage à réessayer",
   "pace_skipped": "Trajets incomplets {n} · Enregistrements invalides {bad}",
   "pace_confidence_val": "{pct}% · {n} trajets",
+  "pace_detail": "Mesuré : {recorded} · Appliqué à l'ETA : {applied}",
+  "pace_detail_capped": "Mesuré : {recorded} · Appliqué à l'ETA : {applied} (à la limite)",
   "pace_weather_most": "Plus marqué : {condition} ({delta})",
   "pace_weather_learning": "Impact météo : apprentissage…",
   "di_cold": "Froid (≤3°C)",

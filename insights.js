@@ -111,18 +111,44 @@ const PACE_GROUPS = [
   ["pace_local", "local", [6, 7]]
 ];
 
-function groupPaceFromIntelligence(rows, ids) {
-  if (!Array.isArray(rows)) return 0;
-  let weightedRaw = 0, weightSum = 0;
+function formatPaceDelta(pct) {
+  const delta = pct - 100;
+  return delta === 0 ? "0%" : `${delta > 0 ? "+" : ""}${delta}%`;
+}
+
+function groupPaceProfileFromIntelligence(rows, ids) {
+  if (!Array.isArray(rows)) return null;
+  let weightedRaw = 0, weightedApplied = 0, weightSum = 0, capped = false;
   for (const id of ids) {
     const row = rows[id];
     if (!row || !row.journeys || !row.raw) continue;
     const w = Math.min(row.journeys, 64);
-    weightedRaw += row.raw * w;
+    const rawRatio = row.raw / Q20;
+    let appliedRatio = 0, ctxSupport = 0;
+    if (Array.isArray(row.contexts)) {
+      for (const ctx of row.contexts) {
+        if (!ctx || !ctx.base || !ctx.ds || !ctx.support) continue;
+        appliedRatio += (ctx.ds / ctx.base) * ctx.support;
+        ctxSupport += ctx.support;
+        if (ctx.ds >= ctx.base * 2) capped = true;
+      }
+    }
+    if (ctxSupport > 0) {
+      appliedRatio /= ctxSupport;
+    } else {
+      appliedRatio = Math.max(230 / 256, Math.min(2, rawRatio));
+      if (rawRatio >= 2) capped = true;
+    }
+    weightedRaw += rawRatio * w;
+    weightedApplied += appliedRatio * w;
     weightSum += w;
   }
-  if (!weightSum) return 0;
-  return Math.max(50, Math.min(200, Math.round((Q20 * 100) / (weightedRaw / weightSum))));
+  if (!weightSum) return null;
+  const rawMean = weightedRaw / weightSum;
+  const appliedMean = weightedApplied / weightSum;
+  const recordedPct = Math.max(1, Math.min(200, Math.round(100 / rawMean)));
+  const appliedPct = Math.max(50, Math.min(111, Math.round(100 / appliedMean)));
+  return { appliedPct, recordedPct, capped };
 }
 
 function groupConfidenceFromIntelligence(rows, ids, unique) {
@@ -192,14 +218,14 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
 
   const coverage = learnHistory && insights?.coverage;
   const paceItems = learnHistory ? PACE_GROUPS.map(([labelKey, legacyKey, ids], i) => {
-    const v5Pct = groupPaceFromIntelligence(intelligence?.rows, ids);
+    const profile = groupPaceProfileFromIntelligence(intelligence?.rows, ids);
     const legacyPct = insights?.clsPace?.[legacyKey] || 0;
-    const pct = v5Pct || (legacyPct >= 50 && legacyPct <= 200 ? legacyPct : 0);
+    const pct = profile ? profile.appliedPct : (legacyPct >= 50 && legacyPct <= 200 ? legacyPct : 0);
     const confidence = groupConfidenceFromIntelligence(intelligence?.rows, ids,
       coverage?.exact && coverage.used === intelligence?.count ? coverage.groups?.[i] : undefined);
     const weatherEnabled = Boolean(intelligence?.weather);
     const topWeather = groupMostImpactfulWeather(intelligence?.rows, ids, coldRows, weatherEnabled);
-    return { label: t(labelKey), pct, confidence, topWeather, weatherEnabled };
+    return { label: t(labelKey), pct, profile, confidence, topWeather, weatherEnabled };
   }).filter(p => p.pct > 0) : [];
 
   if (coverage) {
@@ -320,12 +346,12 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
       track.className = "pace-track";
       const bar = document.createElement("span");
       bar.className = `pace-bar${delta >= 0 ? " fast" : " calm"}`;
-      bar.style.width = `${Math.max(15, Math.min(100, Math.round(p.pct - 50)))}%`;
+      bar.style.width = `${Math.max(8, Math.min(100, Math.round(((p.pct - 30) / 85) * 100)))}%`;
       track.appendChild(bar);
       const val = document.createElement("strong");
       val.textContent = delta === 0 ? "100%" : `${delta > 0 ? "+" : ""}${delta}%`;
 
-      if (!p.confidence && !p.topWeather) {
+      if (!p.profile && !p.confidence && !p.topWeather) {
         const item = document.createElement("div");
         item.className = "pace-item";
         const row = document.createElement("div");
@@ -369,6 +395,16 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
         confVal.textContent = t("pace_confidence_val", { pct: p.confidence.pct, n: p.confidence.drives });
         confRow.append(confLbl, confTrack, confVal);
         panel.appendChild(confRow);
+      }
+
+      if (p.profile) {
+        const detailNote = document.createElement("small");
+        detailNote.className = `pace-detail-note${p.profile.capped ? " capped" : ""}`;
+        detailNote.textContent = t(p.profile.capped ? "pace_detail_capped" : "pace_detail", {
+          recorded: formatPaceDelta(p.profile.recordedPct),
+          applied: formatPaceDelta(p.profile.appliedPct)
+        });
+        panel.appendChild(detailNote);
       }
 
       if (p.topWeather || p.weatherEnabled) {

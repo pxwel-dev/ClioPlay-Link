@@ -350,6 +350,8 @@
   "pace_retry": "Learning needs a retry",
   "pace_skipped": "Incomplete drives {n} · Invalid records {bad}",
   "pace_confidence_val": "{pct}% · {n} drives",
+  "pace_detail": "Recorded: {recorded} · Applied to ETA: {applied}",
+  "pace_detail_capped": "Recorded: {recorded} · Applied to ETA: {applied} (at limit)",
   "pace_weather_most": "Most impacted: {condition} ({delta})",
   "pace_weather_learning": "Weather impact: learning…",
   "di_cold": "Cold (≤3°C)",

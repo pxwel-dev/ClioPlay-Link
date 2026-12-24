@@ -350,6 +350,8 @@
   "pace_retry": "Нужна повторная попытка обучения",
   "pace_skipped": "Незавершённые поездки {n} · Ошибочные записи {bad}",
   "pace_confidence_val": "{pct}% · {n} поездок",
+  "pace_detail": "Записано: {recorded} · В расчёте ETA: {applied}",
+  "pace_detail_capped": "Записано: {recorded} · В расчёте ETA: {applied} (на пределе)",
   "pace_weather_most": "Наибольшее влияние: {condition} ({delta})",
   "pace_weather_learning": "Влияние погоды: обучение…",
   "di_cold": "Холод (≤3°C)",
