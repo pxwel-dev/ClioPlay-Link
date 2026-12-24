@@ -21,47 +21,47 @@
   ],
   "bluetooth": {
     "0": {
-      "size": 1074037,
-      "sha256": "bc3003d979dcb0489f42245b97ff49728b43aae5d0028c6d7af2402bc5a2f86a",
+      "size": 1074013,
+      "sha256": "3b5bb434b90bc94c6d5a00632328250ba87e3069379ecbcb79c9e5b9ec41b238",
       "deltas": {
         "5.3.3": {
-          "size": 525319,
-          "sha256": "b117aaff06b656e203fba31e864b4b24a8292ce1dee5d354c32b4ef66c08d637",
+          "size": 524330,
+          "sha256": "c81960847b8a8e4d1ed115babd6a4d733d14bdd080647d85bdb7653f65f4498f",
           "baseHash": "a49d9a918d8babe602ed6865c15978578b640ebd9a935cc60c555a0592bf428f"
         },
         "5.3.2": {
-          "size": 544941,
-          "sha256": "18c368dab74e21a4ff42e7f9945712384ea73c0d49c206cafa527b70bff6f6ac",
+          "size": 544541,
+          "sha256": "bcec36791b0079754cc424e72cf1323834bfea3bddbccd79c53295fe07829e5f",
           "baseHash": "6f31687926b4e127a113560411de5683719a61ec503a74eb8b564f3e4c526d5f"
         },
         "5.3.1": {
-          "size": 556792,
-          "sha256": "46e229ad1b897c49caccb1512901d8984b96e7e9f9213a30a54e394cb44e751a",
+          "size": 556345,
+          "sha256": "20a6115f772bc6e3678ce1dbb4af7797cc1906b2f5d16681dcbfbbdf018e84b8",
           "baseHash": "c10f83d3bfb0a27bcd15533d5618e4417326a52518ef566ba47a6f5458ffec1e"
         },
         "5.3.0": {
-          "size": 562050,
-          "sha256": "31d4a091b723042ef623a129f3a622e00e6793ea0043742c20d9755114f615da",
+          "size": 561845,
+          "sha256": "1c3f08c08ae3453fd6441a0c1c32a7f5a1acb4a60d5e295bebdf54357e8651d1",
           "baseHash": "cf46284294d5fda75660ae655c1d246a96028e87bd112a0313b3e4751d464044"
         },
         "5.2.2": {
-          "size": 589168,
-          "sha256": "d8c59fd57677de39910c76e0dd65f3e8cf13e354989f290a3043f94337b44f90",
+          "size": 589097,
+          "sha256": "ef3f869ab1c15c3120fc1710cc7fe395908383e070a0b55124fa1e0575077ed9",
           "baseHash": "073a6202113564a91522028fe64adbbfb14166e1559c1e89a2dc0d377e6c543c"
         },
         "5.2.1": {
-          "size": 602632,
-          "sha256": "db042b34fa0d6e251677a53b530430e23dd530fc2b242b12de6598b37d449bda",
+          "size": 602387,
+          "sha256": "055bf1412401c7cd2f5ffe7988836ce345a5c41717ce0e5247d545e8aa8f931d",
           "baseHash": "9b7448c5c9ded96bd38e3a74863a427963bd61ca7de1a5f1bdb78a597d1f3184"
         },
         "5.2.0": {
-          "size": 612181,
-          "sha256": "be70c7e63c3e377a6aed3f932fdd2afd1dc15517e7a99310043c17030ceef906",
+          "size": 611984,
+          "sha256": "aed0e110d99b4b486aa1a65ac36c7b624b2756833eb28aac97a53e2a656b4b82",
           "baseHash": "9e947e9f2aa906696d57155ce2da226efff81ee599000b9cd9961ceffcd1e33c"
         },
         "5.1.4": {
-          "size": 641283,
-          "sha256": "2d8c9d3a8e53cc4772e25606b883966849bd502b5f6078b3bcc46eec5fe247ea",
+          "size": 641172,
+          "sha256": "962fc77214a89c364fa0c31c78e0a439da595efe65859e5cced3c27beb6dda7b",
           "baseHash": "74b3eb8e3eda64d1707b9b9b8810164bbb1dc55ca372793c6b51d739b5f02840"
         }
       }
