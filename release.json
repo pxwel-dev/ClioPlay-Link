@@ -1,15 +1,16 @@
 {
-  "version": "5.3.2",
-  "title": "Hands-free calls, message previews and themed startup",
+  "version": "5.3.3",
+  "title": "Cabin themes and animated instrument startup",
   "features": [
-    "Enable Calls in Settings → Phone. Two-way calling has been tested with a battery-powered BOYA BY-M1 through the car’s RCA inputs. Phone only remains available.",
-    "Message alerts now show a speech bubble, highlighted sender and preview when the phone permits it.",
-    "The startup screen follows your Day and Night colours, including custom themes. After a Bluetooth update, the new splash appears on the next cold start after validation.",
-    "Open the offline Guide for new Phone and Weather chapters."
+    "Choose Factory default, Clio Orange, Megane Ivory, Scenic Aqua or Laguna Silver independently for Day and Night in Settings → Personalisation. Retired presets reset automatically to Factory default.",
+    "All five built-in themes now sweep Renault-inspired central instrument startup artwork over 600 ms with true red analogue needles and a white Day canvas.",
+    "Day maps use a crisp white background while keeping roads and Night themes distinct, and Clio Orange HUD colours are balanced for readability.",
+    "After a promoted Bluetooth update, Carminat atomically updates both the boot splash and SD launcher so the startup sweep works from the next cold start."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.3.2",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v5.3.3",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
+    "5.3.2",
     "5.3.1",
     "5.3.0",
     "5.2.2",
@@ -19,37 +20,42 @@
   ],
   "bluetooth": {
     "0": {
-      "size": 1052922,
-      "sha256": "4cab620e83b66c6f6fa6a77082782b19630a8597874597b015a54bce5d335b86",
+      "size": 1072301,
+      "sha256": "96cefa168c6b377626d4d097cdfcdc6c385997e108e900cf9d3b17bbc881a877",
       "deltas": {
+        "5.3.2": {
+          "size": 229740,
+          "sha256": "3e1f3f7cae65c764b2a9ba712c1ae32d2e7668fa76f4d3b66a5cb9ea90972df5",
+          "baseHash": "6f31687926b4e127a113560411de5683719a61ec503a74eb8b564f3e4c526d5f"
+        },
         "5.3.1": {
-          "size": 166451,
-          "sha256": "217fffc78b5ac214696a392002d77b7a55d40d023613a014a991e9cda32f9e67",
+          "size": 256703,
+          "sha256": "cf0cf84ff52d4fb3a9b7b93d21f68b8701094b01263c9e3051c9de5d829b760d",
           "baseHash": "c10f83d3bfb0a27bcd15533d5618e4417326a52518ef566ba47a6f5458ffec1e"
         },
         "5.3.0": {
-          "size": 171586,
-          "sha256": "7b6478b725247d1b4a5b27feb9c118764c70e177e1eb97739f234c3cbd38689f",
+          "size": 262049,
+          "sha256": "abd6c2df8f7f2a81a32f292c915d815606b2389255fb169518ecc2ff42009859",
           "baseHash": "cf46284294d5fda75660ae655c1d246a96028e87bd112a0313b3e4751d464044"
         },
         "5.2.2": {
-          "size": 281634,
-          "sha256": "7f6626d7899b0f26ba7c6a35a01a4156cccddd530175b4f20867e02282000d90",
+          "size": 320189,
+          "sha256": "db4c5049c6803f0a8d7cc74b96c5f943847cc88ac0eb450776f8efdcb94c65b2",
           "baseHash": "073a6202113564a91522028fe64adbbfb14166e1559c1e89a2dc0d377e6c543c"
         },
         "5.2.1": {
-          "size": 321225,
-          "sha256": "e35c9890f54de1ef6ca0409ba01f9212d5f707093cf64ef4c8988d22bd7c80a9",
+          "size": 341018,
+          "sha256": "5ef05194ba8194afcfa0efd1c717e3a41ec3977a9581a299b8746947dd33271d",
           "baseHash": "9b7448c5c9ded96bd38e3a74863a427963bd61ca7de1a5f1bdb78a597d1f3184"
         },
         "5.2.0": {
-          "size": 321687,
-          "sha256": "e2217bcd82fd3660702f3e441706624066c898c3fef17a8acb6236fb5c9c9a9b",
+          "size": 350791,
+          "sha256": "2906f6fef4c04f4376f0ff25e7b0709b91b5dce0dd029b68ee8a37715483d823",
           "baseHash": "9e947e9f2aa906696d57155ce2da226efff81ee599000b9cd9961ceffcd1e33c"
         },
         "5.1.4": {
-          "size": 403815,
-          "sha256": "e788a3af67a754517ea16ca495f9f04f87e3ad91babd80cee499f2117fd40bef",
+          "size": 430536,
+          "sha256": "3935d910c30059dc4cdd9280f2350ccbc96ccb49b7a57c3637bc6a337ff141e0",
           "baseHash": "74b3eb8e3eda64d1707b9b9b8810164bbb1dc55ca372793c6b51d739b5f02840"
         }
       }

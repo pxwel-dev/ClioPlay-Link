@@ -157,7 +157,7 @@ Use the desktop SD updater first if your card predates Bluetooth software update
 and a browser with Web Audio and media controls are required. The Connect QR
 alone does not tell Link which software is installed.
 
-Standard v5.3.1, v5.3.0, v5.2.2, v5.2.1, v5.2.0 and v5.1.4 can update to v5.3.2 over Bluetooth. The new startup screen appears on the next cold start after the updated software passes validation. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For other versions or the no-antialiasing build, use the desktop SD updater.
+Standard v5.3.2, v5.3.1, v5.3.0, v5.2.2, v5.2.1, v5.2.0 and v5.1.4 can update to v5.3.3 over Bluetooth. After the updated software passes validation, Carminat refreshes both the boot splash and SD launcher so the new startup sweep appears from the next cold start. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For other versions or the no-antialiasing build, use the desktop SD updater.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

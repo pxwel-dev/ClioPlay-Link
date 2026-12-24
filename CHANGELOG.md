@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v5.3.3
+
+- Offer the signed full Bluetooth update and seven changes-only downloads for standard v5.1.4 through v5.3.2, updating the Carminat runtime, boot splash and SD launcher together.
+- Update the release notice, offline guide and Personalisation / Night startup walkthroughs for v5.3.3 cabin themes and animated startup dials.
+
 ## ClioPlay Link v5.3.2
 
 - Offer the signed full Bluetooth update and six changes-only downloads for standard v5.1.4 through v5.3.1.
