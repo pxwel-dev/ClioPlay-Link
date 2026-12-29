@@ -1720,8 +1720,8 @@ async function pushPendingDelta({fullRestore = false, includeWeather = false} = 
       setBtStatus(transport.clp3Confirmed ? "linked" : "ready", t(transport.clp3Confirmed ? "status_linked" : "status_ready"));
       return {ok:true,status:"noop"};
     }
-    const carMajor = state.car.version ? Number(String(state.car.version).split(".")[0]) : 6;
-    const prefsV6 = !state.car.version || carMajor >= 6;
+    const carMajor = state.car.version ? Number(String(state.car.version).split(".")[0]) : 5;
+    const prefsV6 = Boolean(state.car.version && compareVersions(state.car.version, "6.0.2") >= 0);
     const prefsV5 = !state.car.version || carMajor >= 5;
     const result = await transport.syncChanges({
       faveOps,

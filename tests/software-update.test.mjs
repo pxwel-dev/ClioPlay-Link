@@ -248,8 +248,8 @@ test("Link offers the signed files for each supported launcher and a full fallba
   const read = name => readFile(new URL("../" + name, import.meta.url));
   const release = JSON.parse(await read("release.json"));
   const car = {updateVariant:0, deltaUpdates:true, stereoUpdates:true};
-  assert.equal(release.version, "6.0.1");
-  assert.deepEqual(release.bluetoothFrom, ["6.0.0", "5.3.4", "5.3.3", "5.3.2", "5.3.1", "5.3.0", "5.2.2", "5.2.1", "5.2.0", "5.1.4", "5.1.3", "5.1.2", "5.1.1", "5.1.0", "5.0.3", "5.0.2"]);
+  assert.equal(release.version, "6.0.2");
+  assert.deepEqual(release.bluetoothFrom, ["6.0.1", "6.0.0", "5.3.4", "5.3.3", "5.3.2", "5.3.1", "5.3.0", "5.2.2", "5.2.1", "5.2.0", "5.1.4", "5.1.3", "5.1.2", "5.1.1", "5.1.0", "5.0.3", "5.0.2"]);
   assert.deepEqual(Object.keys(release.bluetooth["0"].deltas), release.bluetoothFrom);
   for (const version of release.bluetoothFrom) {
     const patch = updateOffer(release, {...car, version});

@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.0.2
+
+- Offer the Bluetooth settings sync fix to standard installations, including a changes-only update from v6.0.1.
+- Fall back automatically to 19-byte Settings v5 when syncing with v6.0.0 and v6.0.1 head units before they update to v6.0.2.
+
 ## ClioPlay Link v6.0.1
 
 - Offer the pairing fix to standard installations, including a changes-only update from v6.0.0.
