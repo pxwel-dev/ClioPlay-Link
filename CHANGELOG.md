@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.0.4
+
+- Offer the route trail and diversion map fixes over Bluetooth, with a full package and changes-only updates from all 19 supported versions from v5.0.2 through v6.0.3.
+- Refresh the offline guide and the v6.0.4 update walkthrough.
+
 ## ClioPlay Link v6.0.3
 
 - Offer the v6.0.3 Intelligent Navigation Dashboard & Full Map update to standard installations, including a changes-only update from v6.0.2.
