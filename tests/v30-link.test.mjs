@@ -14,7 +14,7 @@ import {
 } from "../qr-sync.js";
 import { computeItineraryProgress } from "../trip-rail.js";
 import { LANGUAGES, isRtlLanguage, detectOsLanguage, indexForLanguage, languageForIndex } from "../i18n.js";
-import { buildClp3TripPackets } from "../trip-store.js";
+import { buildClp3TripPackets, promoteStopToDestination } from "../trip-store.js";
 import { buildBackupPayload, restoreBackupPayload, savePlace, savePreset, loadPlaces, loadPresets, loadCarState, SAVED_KEY, SAVED_MAX } from "../places-store.js";
 import { ClioTransport } from "../transport.js";
 import { QrScannerController } from "../qr-scanner.js";
@@ -76,8 +76,9 @@ test("CLP3 packet builders produce valid CRC-16-CCITT signed frames matching cli
   assert.match(sched[1].packet.title, /^CLP3:T:1:2:07:/);
 });
 
-test("12-byte, 13-byte, and 19-byte car prefs packer matches ClioPlay clio_prefs_pack()/unpack() bit-for-bit", () => {
+test("12-byte, 13-byte, 19-byte, and 24-byte car prefs packer matches ClioPlay clio_prefs_pack()/unpack() bit-for-bit", () => {
   const sample = {
+    ...DEFAULT_CAR_PREFS,
     bright: 65, dayBright: 65, nightBright: 65, dayContrast: 0, nightContrast: 0,
     theme: 1, units: 2, cameras: 2, navChimes: 2,
     autozoom: false, clockAuto: false, topSwap: true, bottomSwap: true,
@@ -113,6 +114,28 @@ test("12-byte, 13-byte, and 19-byte car prefs packer matches ClioPlay clio_prefs
   assert.equal(v5Bytes[16], 35);
   assert.equal(v5Bytes[17] | (v5Bytes[18] << 8), 720);
   assert.deepEqual(unpackCarPrefs(v5Bytes, true), v5Sample);
+  // 24-byte v6 Dashboard + Road guidance + Controls round-trip
+  const v6Sample = {
+    ...v5Sample,
+    mapRight: true, wideMap: true, dashArrival: false, dashMediaStatus: true,
+    glass: 3, dashMotion: 1, dashWidgetsOff: 1 << 6,
+    motorwaySigns: false, freeDrivingSigns: true, briefSigns: true,
+    advanceWarning: 2, phoneCalls: true, reverseKnob: true
+  };
+  const v6Bytes = packCarPrefs(v6Sample, { v6: true });
+  assert.equal(v6Bytes.length, 24);
+  assert.equal(v6Bytes[19], 1 | 2 | 8 | (3 << 4) | (1 << 6));
+  assert.equal(v6Bytes[20], 1 << 6);
+  assert.equal(v6Bytes[21], 1 | 4 | (2 << 3) | 32 | 64);
+  assert.equal(v6Bytes[22], 0);
+  assert.equal(v6Bytes[23], 0);
+  assert.deepEqual(unpackCarPrefs(v6Bytes, true), v6Sample);
+  const v6Pkt = buildClp3Prefs(v6Sample, 42, { v6: true });
+  assert.equal(v6Pkt.artist, "Settings v6");
+  assert.match(v6Pkt.title, /^CLP3:P:[0-9A-F]{48}:002A:[0-9A-F]{4}$/);
+  const badV6 = new Uint8Array(v6Bytes);
+  badV6[20] = 0xf3; // all non-phone widgets disabled -> rejected
+  assert.equal(unpackCarPrefs(badV6, true), null);
   // 13-byte legacy v5 frame still unpacks cleanly
   const legacy13 = v5Bytes.slice(0, 13);
   legacy13[12] = 1 | 8;
@@ -122,7 +145,7 @@ test("12-byte, 13-byte, and 19-byte car prefs packer matches ClioPlay clio_prefs
   badV5[12] = 3; // invalid navAutonomy=3
   assert.equal(unpackCarPrefs(badV5, true), null);
   assert.equal(unpackCarPrefs(new Uint8Array(12)), null); // version 0 invalid
-  assert.deepEqual(diffCarPrefs(sample, { ...sample, dayBright: 80, units: 1, avoidTolls: false, navAutonomy: 0 }), ["dayBright", "units", "navAutonomy", "avoidTolls"]);
+  assert.deepEqual(diffCarPrefs(sample, { ...sample, dayBright: 80, units: 1, avoidTolls: false, navAutonomy: 0, mapRight: true }), ["dayBright", "units", "navAutonomy", "avoidTolls", "mapRight"]);
 });
 
 test("Connect QR parser, CS1 stacked assembler, binary decoder & out-of-map bbox work end-to-end", () => {
@@ -462,4 +485,47 @@ test("QR frame requests advance on camera proof without waiting for AVRCP, and r
   await read(2);
   assert.match(sent[3],/^CLP3:Q:A:3:/);
   assert.equal(scan.assembler.frames.size,3);
+});
+
+test("QR TLV 0x11 decodes ClioPlay v6.0 dashboard/guidance/system prefs and promoteStopToDestination moves stop to final", () => {
+  const prefsBytes = packCarPrefs(DEFAULT_CAR_PREFS);
+  const v6Sec = new Uint8Array([1, 1 | 2 | 8 | (3 << 4) | (1 << 6), 1 << 6, 1 | 4 | (2 << 3) | 32 | 64, 0, 0]);
+  const raw = new Uint8Array(29 + 3 + v6Sec.length + 2);
+  const rv = new DataView(raw.buffer);
+  raw[0] = 0x43; raw[1] = 0x53; raw[2] = 1; raw[3] = 7;
+  raw[4] = 6; raw[5] = 0; raw[6] = 0;
+  raw[7] = 0x47; raw[8] = 0x42;
+  rv.setInt16(9, 5000, true); rv.setInt16(11, 5880, true);
+  rv.setInt16(13, -620, true); rv.setInt16(15, 180, true);
+  raw.set(prefsBytes, 17);
+  raw[29] = 0x11;
+  rv.setUint16(30, v6Sec.length, true);
+  raw.set(v6Sec, 32);
+  rv.setUint16(raw.length - 2, crc16CcittBytes(raw.subarray(0, raw.length - 2)), true);
+  const bundle = decodeSyncBundle(raw);
+  assert.ok(bundle);
+  assert.equal(bundle.version, "6.0.0");
+  assert.equal(bundle.prefs.mapRight, true);
+  assert.equal(bundle.prefs.wideMap, true);
+  assert.equal(bundle.prefs.dashArrival, false);
+  assert.equal(bundle.prefs.dashMediaStatus, true);
+  assert.equal(bundle.prefs.glass, 3);
+  assert.equal(bundle.prefs.dashMotion, 1);
+  assert.equal(bundle.prefs.dashWidgetsOff, 1 << 6);
+  assert.equal(bundle.prefs.motorwaySigns, false);
+  assert.equal(bundle.prefs.freeDrivingSigns, true);
+  assert.equal(bundle.prefs.briefSigns, true);
+  assert.equal(bundle.prefs.advanceWarning, 2);
+  assert.equal(bundle.prefs.phoneCalls, true);
+  assert.equal(bundle.prefs.reverseKnob, true);
+
+  const stops = [
+    { name: "Stop A", lat: 54.97, lon: -1.61, via: true },
+    { name: "Stop B", lat: 54.98, lon: -1.62 },
+    { name: "Dest C", lat: 54.99, lon: -1.63 }
+  ];
+  const promoted = promoteStopToDestination(stops, 0);
+  assert.deepEqual(promoted.map(s => s.name), ["Stop B", "Dest C", "Stop A"]);
+  assert.equal(promoted[2].via, undefined);
+  assert.equal(promoteStopToDestination(stops, 2), stops);
 });

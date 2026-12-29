@@ -1,7 +1,10 @@
 import { decodeIntelligence, intelligenceSnapshot } from "./intelligence.js";
 import { decodePaceDetails } from "./pace.js";
 import { unpackAppearance } from "./appearance.js";
-import { crc16CcittBytes, unpackCarPrefs, diffCarPrefs, normaliseCarPrefs } from "./protocol.js";
+import {
+  crc16CcittBytes, unpackCarPrefs, diffCarPrefs, normaliseCarPrefs,
+  DASH_WIDGET_BITS, DASH_NON_PHONE_MASK
+} from "./protocol.js";
 import { samePlace } from "./places-store.js";
 import { validDateOffset } from "./drive-insights.js";
 
@@ -146,7 +149,7 @@ export function decodeSyncBundle(bytes) {
   const prefs = unpackCarPrefs(bytes.subarray(17, 29), bytes[4] >= 4);
   if (!prefs) return null;
 
-  let seenWeatherPreference = false, seenNavPrefs = false, seenHabitual = false, seenWeatherInventory = false;
+  let seenWeatherPreference = false, seenNavPrefs = false, seenV6Prefs = false, seenHabitual = false, seenWeatherInventory = false;
   const out = {
     weatherRouteRegions: null,
     weatherInventory: null,
@@ -212,6 +215,28 @@ export function decodeSyncBundle(bytes) {
             out.prefs.sleepTimeout = st;
           }
         }
+      }
+    } else if (tag === 0x11) {
+      if (seenV6Prefs) return null;
+      seenV6Prefs = true;
+      if (blen === 6 && sec[0] === 1 && ((sec[1] >> 6) & 3) <= 2 &&
+          ((sec[3] >> 3) & 3) <= 2 && !(sec[3] & 128) &&
+          (sec[2] & DASH_NON_PHONE_MASK) !== DASH_NON_PHONE_MASK) {
+        let woff = sec[2] & 0xff;
+        if ((woff & DASH_WIDGET_BITS.phone) !== DASH_WIDGET_BITS.phone) woff &= ~DASH_WIDGET_BITS.phone;
+        out.prefs.mapRight = Boolean(sec[1] & 1);
+        out.prefs.wideMap = Boolean(sec[1] & 2);
+        out.prefs.dashArrival = Boolean(sec[1] & 4);
+        out.prefs.dashMediaStatus = Boolean(sec[1] & 8);
+        out.prefs.glass = (sec[1] >> 4) & 3;
+        out.prefs.dashMotion = (sec[1] >> 6) & 3;
+        out.prefs.dashWidgetsOff = woff;
+        out.prefs.motorwaySigns = !(sec[3] & 1);
+        out.prefs.freeDrivingSigns = !(sec[3] & 2);
+        out.prefs.briefSigns = Boolean(sec[3] & 4);
+        out.prefs.advanceWarning = (sec[3] >> 3) & 3;
+        out.prefs.phoneCalls = Boolean(sec[3] & 32);
+        out.prefs.reverseKnob = Boolean(sec[3] & 64);
       }
     } else if (tag === 0x0f) {
       if (seenCold) { out.coldByClass = null; }

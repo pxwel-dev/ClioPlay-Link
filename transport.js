@@ -535,9 +535,9 @@ export class ClioTransport {
     return { ok: true, status: "legacy", count: schedule.length };
   }
 
-  async sendPrefs(prefs, { v5 = false } = {}) {
+  async sendPrefs(prefs, { v5 = false, v6 = false } = {}) {
     return this._runBurst(async () => {
-      const pkt = buildClp3Prefs(prefs, this.nextSeq(), { v5 });
+      const pkt = buildClp3Prefs(prefs, this.nextSeq(), { v5, v6 });
       await this._openSession(pkt, 6);
       const res = await this._sendOne(pkt, { ackTimeoutMs: 3200, retryOnce: true });
       if (res.status === "ack") {await this._maybeSyncClockInOpenSession();if(this.reconcileWeatherPreference)await this._sendWeatherInOpenSession(null);}
@@ -545,7 +545,7 @@ export class ClioTransport {
     });
   }
 
-  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, prefsV5 = false, weather = null, appearance = null, onProgress } = {}) {
+  async syncChanges({ faveOps = [], clearAllFaves = false, prefs = null, prefsV5 = false, prefsV6 = false, weather = null, appearance = null, onProgress } = {}) {
     return this._runBurst(async () => {
       const packets = [];
       if (clearAllFaves) packets.push({ kind: "fave", packet: buildClp3Fave(4, 0, 0, "CLEAR", this.nextSeq()) });
@@ -556,7 +556,7 @@ export class ClioTransport {
           packet: buildClp3Fave(item.op, item.place.lat, item.place.lon, item.place.name, this.nextSeq())
         });
       }
-      if (prefs) packets.push({ kind: "prefs", packet: buildClp3Prefs(prefs, this.nextSeq(), { v5: prefsV5 }) });
+      if (prefs) packets.push({ kind: "prefs", packet: buildClp3Prefs(prefs, this.nextSeq(), { v5: prefsV5, v6: prefsV6 }) });
       if (weather && typeof weather!=="function" && !this.reconcileWeatherPreference && this.isWeatherAllowed()===true) packets.push({ kind: "weather", packet: buildClp3Weather(weather, this.nextSeq()) });
       if (appearance) packets.push({ kind: "appearance", packet: buildClp3Appearance(appearance, this.nextSeq()) });
       if (!packets.length && this.reconcileWeatherPreference)packets.push({kind:"ping",packet:buildClp3Ping(this.nextSeq())});

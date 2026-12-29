@@ -1,5 +1,12 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.0.0
+
+- Preview Dashboard, Full map and Trips with the five cabin themes. Sync the dashboard layout, individual widgets, glass, motion and Now Playing preference.
+- Configure road guidance, Bluetooth calls and console knob direction. The settings exchange supports v6 and shorter legacy profiles.
+- Move a stop to the end of a multi-stop journey with Set as destination.
+- Refresh the phone tour and offline guide. Offer a signed full runtime and 15 changes-only updates for standard v5.0.2 through v5.3.4.
+
 ## ClioPlay Link v5.3.4
 
 - Display the applied ETA pace on each Driving Insights road type with proportional progress bars, and expand to show the uncapped recorded pace alongside any 2× limit indicator across all 18 languages.

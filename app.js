@@ -9,7 +9,8 @@ import { mountAppearanceEditor } from "./appearance-editor.js";
 import { parseDestination, parseShareParams, sanitiseAvrcpName, validCoords } from "./parser.js";
 import { expandMapLink } from "./short-links.js";
 import {
-  DEFAULT_CAR_PREFS, normaliseCarPrefs, optimizeStops2Opt, formatDistance, formatDuration
+  DEFAULT_CAR_PREFS, DASH_WIDGET_BITS, DASH_NON_PHONE_MASK,
+  normaliseCarPrefs, optimizeStops2Opt, formatDistance, formatDuration
 } from "./protocol.js";
 import {
   parseConnectQrUrl, isPointInMapBbox, computePendingSyncDelta
@@ -22,7 +23,7 @@ import {
   loadCarState, saveCarState, buildBackupPayload, restoreBackupPayload
 } from "./places-store.js";
 import {
-  TRIP_MAX, loadTrip, saveTrip, clearTrip, addTripStop, moveTripStop, removeTripStop,
+  TRIP_MAX, loadTrip, saveTrip, clearTrip, addTripStop, moveTripStop, promoteStopToDestination, removeTripStop,
   loadParkedSpot, saveParkedSpot, clearParkedSpot
 } from "./trip-store.js";
 import {
@@ -66,7 +67,8 @@ const ICONS = {
   close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>`,
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>`,
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
-  route: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>`
+  route: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>`,
+  flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4"/><path d="M4 5h12l-2.5 4L16 13H4"/></svg>`
 };
 
 const canStore = storageAvailable();
@@ -82,11 +84,22 @@ function nextSequence() {
 
 const CAR_PREF_CATEGORIES = {
   display: ["dayBright", "nightBright", "dayContrast", "nightContrast", "theme", "autoSolar", "autoLights", "dayStart", "nightStart"],
-  hud: ["topSwap", "bottomSwap"],
-  navigation: ["units", "cameras", "navChimes", "avoidMotorways", "avoidTolls", "avoidFerries", "laneGuidance"],
+  dashboard: ["mapRight", "wideMap", "dashArrival", "glass", "dashMotion", "dashMediaStatus", "dashWidgetsOff"],
+  hud: [],
+  navigation: ["units", "cameras", "navChimes", "avoidMotorways", "avoidTolls", "avoidFerries", "motorwaySigns", "laneGuidance", "freeDrivingSigns", "briefSigns", "advanceWarning"],
   history: ["learnHistory", "navAutonomy", "destPred", "diversions", "navAutoDest", "navAutoTraffic", "navAutoUsual"],
-  system: ["language", "tripSummary", "clockAuto", "tzMin", "fastWake", "sleepTimeout", "debug"]
+  system: ["phoneCalls", "reverseKnob", "language", "tripSummary", "clockAuto", "tzMin", "fastWake", "sleepTimeout", "debug"]
 };
+
+const DASH_WIDGET_CONTROLS = [
+  ["prefWidgetGps", DASH_WIDGET_BITS.gps, false],
+  ["prefWidgetWeather", DASH_WIDGET_BITS.weather, false],
+  ["prefWidgetQuickGo", DASH_WIDGET_BITS.quickGo, false],
+  ["prefWidgetIntel", DASH_WIDGET_BITS.intel, false],
+  ["prefWidgetTrip", DASH_WIDGET_BITS.trip, false],
+  ["prefWidgetNearby", DASH_WIDGET_BITS.nearby, false],
+  ["prefWidgetPhone", DASH_WIDGET_BITS.phone, true]
+];
 
 const state = {
   activeTab: "navigate",
@@ -168,7 +181,7 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   applyAppearance(document.documentElement,state.car.appearance,dark);
   const meta = $("themeColorMeta");
-  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || (dark ? "#041214" : "#eceeed");
+  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || (dark ? "#070b11" : "#e8eef5");
   miniMap?.scheduleDraw();
 }
 
@@ -866,6 +879,18 @@ function renderTrip() {
       renderTrip();
       syncMiniMap(false);
       vibrate(8);
+    },
+    onPromoteStop: idx => {
+      if (state.sending) return;
+      const next = promoteStopToDestination(state.tripStops, idx);
+      if (next === state.tripStops) return;
+      state.tripStops = next;
+      state.passedStops.clear();
+      persistTrip();
+      renderTrip();
+      syncMiniMap(true);
+      vibrate(10);
+      showToast(t("set_as_destination"));
     },
     onRemoveStop: idx => {
       if (state.sending) return;
@@ -1573,8 +1598,21 @@ function renderCarTab() {
   $("prefFastWake").setAttribute("aria-checked", String(p.fastWake));
   ensureSelectOption($("prefSleepTimeout"), p.sleepTimeout, `${p.sleepTimeout}m`);
   $("prefSleepTimeout").value = String(p.sleepTimeout);
-  $("prefTopSwap").setAttribute("aria-checked", String(p.topSwap));
-  $("prefBottomSwap").setAttribute("aria-checked", String(p.bottomSwap));
+  $("prefMapRight").value = p.mapRight ? "1" : "0";
+  $("prefWideMap").value = p.wideMap ? "1" : "0";
+  $("prefDashArrival").value = p.dashArrival ? "1" : "0";
+  $("prefGlass").value = String(p.glass);
+  $("prefDashMotion").value = String(p.dashMotion);
+  $("prefDashMediaStatus").value = p.dashMediaStatus ? "1" : "0";
+  for (const [id, bit] of DASH_WIDGET_CONTROLS) {
+    $(id).setAttribute("aria-checked", String((p.dashWidgetsOff & bit) === 0));
+  }
+  $("prefMotorwaySigns").setAttribute("aria-checked", String(p.motorwaySigns));
+  $("prefFreeDrivingSigns").setAttribute("aria-checked", String(p.freeDrivingSigns));
+  $("prefBriefSigns").value = p.briefSigns ? "1" : "0";
+  $("prefAdvanceWarning").value = String(p.advanceWarning);
+  $("prefPhoneCalls").setAttribute("aria-checked", String(p.phoneCalls));
+  $("prefReverseKnob").setAttribute("aria-checked", String(p.reverseKnob));
   $("prefLearnHistory").setAttribute("aria-checked", String(p.learnHistory));
   $("prefNavAutonomy").value = String(p.navAutonomy);
   $("prefDestPred").setAttribute("aria-checked", String(p.destPred));
@@ -1682,12 +1720,15 @@ async function pushPendingDelta({fullRestore = false, includeWeather = false} = 
       setBtStatus(transport.clp3Confirmed ? "linked" : "ready", t(transport.clp3Confirmed ? "status_linked" : "status_ready"));
       return {ok:true,status:"noop"};
     }
-    const prefsV5 = !state.car.version || Number(String(state.car.version).split(".")[0]) >= 5;
+    const carMajor = state.car.version ? Number(String(state.car.version).split(".")[0]) : 6;
+    const prefsV6 = !state.car.version || carMajor >= 6;
+    const prefsV5 = !state.car.version || carMajor >= 5;
     const result = await transport.syncChanges({
       faveOps,
       clearAllFaves: fullRestore,
       prefs,
       prefsV5,
+      prefsV6,
       appearance: ap,
       weather,
       onProgress: (done, total) => setBtStatus("sending", `${done}/${total}`)
@@ -2391,11 +2432,31 @@ async function init() {
   $("prefLanguage").addEventListener("change", e => updateCarPref("language", Number(e.target.value)));
   $("prefTzOffset").addEventListener("change", e => updateCarPref("tzMin", Number(e.target.value)));
   $("prefSleepTimeout").addEventListener("change", e => updateCarPref("sleepTimeout", Number(e.target.value)));
+  $("prefMapRight").addEventListener("change", e => updateCarPref("mapRight", e.target.value === "1"));
+  $("prefWideMap").addEventListener("change", e => updateCarPref("wideMap", e.target.value === "1"));
+  $("prefDashArrival").addEventListener("change", e => updateCarPref("dashArrival", e.target.value === "1"));
+  $("prefGlass").addEventListener("change", e => updateCarPref("glass", Number(e.target.value)));
+  $("prefDashMotion").addEventListener("change", e => updateCarPref("dashMotion", Number(e.target.value)));
+  $("prefDashMediaStatus").addEventListener("change", e => updateCarPref("dashMediaStatus", e.target.value === "1"));
+  $("prefBriefSigns").addEventListener("change", e => updateCarPref("briefSigns", e.target.value === "1"));
+  $("prefAdvanceWarning").addEventListener("change", e => updateCarPref("advanceWarning", Number(e.target.value)));
+
+  for (const [id, bit] of DASH_WIDGET_CONTROLS) {
+    $(id).addEventListener("click", () => {
+      const cur = normaliseCarPrefs(state.car.carPrefs).dashWidgetsOff;
+      const isOff = (cur & bit) !== 0;
+      const next = isOff ? (cur & ~bit) : (cur | bit);
+      if ((next & DASH_NON_PHONE_MASK) === DASH_NON_PHONE_MASK) return;
+      updateCarPref("dashWidgetsOff", next);
+    });
+  }
 
   const toggleBindings = [
     ["prefClockAuto", "clockAuto"],
     ["prefFastWake", "fastWake"],
-    ["prefTopSwap", "topSwap"], ["prefBottomSwap", "bottomSwap"], ["prefLearnHistory", "learnHistory"],
+    ["prefMotorwaySigns", "motorwaySigns"], ["prefFreeDrivingSigns", "freeDrivingSigns"],
+    ["prefPhoneCalls", "phoneCalls"], ["prefReverseKnob", "reverseKnob"],
+    ["prefLearnHistory", "learnHistory"],
     ["prefDestPred", "destPred"], ["prefDiversions", "diversions"],
     ["prefNavAutoDest", "navAutoDest"], ["prefNavAutoTraffic", "navAutoTraffic"], ["prefNavAutoUsual", "navAutoUsual"],
     ["prefAutoSolar", "autoSolar"], ["prefAutoLights", "autoLights"],

@@ -1,32 +1,37 @@
-/* ClioPlay Link — Carminat glass and Day/Night colours
- * Exact RGB565 palettes ported from ClioPlay clio040.c + hud_glass.h
+/* ClioPlay Link v6.0 — Layered 3D Frosted Glass & CarPlay / Android Auto design
+ * Exact cabin palettes synced with ClioPlay v6.0 clio843/src/appearance.h
  * Full logical CSS for native RTL (ar / he), System/Dark/Light theme parity. */
 
 :root {
   color-scheme: dark;
-  /* Night theme (clio040.c exact RGB565 conversions) */
-  --bg: #041214;            /* C_BG 0x0082 */
-  --bg-elev: #08181a;       /* C_HEADER 0x08c3 */
-  --panel: rgba(16, 28, 34, 0.78);   /* C_PANEL 0x10e4 glass */
-  --panel-solid: #101c22;
-  --panel2: rgba(24, 38, 48, 0.86);  /* C_PANEL2 0x1926 */
-  --border: rgba(88, 122, 144, 0.34); /* C_BORDER 0x39e9 */
-  --rim: rgba(240, 248, 255, 0.14);   /* hud_glass.h 1px specular top rim */
-  --ink: #f4f7fa;           /* C_WHITE 0xf7bf */
-  --muted: #9aaeb8;         /* C_MUTED 0x9d76 */
-  --cyan: #639eff;          /* C_CYAN 0x64ff */
-  --active-bg: #18445c;     /* C_ACTIVE 0x1a2b */
+  /* ClioPlay v6.0 Night Glass (deep obsidian-slate + feathered specular depth) */
+  --bg: #070b11;
+  --bg-elev: #0c121b;
+  --panel: rgba(16, 23, 34, 0.74);
+  --panel-solid: #111824;
+  --panel2: rgba(25, 34, 48, 0.78);
+  --glass-well: rgba(8, 12, 20, 0.56);
+  --glass-pill: rgba(24, 33, 47, 0.84);
+  --border: rgba(164, 192, 224, 0.16);
+  --border-hi: rgba(215, 235, 255, 0.26);
+  --rim: rgba(255, 255, 255, 0.16);
+  --rim-soft: rgba(255, 255, 255, 0.07);
+  --ink: #f3f7fc;
+  --muted: #96a8bc;
+  --cyan: #58c8ff;
+  --active-bg: #17466a;
   --active-ink: #ffffff;
-  --route: #ff66b5;         /* C_ROUTE 0xfb36 */
-  --route-future: #a575ff;  /* C_ROUTE_FUTURE 0xa3bf */
-  --diversion: #63dbb8;     /* C_ROUTE_DIVERSION 0x66d8 */
-  --car: #f79c42;           /* C_CAR 0xf4e8 */
+  --route: #ff5ca8;
+  --route-future: #a77dff;
+  --diversion: #4fe0b5;
+  --car: #ff9c42;
   --success: #34d399;
   --warn: #f59e0b;
   --danger: #f87171;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-  --radius: 16px;
-  --radius-sm: 12px;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --pill-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 4px 14px rgba(0, 0, 0, 0.28);
+  --radius: 20px;
+  --radius-sm: 13px;
   --nav-h: 64px;
   --frame-width: 640px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -35,27 +40,32 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  /* Day theme (clio040.c exact RGB565 conversions) */
-  --bg: #eceeed;            /* C_BG 0xef7d */
-  --bg-elev: #e4e7e6;       /* C_HEADER 0xe73c */
-  --panel: rgba(246, 247, 246, 0.84); /* C_PANEL 0xf7be glass */
-  --panel-solid: #f6f7f6;
-  --panel2: rgba(230, 234, 234, 0.90); /* C_PANEL2 0xe71c */
-  --border: rgba(130, 146, 156, 0.34); /* C_BORDER 0xb618 */
-  --rim: rgba(255, 255, 255, 0.82);
-  --ink: #102831;           /* C_WHITE 0x1146 */
-  --muted: #526872;         /* C_MUTED 0x534e */
-  --cyan: #0373dd;          /* C_CYAN 0x039b */
-  --active-bg: #0373dd;     /* C_ACTIVE 0x039b */
+  /* ClioPlay v6.0 Day Glass (luminous automotive porcelain + crisp bevels) */
+  --bg: #e8eef5;
+  --bg-elev: #eef3f9;
+  --panel: rgba(252, 254, 255, 0.80);
+  --panel-solid: #f8fbfe;
+  --panel2: rgba(235, 241, 248, 0.86);
+  --glass-well: rgba(224, 233, 243, 0.62);
+  --glass-pill: rgba(255, 255, 255, 0.90);
+  --border: rgba(48, 72, 98, 0.14);
+  --border-hi: rgba(48, 72, 98, 0.24);
+  --rim: rgba(255, 255, 255, 0.92);
+  --rim-soft: rgba(255, 255, 255, 0.55);
+  --ink: #0f1c29;
+  --muted: #52667a;
+  --cyan: #0b69cc;
+  --active-bg: #0b69cc;
   --active-ink: #ffffff;
-  --route: #e62a84;         /* C_ROUTE 0xe150 */
-  --route-future: #7b5fd6;  /* C_ROUTE_FUTURE 0x7afa */
-  --diversion: #087c84;     /* C_ROUTE_DIVERSION 0x0bf0 */
-  --car: #eb701a;           /* C_CAR 0xeb83 */
+  --route: #e0247d;
+  --route-future: #6d52d4;
+  --diversion: #087c84;
+  --car: #e86c16;
   --success: #059669;
   --warn: #d97706;
   --danger: #dc2626;
-  --shadow: 0 10px 26px rgba(16, 40, 49, 0.10);
+  --shadow: 0 10px 28px rgba(15, 28, 46, 0.09), 0 1px 4px rgba(15, 28, 46, 0.06);
+  --pill-shadow: inset 0 1px 0 var(--rim), 0 3px 10px rgba(15, 28, 46, 0.07);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -77,8 +87,9 @@ html, body {
 
 body {
   background-image:
-    radial-gradient(ellipse 85% 45% at 50% -10%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 70%),
-    radial-gradient(ellipse 65% 35% at 85% 100%, color-mix(in srgb, var(--route) 8%, transparent), transparent 65%);
+    radial-gradient(ellipse 90% 48% at 50% -12%, color-mix(in srgb, var(--cyan) 16%, transparent), transparent 68%),
+    radial-gradient(ellipse 70% 40% at 92% 96%, color-mix(in srgb, var(--route-future) 10%, transparent), transparent 64%),
+    radial-gradient(ellipse 55% 32% at 6% 72%, color-mix(in srgb, var(--cyan) 7%, transparent), transparent 62%);
   background-attachment: fixed;
 }
 
@@ -114,16 +125,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
 }
 
-/* Top App Bar (Carminat HUD frosted header) */
+/* Top App Bar (ClioPlay v6.0 frosted glass bar) */
 .app-bar {
   position: sticky;
   top: 0;
   z-index: 30;
   padding-top: var(--safe-top);
-  background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  background: color-mix(in srgb, var(--bg-elev) 74%, transparent);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 var(--rim-soft);
 }
 
 .app-bar-inner {
@@ -240,15 +252,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   gap: 12px;
 }
 
-/* Frosted Glass Carminat Surface (matches hud_glass.h) */
+/* Layered 3D Frosted Glass Surface (ClioPlay v6.0 visual signature) */
 .surface {
-  background: var(--panel);
-  backdrop-filter: blur(18px) saturate(1.25);
-  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel) 100%, rgba(255, 255, 255, 0.04)) 0%,
+    var(--panel) 100%
+  );
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: inset 0 1px 0 var(--rim), var(--shadow);
-  padding: 14px;
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(0, 0, 0, 0.16), var(--shadow);
+  padding: 15px;
 }
 
 .view-header {
@@ -272,24 +289,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   flex-wrap: wrap;
 }
 
-/* Chips & Pills */
+/* Chips & Glass Pills */
 .chip-button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   min-height: 36px;
-  padding: 0 11px;
-  border-radius: 10px;
+  padding: 0 12px;
+  border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
-  background: var(--panel2);
+  background: var(--glass-pill);
   border: 1px solid var(--border);
+  box-shadow: var(--pill-shadow);
   color: var(--ink);
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
 }
 .chip-button svg { width: 15px; height: 15px; }
 .chip-button:active { transform: scale(0.97); }
-.chip-button.active { background: var(--active-bg); color: var(--active-ink); border-color: var(--cyan); }
+.chip-button.active { background: var(--active-bg); color: var(--active-ink); border-color: color-mix(in srgb, var(--cyan) 70%, transparent); }
 .chip-button.chip-danger { color: var(--danger); }
 
 .pill-action {
@@ -298,15 +316,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   justify-content: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 15px;
   border-radius: var(--radius-sm);
   font-size: 13.5px;
-  font-weight: 600;
-  background: var(--panel2);
+  font-weight: 650;
+  background: var(--glass-pill);
   border: 1px solid var(--border);
+  box-shadow: var(--pill-shadow);
   color: var(--ink);
   text-decoration: none;
-  transition: background 0.15s, transform 0.1s;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
 }
 .pill-action svg { width: 16px; height: 16px; flex-shrink: 0; }
 .pill-action:active { transform: scale(0.98); }
@@ -319,6 +338,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   background: var(--cyan);
   color: #ffffff;
   border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px color-mix(in srgb, var(--cyan) 32%, transparent);
 }
 .pill-action-danger {
   color: var(--danger);
@@ -1338,13 +1358,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .collapsible-details summary::-webkit-details-marker { display: none; }
 .collapsible-body { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
 
-/* Floating tab bar with one selection surface per tab. */
+/* Floating v6.0 CarPlay-style glass dock with layered active pill */
 .bottom-nav {
   position: fixed;
   inset-inline: 0;
   bottom: 0;
   z-index: 40;
-  padding: 0 12px calc(8px + var(--safe-bottom));
+  padding: 0 12px calc(10px + var(--safe-bottom));
   pointer-events: none;
 }
 .bottom-nav-inner {
@@ -1354,13 +1374,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   padding: 5px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 3px;
-  background: color-mix(in srgb, var(--panel-solid) 89%, transparent);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: inset 0 1px 0 var(--rim), var(--shadow);
+  gap: 4px;
+  background: color-mix(in srgb, var(--panel-solid) 82%, transparent);
+  backdrop-filter: blur(28px) saturate(1.45);
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+  border: 1px solid var(--border-hi);
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 14px 34px rgba(0, 0, 0, 0.38);
   pointer-events: auto;
 }
 .nav-tab {
@@ -1370,18 +1390,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   place-content: center;
   justify-items: center;
   gap: 3px;
-  padding-inline: 1px;
-  border-radius: 16px;
+  padding-inline: 2px;
+  border-radius: 20px;
   color: var(--muted);
   font-size: clamp(10px, 3vw, 12px);
   font-weight: 650;
   line-height: 1.05;
   text-align: center;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
 }
 .nav-tab svg { width: 22px; height: 22px; }
 .nav-tab.selected {
   color: var(--ink);
-  background: color-mix(in srgb, var(--cyan) 17%, var(--panel-solid));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cyan) 22%, var(--glass-pill)) 0%,
+    color-mix(in srgb, var(--cyan) 12%, var(--panel-solid)) 100%
+  );
+  box-shadow: inset 0 1px 0 var(--rim), 0 2px 10px color-mix(in srgb, var(--cyan) 18%, transparent);
 }
 .nav-tab.selected svg { color: var(--cyan); }
 .nav-badge {
@@ -1563,6 +1589,57 @@ details[open] > summary .accordion-chevron {
 .setting-row.is-dimmed {
   opacity: 0.56;
 }
+.setting-subblock {
+  margin-top: 6px;
+  padding: 10px 10px 11px;
+  border-radius: 14px;
+  background: var(--glass-well);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+.setting-subblock.modified {
+  background: color-mix(in srgb, var(--warn) 10%, var(--glass-well));
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+[dir="rtl"] .setting-subblock.modified {
+  box-shadow: inset -3px 0 0 var(--warn);
+}
+.setting-subhead {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.setting-subhead-spaced {
+  margin-top: 10px;
+  padding: 8px 6px 2px;
+  border-top: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+.widget-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.widget-toggle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--glass-pill);
+  border: 1px solid var(--border);
+  box-shadow: var(--pill-shadow);
+  font-size: 13px;
+  font-weight: 600;
+}
+.widget-toggle-item span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  .widget-toggle-grid { grid-template-columns: 1fr; }
+}
 .full-width-btn {
   width: 100%;
 }
@@ -1626,69 +1703,236 @@ details[open] > summary .accordion-chevron {
   .nav-tab, .send-dock, .send-button, .segmented-tab { transition: none; }
 }
 
-/* Personalisation: existing ClioPlay glass geometry and controls, new colour roles. */
+/* Personalisation: ClioPlay v6.0 live layered-glass Dashboard / Full map / Trips preview. */
 :root[data-custom-appearance="1"] .bottom-nav-inner,
-:root[data-custom-appearance="1"] .send-dock.is-docked {background:color-mix(in srgb,var(--hud-glass) 88%,transparent)}
+:root[data-custom-appearance="1"] .send-dock.is-docked {background:color-mix(in srgb,var(--hud-glass) 84%,transparent)}
 :root[data-custom-appearance="1"] .nav-tab.selected {background:var(--active-bg);color:var(--active-ink)}
 :root[data-custom-appearance="1"] .nav-tab.selected svg {color:var(--active-ink)}
 :root[data-custom-appearance="1"] :is(.bar-pill-accent,.pill-action-accent,.release-links a.release-primary) {color:var(--accent-ink)}
 :root[data-custom-appearance="1"] .send-button:not(.sending):not(.sent) {background:var(--cyan);color:var(--accent-ink)}
-.appearance-editor {display:grid;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--border)}
+.appearance-editor {display:grid;gap:12px;padding:6px 0 8px}
 .ap-switches { display: flex; flex-wrap: wrap; gap: 6px; }
-.ap-mode { display: flex; flex: 1 1 auto; gap: 3px; background: var(--panel2); border-radius: 12px; padding: 3px; }
-.ap-mode button {
-  flex: 1; min-height: 36px; padding: 4px 9px; border-radius: 9px; color: var(--ink); font-size: 12px; font-weight: 650;
+.ap-mode {
+  display: flex; flex: 1 1 auto; gap: 3px;
+  background: var(--glass-well); border: 1px solid var(--border);
+  border-radius: 13px; padding: 3px;
 }
-.ap-mode button[aria-pressed="true"] { background: var(--active-bg); color: var(--active-ink); }
+.ap-mode button {
+  flex: 1; min-height: 36px; padding: 4px 9px; border-radius: 10px;
+  color: var(--ink); font-size: 12px; font-weight: 650;
+  transition: background 0.15s, color 0.15s;
+}
+.ap-mode button[aria-pressed="true"] {
+  background: var(--active-bg); color: var(--active-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
 .ap-preview-figure { margin: 0; min-width: 0; }
-.ap-map-credit { font-size: 10px; padding: 3px 2px 0; text-align: end; }
+.ap-map-credit { font-size: 10px; padding: 4px 2px 0; text-align: end; }
 .ap-map-credit a { color: var(--muted); }
 .ap-preview {
-  display: grid; align-content: space-between; gap: 30px; inline-size: 100%; min-inline-size: 0; min-height: 124px; aspect-ratio: 2.45;
-  border-radius: 15px; padding: 8px; border: 1px solid var(--ap-border);
-  background: #d8e4eb url("./icons/appearance-map-day.webp") center 44% / cover;
+  position: relative;
+  display: grid; align-content: space-between;
+  inline-size: 100%; min-inline-size: 0;
+  aspect-ratio: 480 / 272;
+  min-height: 152px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--ap-border);
+  background: #d8e4eb url("./icons/appearance-map-day.webp") center 46% / cover;
   color: var(--ap-text); font-size: 11px; font-variant-numeric: tabular-nums;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
-.ap-preview[data-palette="night"] { background-color: #0a121b; background-image: url("./icons/appearance-map-night.webp"); }
-.ap-preview-instruments, .ap-preview-driving { display: flex; justify-content: space-between; gap: 6px; }
-.ap-preview[data-top-swap] .ap-preview-instruments,
-.ap-preview[data-bottom-swap] .ap-preview-driving { flex-direction: row-reverse; }
+.ap-preview[data-palette="night"] {
+  background-color: #0a121b;
+  background-image: url("./icons/appearance-map-night.webp");
+}
+.ap-preview[data-view="dash"] {
+  display: flex;
+  padding: 0;
+  gap: 0;
+}
+.ap-preview[data-view="full"],
+.ap-preview[data-view="trips"] {
+  padding: 8px;
+  gap: 18px;
+}
+
+/* ClioPlay v6.0 Split-Screen Dashboard inside Preview */
+.ap-v6-dash {
+  display: flex;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 100%;
+  min-height: 100%;
+}
+.ap-preview[data-map-right] .ap-v6-dash { flex-direction: row-reverse; }
+
+.ap-v6-bay {
+  flex: 0 0 44%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--ap-menu) 64%, transparent);
+  backdrop-filter: blur(11px) saturate(1.25);
+  -webkit-backdrop-filter: blur(11px) saturate(1.25);
+  border-inline-end: 1px solid color-mix(in srgb, var(--ap-border) 55%, transparent);
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.22);
+  min-width: 0;
+}
+.ap-preview[data-map-right] .ap-v6-bay {
+  border-inline-end: none;
+  border-inline-start: 1px solid color-mix(in srgb, var(--ap-border) 55%, transparent);
+  box-shadow: -4px 0 18px rgba(0, 0, 0, 0.22);
+}
+.ap-preview[data-wide-map] .ap-v6-bay { flex-basis: 37%; }
+.ap-preview[data-glass="1"] .ap-v6-bay { backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); }
+.ap-preview[data-glass="3"] .ap-v6-bay { backdrop-filter: blur(6px) saturate(1.15); -webkit-backdrop-filter: blur(6px) saturate(1.15); background: color-mix(in srgb, var(--ap-menu) 52%, transparent); }
+.ap-preview[data-glass="2"] .ap-v6-bay { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--ap-menu) 94%, transparent); }
+
+/* Elevated 3D Glass Pills inside Bay & over Map */
+.ap-v6-pill {
+  position: relative;
+  border-radius: 10px;
+  padding: 5px 7px;
+  background: color-mix(in srgb, var(--ap-hud) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ap-border) 72%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 10px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  min-width: 0;
+}
+.ap-preview[data-palette="day"] .ap-v6-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(15, 28, 46, 0.14);
+}
+.ap-preview[data-glass="2"] .ap-v6-pill {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--ap-hud);
+}
+
+.ap-v6-clock-pill { display: flex; flex-direction: column; gap: 2px; }
+.ap-v6-clock-row { display: flex; align-items: baseline; gap: 2px; }
+.ap-v6-clock-time { font-size: 13px; font-weight: 760; letter-spacing: -0.02em; }
+.ap-v6-clock-sec { font-size: 9px; color: var(--ap-muted); font-weight: 600; }
+.ap-v6-clock-wx { margin-inline-start: auto; font-size: 10px; color: var(--ap-muted); font-weight: 650; }
+.ap-v6-clock-eta { display: flex; align-items: center; gap: 4px; font-size: 9.5px; }
+.ap-v6-eta-tag {
+  font-size: 8px; font-weight: 800; letter-spacing: 0.03em;
+  padding: 1px 4px; border-radius: 4px;
+  background: color-mix(in srgb, var(--ap-accent) 22%, transparent);
+  color: var(--ap-accent);
+}
+.ap-v6-eta-val { font-weight: 700; color: var(--ap-text); }
+
+.ap-v6-intel-pill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+}
+.ap-v6-widget-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.ap-v6-widget-title { font-size: 9.5px; font-weight: 750; color: var(--ap-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-v6-badge {
+  font-size: 8.5px; font-weight: 750; padding: 1px 4px; border-radius: 999px;
+  background: var(--ap-focus); color: var(--ap-focus-text);
+}
+.ap-v6-intel-body { font-size: 10px; font-weight: 600; color: var(--ap-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-v6-dots { display: flex; align-items: center; justify-content: center; gap: 3px; padding-top: 1px; }
+.ap-v6-dots span { width: 4px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ap-muted) 55%, transparent); }
+.ap-v6-dots span.active { width: 11px; background: var(--ap-line); }
+
+.ap-v6-media-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 7px; min-height: 24px;
+}
+.ap-preview[data-media-status] .ap-v6-media-pill {
+  padding: 2px 6px; min-height: 19px; opacity: 0.9;
+}
+.ap-v6-media-track {
+  flex: 1; min-width: 0; font-size: 9.5px; font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ap-v6-media-ctrl { font-size: 10px; color: var(--ap-accent); font-weight: 700; }
+
+.ap-v6-map-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.ap-v6-nav-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ap-v6-turn-pill, .ap-v6-speed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 11px;
+}
+.ap-v6-turn-arrow { font-size: 14px; font-weight: 800; color: var(--ap-accent); line-height: 1; }
+.ap-v6-turn-dist { font-size: 10.5px; font-weight: 700; }
+.ap-v6-speed-num { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; }
+
+/* Full Map & Trips Preview views */
+.ap-preview-instruments, .ap-preview-driving { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .ap-preview-instruments > span, .ap-preview-driving > span, .ap-preview-dock {
-  display: flex; align-items: center; gap: 6px; min-height: 27px; padding: 3px 8px;
-  border: 1px solid var(--ap-border); border-radius: 8px;
-  background: color-mix(in srgb, var(--ap-hud) 88%, transparent); backdrop-filter: blur(6px);
+  display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--ap-border) 78%, transparent); border-radius: 11px;
+  background: color-mix(in srgb, var(--ap-hud) 84%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .ap-preview-status { color: var(--ap-muted); }
-.ap-preview-bt { color: var(--ap-accent); font-size: 9px; font-weight: 750; }
-.ap-preview-clock { font-weight: 750; }
-.ap-preview-clock span { color: var(--ap-muted); font-weight: 550; }
+.ap-preview-bt { color: var(--ap-accent); font-size: 9px; font-weight: 800; }
+.ap-preview-clock { font-weight: 750; gap: 5px; }
+.ap-preview-clock-sub { color: var(--ap-muted); font-weight: 600; font-size: 10px; }
+.ap-preview-clock-eta {
+  font-size: 9px; font-weight: 750; color: var(--ap-accent);
+  padding: 1px 5px; border-radius: 5px;
+  background: color-mix(in srgb, var(--ap-accent) 18%, transparent);
+}
 .ap-preview-driving .ap-preview-speed { font-size: 15px; font-weight: 750; }
 .ap-preview-speed-limit {
-  border: 2px solid #c42c36; border-radius: 6px; background: #fff; color: #16171a;
-  padding: 0 2px; font-size: 10px; font-weight: 750;
+  border: 2px solid #c42c36; border-radius: 999px; background: #fff; color: #16171a;
+  min-width: 19px; height: 19px; display: inline-grid; place-items: center;
+  padding: 0 2px; font-size: 9.5px; font-weight: 800;
 }
-.ap-preview-turn span:first-child { font-size: 17px; font-weight: 700; color: var(--ap-accent); }
+.ap-preview-turn span:first-child { font-size: 16px; font-weight: 700; color: var(--ap-accent); }
 .ap-preview-dock {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(42px, .8fr); gap: 3px;
-  padding: 3px; background: color-mix(in srgb, var(--ap-menu) 88%, transparent);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(42px, .8fr); gap: 4px;
+  padding: 4px; background: color-mix(in srgb, var(--ap-menu) 86%, transparent);
 }
-.ap-preview-dock span { position: relative; padding: 6px 1px; text-align: center; border-radius: 5px; }
+.ap-preview-dock span { position: relative; padding: 6px 2px; text-align: center; border-radius: 7px; }
 .ap-preview-confirmed { font-weight: 700; }
 .ap-preview-confirmed::after {
-  content: ""; position: absolute; height: 2px; bottom: 1px; inset-inline: 10%; border-radius: 2px; background: var(--ap-line);
+  content: ""; position: absolute; height: 2px; bottom: 2px; inset-inline: 14%; border-radius: 2px; background: var(--ap-line);
 }
 .ap-preview-focused { background: var(--ap-focus); color: var(--ap-focus-text); font-weight: 650; }
 .ap-preview-muted { color: var(--ap-muted); }
-.ap-preview-trip { color: var(--ap-accent); font-weight: 650; }
+.ap-preview-trip { color: var(--ap-accent); font-weight: 700; }
 
-.ap-presets { display: grid; gap: 5px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ap-presets { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ap-preset:nth-child(5):has(+ .ap-preset[hidden]) { grid-column: 1 / -1; }
 .ap-preset {
-  display: flex; align-items: center; gap: 7px; min-height: 41px; min-width: 0; padding: 6px 8px;
-  border: 1px solid var(--border); border-radius: 9px; background: var(--panel2); text-align: start;
-  font-size: 12px; font-weight: 650;
+  display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0; padding: 6px 10px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--glass-pill);
+  box-shadow: var(--pill-shadow); text-align: start;
+  font-size: 12.5px; font-weight: 650;
+  transition: background 0.15s, border-color 0.15s;
 }
-.ap-preset:last-child { grid-column: 1 / -1; }
-.ap-preset[aria-pressed="true"] { background: var(--active-bg); color: var(--active-ink); border-color: var(--cyan); }
+.ap-preset[aria-pressed="true"] {
+  background: var(--active-bg); color: var(--active-ink);
+  border-color: color-mix(in srgb, var(--cyan) 75%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px color-mix(in srgb, var(--cyan) 22%, transparent);
+}
 .ap-preset:disabled { opacity: .85; }
 .ap-swatches { display: flex; flex: none; padding-inline-end: 1px; }
 .ap-swatches span { width: 12px; height: 12px; margin-inline-end: -2px; border-radius: 50%; border: 1px solid #7b8998; }

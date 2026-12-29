@@ -3,8 +3,14 @@ import { preset, validAppearance, packAppearance, unpackAppearance, mergeAppeara
 import { buildClp3Appearance } from '../protocol.js';
 import { buildBackupPayload, restoreBackupPayload, saveCarState, defaultCarState } from '../places-store.js';
 const hex=p=>Buffer.from(packAppearance(p)).toString('hex').toUpperCase();
-const vectors=['010078563412FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C','010178563412DFEFDFF7A30867195CAEA3088B096880D263A408C408FFFF5EE7CA19FFFFFF8EDAFCD77C','010178563412BCFFDDFFA3086719D4F6A30821598069A993A118C220FFFF5EE72159FFFF6EFEEBFDCDBC','0101785634127FFFBFFFA30867193FDEA308AC38EE50748B64188518FFFF5EE7EC38FFFF1FDE7FE558A4'];
-test('C and JS share exact bytes for all presets',()=>{for(let i=0;i<4;i++){const p=preset(i,0x12345678);assert.equal(hex(p),vectors[i]);assert.deepEqual(unpackAppearance(packAppearance(p)),p);}});
+const vectors=[
+  '010078563412FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C',
+  '010178563412BDFFDEFF8118E55111FE601880A92091EBAB40086110BDFF72C52151DEFFE4FB62FBC59A',
+  '010178563412DEFFFEFFA210474ACEF681106062E0514C9441088210DDFFF5C5C241FEFFE6FEA4FEE78B',
+  '010178563412DFEFFFF7E4086A321DA7C4008C020902935462008308DFEF7A9EE909FFF7FE2E3F471224',
+  '0101785634129EEFDFF7C4104A429BCEA310E931A3A852846208A310BFF7B8ADE839FFFFFDD669F2F173'
+];
+test('C and JS share exact bytes for all presets',()=>{for(let i=0;i<5;i++){const p=preset(i,0x12345678);assert.equal(hex(p),vectors[i]);assert.deepEqual(unpackAppearance(packAppearance(p)),p);}});
 test('invalid contrast and truncated packets are rejected',()=>{const p=preset(1);p.colors[0][2]=p.colors[0][0];assert.equal(validAppearance(p),false);assert.throws(()=>packAppearance(p));assert.equal(unpackAppearance(new Uint8Array(41)),null);});
 test('QR refresh preserves a local edit and flags concurrent car changes',()=>{const base=preset(0,3),draft=preset(2,3),incoming=preset(3,4);const result=mergeAppearance(draft,base,incoming);assert.equal(result.conflict,true);assert.ok(equalAppearance(result.draft,draft));assert.equal(result.draft.revision,4);assert.equal(mergeAppearance(base,base,incoming).conflict,false);});
 test('one bounded CLP3 appearance packet',()=>{const p=preset(2,3),pkt=buildClp3Appearance(p,1);assert.match(pkt.title,/^CLP3:A:[0-9A-F]{84}:0001:[0-9A-F]{4}$/);assert.ok(pkt.title.length<193);});
@@ -71,12 +77,12 @@ test("a backup saves the active and last custom palettes without sync approval",
   assert.ok(carState.appearanceUnpairedEdit);
   assert.deepEqual(carState.appearanceCustom, custom);
 });
-const fullPresetVectors = ["010078563412FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C", "010178563412DFEFDFF7A30867195CAEA3088B096880D263A408C408FFFF5EE7CA19FFFFFF8EDAFCD77C", "010178563412BCFFDDFFA3086719D4F6A30821598069A993A118C220FFFF5EE72159FFFF6EFEEBFDCDBC", "0101785634127FFFBFFFA30867193FDEA308AC38EE50748B64188518FFFF5EE7EC38FFFF1FDE7FE558A4", "010178563412BFF77EEFC410093AB8ADC310E93146218F6BC3100521DFF77BC68B4AFFFF1DDFBFF77384", "0101785634129EFFDEFF8228A759F7F56228C58884684EB342208228BEFF5AEEA460FFFFF5FCF8FD4EB3", "010178563412DDEFDEF743116632D6C6431145122322CD7C02094311DDF719CF6622FFFF55AF72D7CF74", "010178563412DEEFDFF766096A32DAA666098C020902935CE4004609FFEF3CBF8B12FFFF3B67DD9F765D", "010178563412DCF7FDFF2121444231CF4121A0422032E884E2102321FCF737DF623AFFFFEAD7F2EF2A95", "010178563412BFEFDFF7E7100B323FAE08113212E091366CA6080811BFF7FED6EF19FFFF3F9ECEFD576C"];
+const fullPresetVectors = vectors;
 
 
 import { PRESETS, CUSTOM_PRESET, normaliseThemeLibrary, addTheme, renameTheme, removeTheme, loadTheme, THEME_LIBRARY_MAX } from '../appearance.js';
 test('all added presets validate, round-trip and stay distinct',()=>{
-  assert.equal(PRESETS.length,11);
+  assert.equal(PRESETS.length,6);
   const signatures=new Set();
   for(let i=0;i<CUSTOM_PRESET;i++){
     const p=preset(i,4);assert.ok(validAppearance(p),PRESETS[i]);
@@ -84,17 +90,17 @@ test('all added presets validate, round-trip and stay distinct',()=>{
     assert.equal(hex(preset(i,0x12345678)),fullPresetVectors[i]);
     signatures.add(hex(p));
   }
-  assert.equal(signatures.size,10);
+  assert.equal(signatures.size,5);
 });
 test('library snapshots survive switching, never overwrite, and rebase revision',()=>{
-  const one=preset(4,9),two=preset(5,10);
-  let lib=addTheme([],"My Graphite",one).entries;
-  lib=addTheme(lib,"Red cockpit",two).entries;
+  const one=preset(3,9),two=preset(4,10);
+  let lib=addTheme([],"My Scenic",one).entries;
+  lib=addTheme(lib,"Silver cockpit",two).entries;
   assert.equal(lib.length,2);
-  assert.equal(addTheme(lib,"my graphite",two).error,"Theme name already used");
+  assert.equal(addTheme(lib,"my scenic",two).error,"Theme name already used");
   assert.ok(equalAppearance(loadTheme(lib,1,42),one));assert.equal(loadTheme(lib,1,42).revision,42);
   one.colors[0][8]=123;assert.notEqual(loadTheme(lib,1,42).colors[0][8],123);
-  lib=renameTheme(lib,1,"Silver cockpit").entries;assert.equal(lib[0].name,"Silver cockpit");
+  lib=renameTheme(lib,1,"Aqua cockpit").entries;assert.equal(lib[0].name,"Aqua cockpit");
   lib=removeTheme(lib,1);assert.equal(lib.length,1);assert.equal(loadTheme(lib,1,1),null);
   assert.equal(normaliseThemeLibrary(undefined,two).length,1);
   assert.equal(normaliseThemeLibrary([],two).length,0);
@@ -103,8 +109,8 @@ test('library snapshots survive switching, never overwrite, and rebase revision'
 });
 test('library backup round trip retains all named entries without sync approval',()=>{
  const values=new Map(),storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
- const lib=addTheme(addTheme([],"One",preset(4)).entries,"Two",preset(5)).entries;
- saveCarState(storage,{...defaultCarState(),appearance:preset(4),appearanceLibrary:lib});
+ const lib=addTheme(addTheme([],"One",preset(3)).entries,"Two",preset(4)).entries;
+ saveCarState(storage,{...defaultCarState(),appearance:preset(3),appearanceLibrary:lib});
  const backup=buildBackupPayload(storage);assert.deepEqual(backup.appearanceLibrary,lib);
  const restored=restoreBackupPayload(storage,backup).carState;assert.deepEqual(restored.appearanceLibrary,lib);assert.equal(restored.appearanceBase,null);
 });
@@ -120,7 +126,7 @@ test('Day and Night maps round-trip over the extended appearance packet', () => 
     const bytes = packAppearance(profile);
     assert.equal(bytes.length, i ? 83 : 79);
     for(const row of pair) assert.notEqual(row[9],row[7]);
-    if (!i) assert.equal(hex(profile), "020007000000FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C821CD7BFEF5665784C5ABEBCA6559E50E183EBA3082B2AF243574C42004C1A4A2B36FBE8F4");
+    if (!i) assert.equal(hex(profile), "020007000000FFFFFFFFA30867195CAEA3088B096880906383088308FFFF5EE7CA19FFFFFF8EDAFCD77C82FFFFBFEF5665784C5ABEBCA6559E50E183EBA3082B2AF243574C42004C1A4A2B36FBE8F4");
     assert.equal(buildClp3Appearance(profile, 1).title.length, i ? 183 : 175);
     assert.deepEqual(unpackAppearance(bytes), profile);
     assert.equal(unpackAppearance(bytes.slice(0, 42)), null);

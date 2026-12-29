@@ -248,8 +248,8 @@ test("Link offers the signed files for each supported launcher and a full fallba
   const read = name => readFile(new URL("../" + name, import.meta.url));
   const release = JSON.parse(await read("release.json"));
   const car = {updateVariant:0, deltaUpdates:true, stereoUpdates:true};
-  assert.equal(release.version, "5.3.4");
-  assert.deepEqual(release.bluetoothFrom, ["5.3.3", "5.3.2", "5.3.1", "5.3.0", "5.2.2", "5.2.1", "5.2.0", "5.1.4"]);
+  assert.equal(release.version, "6.0.0");
+  assert.deepEqual(release.bluetoothFrom, ["5.3.4", "5.3.3", "5.3.2", "5.3.1", "5.3.0", "5.2.2", "5.2.1", "5.2.0", "5.1.4", "5.1.3", "5.1.2", "5.1.1", "5.1.0", "5.0.3", "5.0.2"]);
   assert.deepEqual(Object.keys(release.bluetooth["0"].deltas), release.bluetoothFrom);
   for (const version of release.bluetoothFrom) {
     const patch = updateOffer(release, {...car, version});
@@ -265,7 +265,36 @@ test("Link offers the signed files for each supported launcher and a full fallba
       if (offer.from) assert.equal(file.toString("hex",152,184), offer.baseHash);
     }
   }
-  for (const version of ["5.0.0", "5.0.1", "5.1.3", release.version, undefined])
+  for (const version of ["5.0.0", "5.0.1", "4.5.3", release.version, undefined])
     assert.equal(updateOffer(release, {...car,version}), null);
   assert.equal(updateOffer(release,{...car, version:"5.1.4", updateVariant:1}), null);
+});
+
+
+test("release bundles carry the Carminat signature and the same installed runtime", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { createHash, createPublicKey, verify } = await import("node:crypto");
+  const { inflateRawSync } = await import("node:zlib");
+  const read = name => readFile(new URL("../" + name, import.meta.url));
+  const release = JSON.parse(await read("release.json"));
+  // Public verification key pinned by ClioPlay in src/clio843/src/update/public.inc.
+  const key = createPublicKey({format:"jwk", key:{
+    kty:"OKP", crv:"Ed25519", x:"I_M3Shs7XhMTCm97aWzPQdvdNhw62nKL11NJt773kIc"
+  }});
+  const sha = bytes => createHash("sha256").update(bytes).digest();
+  const stem = "clioplay-" + release.version + "-0";
+  const full = await read(stem + ".cpupd");
+  const runtime = inflateRawSync(full.subarray(152), {maxOutputLength:3145728});
+  const sizes = [12,16,20].map(i => full.readUInt32LE(i));
+  assert.ok(sizes.every(n => n>0));
+  assert.equal(sizes.reduce((a,b) => a+b), runtime.length);
+  for (const from of [null, ...release.bluetoothFrom]) {
+    const file = from ? await read(stem + "-from-" + from + ".cpupd") : full;
+    assert.equal(file[7], 0);
+    assert.equal(file.readUInt32LE(8), file.length-152);
+    assert.deepEqual(file.subarray(12,24), full.subarray(12,24));
+    assert.deepEqual(sha(file.subarray(152)), file.subarray(24,56));
+    assert.deepEqual(sha(runtime), file.subarray(56,88));
+    assert.ok(verify(null, file.subarray(0,88), key, file.subarray(88,152)), from || "full");
+  }
 });

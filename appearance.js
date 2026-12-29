@@ -3,7 +3,7 @@ export const ROLES = [
   "HUD glass", "Menu glass", "Primary text", "Secondary text", "Selection box",
   "Selected text", "Accent", "Selection line", "Border"
 ];
-export const PRESETS = ["Factory default", "Glacier", "Amber", "Amethyst", "Graphite", "Apex", "Viridian", "Petrol", "Voltage", "Rally", "Custom"];
+export const PRESETS = ["Factory default", "Clio Orange", "Megane Ivory", "Scenic Aqua", "Laguna Silver", "Custom"];
 export const CUSTOM_PRESET = PRESETS.length - 1;
 const AP_BYTES = 42;
 
@@ -40,193 +40,47 @@ const factory = [
   ["#f8fcff", "#f8fcff", "#08141e", "#1c2c3a", "#aac8e6", "#08141e", "#0e3058", "#800e44", "#607080"],
   ["#081018", "#081018", "#ffffff", "#e0e8f0", "#183a54", "#ffffff", "#8cdcff", "#ff9bd2", "#7d98b8"]
 ];
-const presetRoles = [0, 1, 4, 6, 7, 8];
-const tints = [
+// Exact ClioPlay v6.0 cabin presets matching clio843/src/appearance.h ap_cabin[4][2][9].
+const cabinPresets = [
+  // 1: Clio Orange
   [
-    ["#ecf8ff", "#f3f9ff", "#aac8e6", "#0e3058", "#800e44", "#607b96"],
-    ["#081622", "#0a1824", "#183a54", "#8cdcff", "#ff9bd2", "#7d98b8"]
+    [[252,246,238],[255,250,244],[28,18,12],[86,62,46],[248,192,142],[26,12,4],[168,50,0],[144,38,0],[174,126,90]],
+    [[14,8,5],[22,13,8],[254,244,234],[198,172,150],[84,36,10],[255,248,240],[255,126,34],[255,108,20],[152,88,46]]
   ],
+  // 2: Megane Ivory
   [
-    ["#fff6e0", "#fff9eb", "#f5d8a2", "#582608", "#6e3000", "#967649"],
-    ["#1e140d", "#221811", "#582608", "#ffcc70", "#ffbe5a", "#b8986c"]
+    [[250,249,240],[255,254,247],[20,20,18],[74,72,58],[244,218,112],[16,16,12],[102,76,0],[82,60,0],[148,138,98]],
+    [[10,10,10],[18,18,17],[252,248,232],[194,190,170],[64,56,16],[255,255,244],[255,222,52],[255,212,32],[138,124,62]]
   ],
+  // 3: Scenic Aqua
   [
-    ["#f8efff", "#fcf5ff", "#dec6f8", "#381662", "#521e70", "#8e6ea6"],
-    ["#180f25", "#1c122b", "#3c1c66", "#dec0ff", "#e4afff", "#a789c0"]
-  ]
-];
-
-const additionalPresets = [
-  [
-    [
-      "#f6f7f8",
-      "#eceef1",
-      "#161b22",
-      "#3c434d",
-      "#aeb7c1",
-      "#14191f",
-      "#343e4b",
-      "#202832",
-      "#68717d"
-    ],
-    [
-      "#16191e",
-      "#202328",
-      "#f7f9fc",
-      "#c7ced8",
-      "#48515d",
-      "#ffffff",
-      "#d9e2ed",
-      "#f4f7fa",
-      "#818c99"
-    ]
+    [[236,248,250],[246,252,253],[8,28,36],[48,76,86],[164,224,232],[4,26,34],[0,82,98],[0,64,78],[86,144,154]],
+    [[4,12,17],[8,19,26],[238,250,252],[156,204,214],[8,60,74],[244,254,255],[44,220,242],[64,228,248],[32,128,148]]
   ],
+  // 4: Laguna Silver
   [
-    [
-      "#fff3f1",
-      "#fff8f6",
-      "#2d1015",
-      "#5b3438",
-      "#f1bdba",
-      "#2e0e14",
-      "#881a2c",
-      "#6a1021",
-      "#b36a70"
-    ],
-    [
-      "#250b12",
-      "#2e1017",
-      "#fff4f4",
-      "#edcbd0",
-      "#651427",
-      "#ffffff",
-      "#ff9da8",
-      "#ffbfc6",
-      "#b06876"
-    ]
-  ],
-  [
-    [
-      "#edf8ed",
-      "#f3faf0",
-      "#112b1d",
-      "#344d37",
-      "#c1d8b7",
-      "#14281c",
-      "#164a28",
-      "#26471d",
-      "#7c986f"
-    ],
-    [
-      "#0b2116",
-      "#11291c",
-      "#f2f9eb",
-      "#cce1cb",
-      "#224f31",
-      "#ffffff",
-      "#a9e8ac",
-      "#d5ed92",
-      "#729b79"
-    ]
-  ],
-  [
-    [
-      "#eaf9f7",
-      "#f0f9fa",
-      "#082d33",
-      "#304d53",
-      "#a4d8d5",
-      "#092d32",
-      "#005260",
-      "#00434e",
-      "#5b9298"
-    ],
-    [
-      "#071f26",
-      "#0d2930",
-      "#effdff",
-      "#bde4e5",
-      "#12505d",
-      "#ffffff",
-      "#65e5da",
-      "#9bf8eb",
-      "#5fadb0"
-    ]
-  ],
-  [
-    [
-      "#f7fae7",
-      "#fbfcef",
-      "#20270c",
-      "#414b20",
-      "#cbe58c",
-      "#202b09",
-      "#435706",
-      "#374701",
-      "#879d46"
-    ],
-    [
-      "#171c10",
-      "#212619",
-      "#f6fce6",
-      "#d8e5ba",
-      "#394c13",
-      "#ffffff",
-      "#d0ff54",
-      "#eaff94",
-      "#90a755"
-    ]
-  ],
-  [
-    [
-      "#eff5ff",
-      "#f6f8ff",
-      "#101d38",
-      "#35435d",
-      "#a9c7fa",
-      "#112340",
-      "#154594",
-      "#943d06",
-      "#6887b4"
-    ],
-    [
-      "#0c1730",
-      "#142341",
-      "#f2f6ff",
-      "#d0def6",
-      "#193e79",
-      "#ffffff",
-      "#9ac7ff",
-      "#ffbb77",
-      "#6e8bb8"
-    ]
+    [[238,241,244],[246,248,250],[20,24,32],[68,74,84],[202,208,216],[16,20,26],[54,62,74],[172,22,28],[130,138,148]],
+    [[10,12,16],[17,20,25],[242,245,249],[172,180,192],[56,60,66],[255,255,255],[212,220,232],[244,76,72],[116,124,136]]
   ]
 ];
 export function preset(index = 0, revision = 0) {
-  if (Number.isInteger(index) && index >= 4 && index < CUSTOM_PRESET) {
-    return { revision, enabled: true, colors: additionalPresets[index - 4].map(mode => mode.map(fromHex)) };
+  if (Number.isInteger(index) && index >= 1 && index < CUSTOM_PRESET) {
+    return {
+      revision,
+      enabled: true,
+      colors: cabinPresets[index - 1].map(mode => mode.map(([r, g, b]) => rgb565(r, g, b)))
+    };
   }
-  const colours = factory.map(mode => mode.map(fromHex));
-  const overrides = tints[index - 1];
-  if (overrides) {
-    overrides.forEach((mode, modeIndex) => mode.forEach((value, index) => {
-      colours[modeIndex][presetRoles[index]] = fromHex(value);
-    }));
-  }
-  return { revision, enabled: Boolean(overrides), colors: colours };
+  return { revision, enabled: false, colors: factory.map(mode => mode.map(fromHex)) };
 }
 
+// Exact ClioPlay v6.0 map presets matching clio843/src/appearance.h mp_presets[5][2][10].
 const mapPresets = [
-  [[55068, 61375, 25942, 19576, 48730, 42684, 40533, 57680, 60291, 0x7afa], [2211, 10795, 17394, 19543, 66, 6732, 11082, 64310, 62696, 0xa3bf]],
-  [[55101, 61407, 30071, 17400, 42489, 38493, 46809, 45293, 58178, 0x0253], [2244, 10827, 17525, 21755, 99, 4522, 6599, 64567, 64874, 0x559f]],
-  [[63257, 65468, 54573, 45990, 50545, 40506, 50868, 39208, 4816, 0x9a40], [8353, 20997, 41928, 56520, 4160, 6600, 12740, 65037, 36735, 0xe428]],
-  [[59133, 65471, 44184, 33590, 48506, 44604, 46777, 37162, 56066, 0x50b1], [6244, 18891, 33653, 44156, 2082, 8586, 8679, 64890, 30587, 0xb41f]],
-  [[57116, 63422, 40245, 27568, 46584, 44603, 48792, 14958, 56066, 0x524e], [4291, 14890, 27568, 38199, 65, 6536, 8646, 63423, 64712, 0x7c54]],
-  [[61179, 65437, 50224, 39434, 50484, 40473, 48789, 34950, 4750, 0xa228], [8290, 20871, 39466, 47821, 4097, 6536, 10726, 64757, 65196, 0xf32a]],
-  [[57179, 63454, 34195, 17517, 42484, 38459, 42611, 4774, 53924, 0x032b], [2274, 10855, 21678, 30160, 129, 4553, 6628, 49105, 64842, 0x2df2]],
-  [[55100, 61407, 30134, 9201, 40439, 36411, 44694, 683, 54083, 0x0190], [228, 8777, 15474, 17847, 98, 4522, 4582, 30652, 64811, 0x2dbb]],
-  [[59226, 65501, 44495, 31848, 46546, 42521, 48818, 19137, 41419, 0x60c9], [4322, 14917, 33992, 42570, 64, 6536, 8676, 57323, 64686, 0xafa6]],
-  [[57150, 63423, 29882, 13014, 42458, 40541, 46775, 45568, 4463, 0x024f], [2214, 10733, 17270, 25724, 99, 4490, 6631, 64872, 34687, 0x461f]]
+  [[0xffff, 0xefbf, 0x6556, 0x4c78, 0xbe5a, 0xa6bc, 0x9e55, 0xe150, 0xeb83, 0x7afa], [0x08a3, 0x2a2b, 0x43f2, 0x4c57, 0x0042, 0x1a4c, 0x2b4a, 0xfb36, 0xf4e8, 0xa3bf]],
+  [[0xffff, 0xffde, 0xd5d3, 0xa347, 0xbd32, 0x9e3b, 0xbeb3, 0xca00, 0x4922, 0x4b12], [0x1040, 0x3944, 0x6a66, 0xab89, 0x0820, 0x1146, 0x1923, 0xfb22, 0xff9b, 0x7d5d]],
+  [[0xffff, 0xffde, 0xb593, 0x7b66, 0xbdb4, 0x9e3c, 0xb6b4, 0x9b40, 0x2124, 0x4b6c], [0x0841, 0x31a6, 0x630a, 0x9cb0, 0x0000, 0x1146, 0x1923, 0xff06, 0xffdc, 0x9e3d]],
+  [[0xffff, 0xf7df, 0x7db8, 0x2bd1, 0x9db7, 0x8e1c, 0xaed6, 0x0350, 0x09a8, 0x2ab2], [0x0062, 0x19c8, 0x2b2e, 0x4c94, 0x0020, 0x0968, 0x0964, 0x2f1f, 0xefff, 0x75bf]],
+  [[0xffff, 0xef9e, 0x9d15, 0x5b2e, 0xb5f8, 0xae3b, 0xbeb8, 0xb8c4, 0x2167, 0x5b50], [0x0862, 0x29a7, 0x52ed, 0x8494, 0x0021, 0x10e5, 0x10e3, 0xf207, 0xef9f, 0xa598]]
 ];
 export const MAP_ROLES = ["Map background", "Minor roads", "Major roads", "Motorways",
   "Road outlines", "Water", "Green spaces", "Navigation route", "Vehicle marker", "Future route"];
@@ -375,7 +229,7 @@ export function mergeAppearance(draft, base, incoming, localEdit = false) {
 export function applyAppearance(root, profile, dark) {
   const keys = ["--hud-glass", "--panel", "--ink", "--muted", "--active-bg", "--active-ink",
     "--cyan", "--selection-line", "--border"];
-  for (const key of [...keys, "--panel-solid", "--panel2", "--bg-elev", "--bg", "--accent-ink"]) {
+  for (const key of [...keys, "--panel-solid", "--panel2", "--bg-elev", "--bg", "--accent-ink", "--glass-well", "--glass-pill"]) {
     root.style.removeProperty(key);
   }
   root.removeAttribute("data-custom-appearance");
@@ -385,7 +239,9 @@ export function applyAppearance(root, profile, dark) {
   const colours = palette.map(toHex);
   keys.forEach((key, i) => root.style.setProperty(key, colours[i]));
   root.setAttribute("data-custom-appearance", "1");
-  root.style.setProperty("--panel", `color-mix(in srgb, ${colours[1]} 88%, transparent)`);
+  root.style.setProperty("--panel", `color-mix(in srgb, ${colours[1]} 84%, transparent)`);
+  root.style.setProperty("--glass-well", `color-mix(in srgb, ${colours[0]} ${dark ? 78 : 82}%, transparent)`);
+  root.style.setProperty("--glass-pill", `color-mix(in srgb, ${colours[1]} ${dark ? 90 : 94}%, transparent)`);
   const backdrop = dark ? 0 : 65535;
   root.style.setProperty("--panel-solid", colours[1]);
   root.style.setProperty("--panel2", toHex(mix(palette[1], dark ? 65535 : 0, 15)));

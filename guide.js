@@ -58,10 +58,15 @@ function renderBody(parent, text) {
 
 // Media is restricted to local recordings. Markdown remains text-only.
 const walkthroughs = [
-  ["Startup screen", "boot-night", "Watch the Night startup", "The themed logo fades into the driving map."],
-  ["Map colours", "personalisation", "Frosted glass and route colours (15 seconds)", "See Standard glass, change the HUD accent, edit later trip legs and save a theme."],
-  ["Hands-free calling with an external microphone", "hands-free", "Hands-free calling", "Select RCA / AUX mic, dial from Recent calls, answer and switch to Phone only."],
-  ["Message alerts and contacts", "status-notifications", "See status and message alerts (15 seconds)", "The status pill shows weather, route alerts and a message from Jamie."]
+  ["Driving and map browsing", "tabs", "Browse dashboard tabs", "Move through Nearby categories and Phone lists."],
+  ["Widgets", "now-playing", "Now Playing", "A long title and artist scroll independently."],
+  ["MAP, trips and Bluetooth", "prompt", "Choose a map point", "Explore keeps the map visible above the route actions."],
+  ["Road guidance", "motorway", "Lane and camera guidance", "A camera alert temporarily replaces a motorway sign."],
+  ["Sync with the car", "Sync", "Scan the car display", "Link requests each frame of the QR transfer."],
+  ["Startup screen", "boot-night", "Five Night startup sweeps", "Factory, Clio, Megane, Scenic and Laguna instruments."],
+  ["Map colours", "personalisation", "Day and Night on the map", "Laguna Silver and Clio Orange with the dashboard open."],
+  ["Hands-free calling with an external microphone", "hands-free", "Dial from the dashboard", "Choose a favourite or a recent caller."],
+  ["Message alerts and contacts", "status-notifications", "Source and volume feedback", "Short updates share the corner opposite the clock."]
 ];
 function walkthrough(file, title, alt) {
   const demo = document.createElement("details");
@@ -114,13 +119,11 @@ export function mountGuide({ search, clear, chapters, t }) {
       renderBody(body, c.body);
       if (c.id === "updates") body.querySelector("h3").after(walkthrough(
         "v500-bluetooth-update", "Watch Link update the Carminat (15 seconds)",
-        "Link sends the changes from v5.1.4. Carminat asks for OK before installing v5.2.0."
+        "Link sends the changes from v5.3.4. Carminat asks for OK before installing v6.0.0."
       ));
-      if (c.id === "appearance" || c.id === "phone") {
-        const headings = Array.from(body.querySelectorAll("h3, h4"));
-        for (const [heading, ...clip] of walkthroughs) {
-          headings.find(h => h.textContent === heading)?.after(walkthrough(...clip));
-        }
+      const headings = Array.from(body.querySelectorAll("h3, h4"));
+      for (const [heading, ...clip] of walkthroughs) {
+        headings.find(h => h.textContent === heading)?.after(walkthrough(...clip));
       }
       const source = document.createElement("a"); source.href = c.source; source.target = "_blank"; source.rel = "noopener noreferrer";
       source.textContent = "Source documentation (online)"; body.appendChild(source); details.appendChild(body);

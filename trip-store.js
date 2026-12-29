@@ -70,6 +70,20 @@ export function moveTripStop(current, index, delta) {
   return next;
 }
 
+export function promoteStopToDestination(current, index) {
+  if (!Number.isInteger(index) || index < 0 || index >= current.length - 1) return current;
+  const next = current.slice();
+  const [chosen] = next.splice(index, 1);
+  if (chosen.via) {
+    const clean = { ...chosen };
+    delete clean.via;
+    next.push(clean);
+  } else {
+    next.push(chosen);
+  }
+  return next;
+}
+
 export function saveTrip(storage, stops) {
   const clean = Array.isArray(stops) ? stops.map(normaliseStop).filter(Boolean).slice(0, TRIP_MAX) : [];
   writeJson(storage, TRIP_KEY, clean.length ? clean : null);

@@ -1,11 +1,11 @@
 import {
-  MAP_ROLES, MAP_MODES, mapColours, setMapMode, hasAppearance,
+  MAP_ROLES, mapColours, setMapMode, hasAppearance,
   ROLES, PRESETS, CUSTOM_PRESET, preset, presetIndex, toHex, fromHex, validAppearance,
   equalAppearance, cloneAppearance, appearanceIssues, previewColours,
   THEME_LIBRARY_MAX, normaliseThemeLibrary, addTheme, renameTheme, removeTheme, loadTheme
 } from "./appearance.js";
 
-// Schematic streets keep every editable layer visible in both preview modes.
+// Schematic streets keep every editable layer visible across all v6.0 preview views.
 function mapImage(colours) {
   const [land, minor, major, motorway, edge, water, park, route, car, future] = colours.map(toHex);
   const road = (path, width, colour, border = edge) =>
@@ -31,6 +31,11 @@ function mapImage(colours) {
   </svg>`;
   return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
 }
+
+const VISIBLE_MAP_MODES = [
+  { key: "Match theme", mode: 0 },
+  { key: "Custom", mode: 2 }
+];
 
 export function mountAppearanceEditor(root, { getState, change, scan, libraryChange, t }) {
   if (!root) return { render() {} };
@@ -58,26 +63,80 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
   const modeButtons = ["Day", "Night"].map(key => button(modeGroup, key));
   const viewGroup = element("div", switches, "ap-mode");
   viewGroup.setAttribute("role", "group");
-  const viewButtons = ["Driving", "Route preview"].map(key => button(viewGroup, key));
+  const viewButtons = ["Dashboard", "Full map", "Trips"].map(key => button(viewGroup, key));
 
   const figure = element("figure", root, "ap-preview-figure");
   const preview = element("div", figure, "ap-preview");
   preview.setAttribute("role", "img");
+
+  /* 1. ClioPlay v6.0 Split-Screen Dashboard View */
+  const dashView = element("div", preview, "ap-v6-dash");
+  const dashBay = element("div", dashView, "ap-v6-bay");
+
+  const dashClockPill = element("div", dashBay, "ap-v6-pill ap-v6-clock-pill");
+  const dashClockMain = element("div", dashClockPill, "ap-v6-clock-row");
+  const dashClockTime = element("strong", dashClockMain, "ap-v6-clock-time");
+  dashClockTime.textContent = "13:35";
+  const dashClockSec = element("span", dashClockMain, "ap-v6-clock-sec");
+  dashClockSec.textContent = ":42";
+  const dashClockWx = element("span", dashClockMain, "ap-v6-clock-wx");
+  dashClockWx.textContent = "18°";
+  const dashClockEta = element("div", dashClockPill, "ap-v6-clock-eta");
+  const dashEtaBadge = element("span", dashClockEta, "ap-v6-eta-tag");
+  dashEtaBadge.textContent = "ETA+";
+  const dashEtaVal = element("span", dashClockEta, "ap-v6-eta-val");
+  dashEtaVal.textContent = "13:47";
+
+  const dashIntelPill = element("div", dashBay, "ap-v6-pill ap-v6-intel-pill");
+  const dashIntelHead = element("div", dashIntelPill, "ap-v6-widget-head");
+  label(element("span", dashIntelHead, "ap-v6-widget-title"), "Route Intel");
+  const dashIntelPct = element("span", dashIntelHead, "ap-v6-badge");
+  dashIntelPct.textContent = "86%";
+  const dashIntelBody = element("div", dashIntelPill, "ap-v6-intel-body");
+  const dashIntelRoad = element("span", dashIntelBody, "ap-v6-intel-road");
+  dashIntelRoad.textContent = "A167 · ";
+  label(element("span", dashIntelRoad), "Clear");
+  const dashDots = element("div", dashIntelPill, "ap-v6-dots");
+  dashDots.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 4; i++) element("span", dashDots, i === 1 ? "active" : "");
+
+  const dashMediaPill = element("div", dashBay, "ap-v6-pill ap-v6-media-pill");
+  const dashMediaBt = element("span", dashMediaPill, "ap-preview-bt");
+  dashMediaBt.textContent = "BT";
+  const dashMediaTrack = element("span", dashMediaPill, "ap-v6-media-track");
+  dashMediaTrack.textContent = "ClioPlay Audio";
+  const dashMediaControls = element("span", dashMediaPill, "ap-v6-media-ctrl");
+  dashMediaControls.setAttribute("aria-hidden", "true");
+  dashMediaControls.textContent = "▸";
+
+  const dashMapPane = element("div", dashView, "ap-v6-map-pane");
+  const dashNavGroup = element("div", dashMapPane, "ap-v6-nav-group");
+  const dashTurnPill = element("span", dashNavGroup, "ap-v6-pill ap-v6-turn-pill");
+  element("span", dashTurnPill, "ap-v6-turn-arrow").textContent = "↱";
+  element("span", dashTurnPill, "ap-v6-turn-dist").textContent = "200 m";
+  const dashSpeedPill = element("span", dashNavGroup, "ap-v6-pill ap-v6-speed-pill");
+  element("span", dashSpeedPill, "ap-v6-speed-num").textContent = "24";
+  element("span", dashSpeedPill, "ap-preview-speed-limit").textContent = "30";
+
+  /* 2. ClioPlay v6.0 Full Map & Trips Preview Overlays */
   const instruments = element("div", preview, "ap-preview-instruments");
   const statusPill = element("span", instruments, "ap-preview-status");
   const btIcon = element("span", statusPill, "ap-preview-bt");
   btIcon.textContent = "BT";
   const statusCaption = label(element("span", statusPill), "Navigation");
-  const clock = element("span", instruments, "ap-preview-clock");
-  clock.textContent = "13:35";
-  const temperature = element("span", clock);
-  temperature.textContent = "18°C";
-  temperature.setAttribute("aria-hidden", "true");
+  const fullClock = element("span", instruments, "ap-preview-clock");
+  element("strong", fullClock).textContent = "13:35";
+  const fullTemp = element("span", fullClock, "ap-preview-clock-sub");
+  fullTemp.textContent = "18°C";
+  const fullEta = element("span", fullClock, "ap-preview-clock-eta");
+  fullEta.textContent = "ETA+ 13:47";
+
   const dock = element("div", preview, "ap-preview-dock");
   for (const [index, className] of ["confirmed", "focused", "muted"].entries()) {
     element("span", dock, "ap-preview-" + className).textContent = `${index + 10} min`;
   }
   label(element("span", dock, "ap-preview-trip"), "Trip");
+
   const driving = element("div", preview, "ap-preview-driving");
   const speed = element("span", driving, "ap-preview-speed");
   speed.textContent = "24";
@@ -85,6 +144,7 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
   const turn = element("span", driving, "ap-preview-turn");
   element("span", turn).textContent = "↱";
   element("span", turn).textContent = "200 m";
+
   const credit = element("a", element("figcaption", figure, "ap-map-credit"));
   credit.href = "https://www.openstreetmap.org/copyright";
   credit.target = "_blank";
@@ -141,10 +201,10 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
   label(element("summary", maps), "Map colours");
   const mapGroup = element("div", maps, "ap-mode");
   mapGroup.setAttribute("role", "group");
-  const mapButtons = MAP_MODES.map((key, index) => {
+  const mapButtons = VISIBLE_MAP_MODES.map(({ key, mode: modeVal }) => {
     const node = button(mapGroup, key);
-    node.addEventListener("click", () => { setMapMode(working, index); paint(); });
-    return node;
+    node.addEventListener("click", () => { setMapMode(working, modeVal); paint(); });
+    return { node, modeVal };
   });
   const mapFields = element("div", maps, "ap-fields");
   const mapInputs = MAP_ROLES.map((key, index) => {
@@ -232,11 +292,12 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
   const useCar = button(conflict, "Use car appearance", "pill-action");
   const usePhone = button(conflict, "Keep phone appearance", "pill-action");
 
-  let mode = 0;
-  let view = 0;
+  let mode = 1; // Default preview to Night (showcases v6.0 frosted glass depth best)
+  let view = 0; // 0=Dashboard, 1=Full map, 2=Trips
   let source, working;
   function paint(updateInputs = true) {
     const car = getState();
+    const prefs = car.carPrefs || {};
     const issues = appearanceIssues(working);
     const issue = issues.find(item => item.mode === mode) || issues[0];
     const dirty = !equalAppearance(working, source);
@@ -245,23 +306,35 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
     const palette = previewColours(working, mode);
 
     preview.dataset.palette = mode ? "night" : "day";
-    preview.toggleAttribute("data-top-swap", Boolean(car.carPrefs?.topSwap));
-    preview.toggleAttribute("data-bottom-swap", Boolean(car.carPrefs?.bottomSwap));
-    driving.hidden = view !== 0;
-    dock.hidden = view !== 1;
-    statusCaption.hidden = view !== 0;
+    preview.dataset.view = view === 0 ? "dash" : view === 1 ? "full" : "trips";
+    preview.dataset.glass = String(prefs.glass ?? 0);
+    preview.toggleAttribute("data-map-right", Boolean(prefs.mapRight));
+    preview.toggleAttribute("data-wide-map", Boolean(prefs.wideMap));
+    preview.toggleAttribute("data-media-status", Boolean(prefs.dashMediaStatus));
+
+    dashView.hidden = view !== 0;
+    instruments.hidden = view === 0;
+    driving.hidden = view !== 1;
+    dock.hidden = view !== 2;
+    statusCaption.hidden = view !== 1;
+
+    const showArrival = prefs.dashArrival !== false;
+    dashEtaVal.textContent = showArrival ? "13:47" : "12 min";
+    fullEta.textContent = showArrival ? "ETA+ 13:47" : "ETA+ 12m";
+
     preview.setAttribute("aria-label", tr("Dashboard preview"));
     ["hud", "menu", "text", "muted", "focus", "focus-text", "accent", "line", "border"].forEach((name, i) =>
       preview.style.setProperty("--ap-" + name, toHex(palette[i]))
     );
     const selected = presetIndex(working);
     const mapMode = working.mapMode ?? 0;
+    const activeMapMode = mapMode === 2 ? 2 : 0;
     const colours = mapColours(working, mode);
-    const stock = mapMode === 1 || (!mapMode && selected === 0);
+    const stock = activeMapMode === 0 && selected === 0;
     preview.style.backgroundImage = stock ? "" : mapImage(colours);
     credit.parentElement.hidden = !stock;
     mapGroup.setAttribute("aria-label", tr("Map colours"));
-    mapButtons.forEach((node, index) => node.setAttribute("aria-pressed", String(mapMode === index)));
+    mapButtons.forEach(({ node, modeVal }) => node.setAttribute("aria-pressed", String(activeMapMode === modeVal)));
     mapInputs.forEach((input, index) => {
       if (updateInputs) input.value = toHex(colours[index]);
       input.disabled = mapMode !== 2;

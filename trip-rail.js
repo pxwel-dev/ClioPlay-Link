@@ -65,6 +65,7 @@ export function renderTripRail(listEl, {
   icons,
   onSelectStop,
   onMoveStop,
+  onPromoteStop,
   onRemoveStop
 }) {
   const prog = computeItineraryProgress(stops, phoneGps, passedIndices);
@@ -155,11 +156,17 @@ export function renderTripRail(listEl, {
       b.addEventListener("click", () => {
         if (action === "up") onMoveStop?.(i, -1);
         else if (action === "down") onMoveStop?.(i, 1);
+        else if (action === "promote") onPromoteStop?.(i);
         else onRemoveStop?.(i);
       });
       return b;
     };
 
+    if (!isFinal && stops.length > 1 && icons.flag) {
+      const promoteBtn = mkBtn("promote", icons.flag, sending, false, t("set_as_destination"));
+      promoteBtn.title = t("set_as_destination");
+      ctrls.append(promoteBtn);
+    }
     ctrls.append(
       mkBtn("up", icons.up, sending || i === 0, false, t("move_up")),
       mkBtn("down", icons.down, sending || isFinal, false, t("move_down")),

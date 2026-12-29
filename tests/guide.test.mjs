@@ -14,7 +14,7 @@ test('manual chapters have unique IDs, pinned source URLs and broad feature cove
  assert.equal(GUIDE_CHAPTERS[1].title,'Controls');
  for(const c of GUIDE_CHAPTERS){assert.doesNotMatch(c.body,/never closes|never does|without affecting|without closing/i,c.id);}
  assert.equal(new Set(GUIDE_CHAPTERS.map(c=>c.id)).size,GUIDE_CHAPTERS.length);
- assert.match(GUIDE_SOURCE,/5\.3\.4/);
+ assert.match(GUIDE_SOURCE,/6\.0\.0/);
  assert.ok(GUIDE_CHAPTERS.some(c=>c.id==='intelligence'&&c.title==='Intelligent Navigation 2.0'));
  assert.ok(!GUIDE_CHAPTERS.some(c=>c.id==='predictive'||/Driving Intelligence/i.test(c.title)));
  assert.ok(searchGuide('habitual weather').some(c=>c.id==='intelligence'));
@@ -57,12 +57,15 @@ test('phone guide lists each current packed car preference label',async()=>{
  }
 });
 
-test('Guide documents the driving-map swap and fixed Explore zoom',()=>{
+test('Guide documents the dashboard controls and fixed Explore zoom',()=>{
  const body=id=>GUIDE_CHAPTERS.find(c=>c.id===id).body;
- assert.match(body("appearance"),/Clock left .swapped. \| Weather \/ GPS \/ optional Phone \| BT CTRL/);
+ assert.match(body("appearance"),/Dashboard → Frosted glass/);
+ assert.match(body("controls"),/Drive Intel/);
+ assert.match(body("controls"),/Previous or next tab or widget/);
+ assert.doesNotMatch(body("controls"),/Swap top pills|BT CTRL/);
  assert.match(body("appearance"),/Left \/ Right.*Map colours.*below.*HUD Colours.*OK.*open the editor/);
- assert.match(body("controls"),/Swap top pills/);
- assert.match(body("controls"),/Explore zoom/);
+ assert.match(body("controls"),/Now Playing/);
+ assert.match(body("controls"),/Explore the soft keys zoom/);
  assert.match(body("bluetooth"),/next missing QR/);
  assert.match(body("intelligence"),/hardware RTC/);
  assert.match(body("intelligence"),/once per road group/);
@@ -83,4 +86,23 @@ test('Carminat walkthroughs have offline GIFs and matching guide headings', asyn
   assert.equal(gif.toString('ascii',0,6),'GIF89a');
   assert.deepEqual([gif.readUInt16LE(6),gif.readUInt16LE(8)],[480,272]);
  }
+});
+
+test("v6 control, navigation and sync recordings are available offline", async () => {
+ const sw = await readFile(new URL("../sw.js",import.meta.url),"utf8");
+ const chapters = Object.fromEntries(GUIDE_CHAPTERS.map(c=>[c.id,c.body]));
+ for (const [chapter, heading, clip] of [
+  ["controls","Driving and map browsing","tabs"],["controls","Widgets","now-playing"],
+  ["navigate","MAP, trips and Bluetooth","prompt"],["navigate","Road guidance","motorway"],
+  ["bluetooth","Sync with the car","Sync"]
+ ]) {
+  assert.ok(chapters[chapter].includes("# "+heading));
+  assert.ok(sw.includes("./demo/"+clip+".gif"));
+  const gif = await readFile(new URL("../demo/"+clip+".gif",import.meta.url));
+  assert.equal(gif.toString("ascii",0,6),"GIF89a");
+  assert.deepEqual([gif.readUInt16LE(6),gif.readUInt16LE(8)],[480,272]);
+ }
+ assert.ok(searchGuide("Route here").some(c=>c.id==="navigate"));
+ assert.ok(searchGuide("Set as destination").some(c=>c.id==="trips"));
+ assert.ok(searchGuide("Route Intel").some(c=>c.id==="controls"));
 });

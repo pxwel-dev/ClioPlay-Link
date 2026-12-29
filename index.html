@@ -4,17 +4,17 @@
   <meta name="map-link-resolver" content="https://clioplay-send-resolver.pxwel-dev.workers.dev">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#041214" id="themeColorMeta">
+  <meta name="theme-color" content="#070b11" id="themeColorMeta">
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="ClioPlay Link companion app for instant Bluetooth navigation, multi-stop itineraries, car settings & driving insights.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ClioPlay Link">
-  <link rel="manifest" href="./manifest.webmanifest?v=5.3.4">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=5.3.4">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=5.3.4">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=5.3.4">
-  <link rel="stylesheet" href="./styles.css?v=5.3.4">
+  <link rel="manifest" href="./manifest.webmanifest?v=6.0.0">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6.0.0">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=6.0.0">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=6.0.0">
+  <link rel="stylesheet" href="./styles.css?v=6.0.0">
   <title>ClioPlay Link</title>
 </head>
 <body>
@@ -516,12 +516,108 @@
             </div>
           </details>
 
-          <!-- 2. Personalisation: appearance and existing HUD layout -->
+          <!-- 2. Dashboard (ClioPlay v6.0 split-screen & widgets) -->
+          <details class="surface settings-accordion" data-cat="dashboard" open>
+            <summary class="accordion-summary">
+              <span class="accordion-title">
+                <span class="cat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16M3 10h7"/></svg>
+                </span>
+                <strong data-i18n="cat_dashboard">Dashboard</strong>
+              </span>
+              <span class="accordion-right">
+                <span class="cat-badge" data-cat-badge="dashboard" hidden></span>
+                <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </summary>
+            <div class="accordion-body">
+              <div class="setting-row" data-pref-key="mapRight">
+                <label class="setting-label" for="prefMapRight"><strong data-i18n="pref_map_side">Map side</strong></label>
+                <select id="prefMapRight" class="setting-select">
+                  <option value="0" data-i18n="opt_left">Left</option>
+                  <option value="1" data-i18n="opt_right">Right</option>
+                </select>
+              </div>
+              <div class="setting-row" data-pref-key="wideMap">
+                <label class="setting-label" for="prefWideMap"><strong data-i18n="pref_map_width">Map width</strong></label>
+                <select id="prefWideMap" class="setting-select">
+                  <option value="0" data-i18n="opt_balanced">Balanced</option>
+                  <option value="1" data-i18n="opt_wide">Wide</option>
+                </select>
+              </div>
+              <div class="setting-row" data-pref-key="dashArrival">
+                <label class="setting-label" for="prefDashArrival"><strong data-i18n="pref_journey">Journey</strong></label>
+                <select id="prefDashArrival" class="setting-select">
+                  <option value="1" data-i18n="opt_arrival_time">Arrival time</option>
+                  <option value="0" data-i18n="opt_time_left">Time left</option>
+                </select>
+              </div>
+              <div class="setting-row" data-pref-key="glass">
+                <label class="setting-label" for="prefGlass"><strong data-i18n="pref_glass">Frosted glass</strong></label>
+                <select id="prefGlass" class="setting-select">
+                  <option value="0" data-i18n="opt_standard">Standard</option>
+                  <option value="3" data-i18n="opt_subtle">Subtle</option>
+                  <option value="1" data-i18n="opt_strong">Strong</option>
+                  <option value="2" data-i18n="opt_off">Off</option>
+                </select>
+              </div>
+              <div class="setting-row" data-pref-key="dashMotion">
+                <label class="setting-label" for="prefDashMotion"><strong data-i18n="pref_motion">Motion</strong></label>
+                <select id="prefDashMotion" class="setting-select">
+                  <option value="0" data-i18n="opt_smooth">Smooth</option>
+                  <option value="1" data-i18n="opt_quick">Quick</option>
+                  <option value="2" data-i18n="opt_reduced">Reduced</option>
+                </select>
+              </div>
+              <div class="setting-row" data-pref-key="dashMediaStatus">
+                <label class="setting-label" for="prefDashMediaStatus"><strong data-i18n="pref_now_playing">Now Playing</strong></label>
+                <select id="prefDashMediaStatus" class="setting-select">
+                  <option value="0" data-i18n="opt_widget">Widget</option>
+                  <option value="1" data-i18n="opt_status">Status</option>
+                </select>
+              </div>
+              <div class="setting-subblock" data-pref-key="dashWidgetsOff">
+                <div class="setting-subhead"><strong data-i18n="pref_widgets">Widgets</strong></div>
+                <div class="widget-toggle-grid">
+                  <div class="widget-toggle-item">
+                    <span data-i18n="widget_gps">GPS</span>
+                    <button id="prefWidgetGps" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+                  </div>
+                  <div class="widget-toggle-item">
+                    <span data-i18n="widget_weather">Weather</span>
+                    <button id="prefWidgetWeather" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+                  </div>
+                  <div class="widget-toggle-item">
+                    <span data-i18n="widget_quick_go">Quick Go</span>
+                    <button id="prefWidgetQuickGo" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+                  </div>
+                  <div class="widget-toggle-item">
+                    <span data-i18n="widget_intel">Drive Intel</span>
+                    <button id="prefWidgetIntel" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+                  </div>
+                  <div class="widget-toggle-item">
+                    <span data-i18n="widget_trip">Trip computer</span>
+                    <button id="prefWidgetTrip" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+                  </div>
+                  <div class="widget-toggle-item">
+                    <span data-i18n="widget_nearby">Nearby</span>
+                    <button id="prefWidgetNearby" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+                  </div>
+                  <div class="widget-toggle-item">
+                    <span data-i18n="widget_phone">Phone</span>
+                    <button id="prefWidgetPhone" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 3. Personalisation: v6.0 cabin presets, live preview & map colours -->
           <details class="surface settings-accordion" data-cat="hud">
             <summary class="accordion-summary">
               <span class="accordion-title">
                 <span class="cat-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-5-4.5-8.6-10-8.6Z"/></svg>
                 </span>
                 <strong data-i18n="cat_hud">Personalisation</strong>
               </span>
@@ -532,14 +628,6 @@
             </summary>
             <div class="accordion-body">
               <div id="appearanceEditor" class="appearance-editor"></div>
-              <div class="setting-row" data-pref-key="topSwap">
-                <span class="setting-label"><strong data-i18n="pref_top_swap">Swap top pills</strong></span>
-                <button id="prefTopSwap" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
-              </div>
-              <div class="setting-row" data-pref-key="bottomSwap">
-                <span class="setting-label"><strong data-i18n="pref_bottom_swap">Swap bottom pills</strong></span>
-                <button id="prefBottomSwap" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
-              </div>
             </div>
           </details>
 
@@ -595,9 +683,33 @@
                 <span class="setting-label"><strong data-i18n="pref_avoid_ferries">Avoid ferries</strong></span>
                 <button id="prefAvoidFerries" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
               </div>
+              <div class="setting-subhead setting-subhead-spaced"><strong data-i18n="pref_road_guidance">Road guidance</strong></div>
+              <div class="setting-row" data-pref-key="motorwaySigns">
+                <span class="setting-label"><strong data-i18n="pref_motorway_signs">Motorway signs</strong></span>
+                <button id="prefMotorwaySigns" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+              </div>
               <div class="setting-row" data-pref-key="laneGuidance">
                 <span class="setting-label"><strong data-i18n="pref_lane_guidance">Highway lane guidance</strong></span>
                 <button id="prefLaneGuidance" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="setting-row" data-pref-key="freeDrivingSigns">
+                <span class="setting-label"><strong data-i18n="pref_free_driving_signs">Free-driving signs</strong></span>
+                <button id="prefFreeDrivingSigns" class="toggle-switch" type="button" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="setting-row" data-pref-key="briefSigns">
+                <label class="setting-label" for="prefBriefSigns"><strong data-i18n="pref_sign_duration">Sign duration</strong></label>
+                <select id="prefBriefSigns" class="setting-select">
+                  <option value="0" data-i18n="opt_until_junction">Until junction</option>
+                  <option value="1" data-i18n="opt_4_seconds">4 seconds</option>
+                </select>
+              </div>
+              <div class="setting-row" data-pref-key="advanceWarning">
+                <label class="setting-label" for="prefAdvanceWarning"><strong data-i18n="pref_advance_warning">Advance warning</strong></label>
+                <select id="prefAdvanceWarning" class="setting-select">
+                  <option value="0" data-i18n="opt_automatic">Automatic</option>
+                  <option value="1" data-i18n="opt_short">Short</option>
+                  <option value="2" data-i18n="opt_early">Early</option>
+                </select>
               </div>
             </div>
           </details>
@@ -706,6 +818,14 @@
               </span>
             </summary>
             <div class="accordion-body">
+              <div class="setting-row" data-pref-key="phoneCalls">
+                <span class="setting-label"><strong data-i18n="pref_phone_calls">Bluetooth calls</strong></span>
+                <button id="prefPhoneCalls" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
+              </div>
+              <div class="setting-row" data-pref-key="reverseKnob">
+                <span class="setting-label"><strong data-i18n="pref_reverse_knob">Reverse knob</strong></span>
+                <button id="prefReverseKnob" class="toggle-switch" type="button" role="switch" aria-checked="false"></button>
+              </div>
               <div class="setting-row" data-pref-key="language">
                 <label class="setting-label" for="prefLanguage"><strong data-i18n="pref_language">Car language</strong></label>
                 <select id="prefLanguage" class="setting-select"></select>
@@ -895,6 +1015,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
   <audio id="txAudio" playsinline preload="none"></audio>
 
-  <script type="module" src="./app.js?v=5.3.4"></script>
+  <script type="module" src="./app.js?v=6.0.0"></script>
 </body>
 </html>

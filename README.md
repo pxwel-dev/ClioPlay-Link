@@ -18,7 +18,7 @@ The Carminat calculates the route using the maps on its SD card. Link checks cov
 
 ## Plan and save a trip
 
-Use the same map to build a trip with several stops. Reorder them before sending, or save the trip as a preset to use again. For a scenic drive, open **Places → Presets** and import a GPX or KML file. Link uses up to 22 intermediate waypoints between the start and finish to keep the drive close to the original route. The Carminat passes these waypoints without an arrival prompt.
+Build a trip with several stops. Choose **Set as destination** on a stop to move it to the end, keeping the other stops in order. Reorder them before sending, or save the trip as a preset to use again. For a scenic drive, open **Places → Presets** and import a GPX or KML file. Link uses up to 22 intermediate waypoints between the start and finish to keep the drive close to the original route. The Carminat passes these waypoints without an arrival prompt.
 
 **Places** also brings saved locations, recent activity and presets together. **Places → Recent** merges your recent routes, synced car drives and trip receipts into a single chronological list. Pin Home and Work for quick access from Navigate, or use **Park here** to save the spot and **Walk back** to find the car later.
 
@@ -28,27 +28,22 @@ Use the same map to build a trip with several stops. Reorder them before sending
 - **GPS date correction:** set the offset once on the head unit under Settings → System → GPS date offset (OK toggles +7,168 days for a 1,024-week rollover). The next normal Sync from Car transfers this setting. Link does not set the car's clock, rewrite raw timestamps, or require a separate time sync. Headline Driving Insights describes the car snapshot only. The combined Recent drives list includes saved receipts without adding them to those totals.
 - **Car → Sync from Car** opens the scanner. Point it at the QR on the head unit to bring in favourites, settings and driving insights. If the screen already shows **Trip Summary**, scan that QR to save the trip receipt.
 
-**Settings** opens on **Car**, where you can configure your head unit across **Display** (Day/Night brightness and contrast, theme, solar/headlight scheduling), **Personalisation**, **Navigation** (including all four camera alert modes), **Intelligent Navigation** (matching all seven Carminat autonomy and automation controls), **Weather** and **System** (including Clock offset, Fast wake and Sleep timeout). Switch to **App** for the phone's theme and language, backup and restore, or instructions for sharing destinations from Maps.
+Open **Settings → Car** for the head unit or **Settings → App** for this browser. Scan the car before your first edit. Use **Sync to Car** to apply pending changes.
 
 During **Sync from Car**, keep the camera pointed at the screen. Link
 requests the next missing QR code as soon as it reads a frame and retries
 a missed request. It checks the complete sequence before saving.
 
-## HUD soft keys
+## Dashboard and driving controls
 
-On the driving map, each soft key controls the top HUD pill on its side.
-Choose **Settings → Personalisation → Top pill order** on the Carminat.
-In Link, use **Settings → Car → Personalisation → Swap top pills** and
-then **Sync to Car**.
+On v6, **Settings → Car → Dashboard** sets the map side and width, arrival time or time left, glass, motion and Now Playing. Choose the widgets to show. **Personalisation** previews Dashboard, Full map and Trips in either light or dark colours. Under **Navigation**, adjust signs, lane guidance, sign duration and advance warning.
 
-| Top pill order | Left soft key | Right soft key |
-| --- | --- | --- |
-| Status left (default) | BT CTRL | Weather / GPS / Phone |
-| Clock left (swapped) | Weather / GPS / Phone | BT CTRL |
+- **BACK** switches between Dashboard and Full Map. A soft key or Up / Down returns from Full Map to the same widget.
+- Use the soft keys for widgets, Nearby categories and the two Phone tabs. Up / Down scrolls the current list.
+- **Left / Right** change tracks even in Full Map or if Now Playing uses **Status**. **OK** follows the active prompt, selects an item or toggles playback.
+- **MAP** opens Trips. **MENU** closes Trips and opens Settings over the driving view you came from.
 
-This applies to the remote and the physical console. Swapping the bottom
-pills has no effect on the keys. In Explore, left still zooms out and
-right zooms in. Keyboard and menu controls stay the same.
+[Carminat controls and widget guide](https://github.com/pxwel-dev/ClioPlay/blob/main/src/README.md#driving-and-map-browsing)
 
 ## Intelligent Navigation 2.0 and Adaptive Weather
 
@@ -93,18 +88,14 @@ During a car audio call, **OK → Phone only** requests a handoff for the curren
 
 ## Personalise the display
 
-In **Settings → Car → Personalisation**, choose from ten built-in appearances:
-Factory default, Glacier, Amber, Amethyst, Graphite, Apex, Viridian, Petrol,
-Voltage and Rally. Preview the driving HUD or route controls in Day and Night,
-including your HUD pill order. **HUD Colours** lets you customise the glass,
-text, selection and accents with contrast feedback.
+Choose Factory default, Clio Orange, Megane Ivory, Scenic Aqua or Laguna Silver for Day and Night independently. **HUD Colours** adjusts glass, text, selection and accents with contrast feedback.
 
 Open **Map colours** below **HUD Colours**. Choose
 **Match theme** to follow the HUD, **Original** for the factory map, or
 **Custom** to edit ten map colours separately for Day and Night. Check
 the preview before saving. **Reset this palette** restores the matching
 theme for the selected period. Map settings are included in saved themes.
-The startup screen follows the active Day or Night HUD palette, including colours sent from Link. On Carminat, **Settings → Personalisation → Frosted glass** changes transparency across themes. This preference stays on the car.
+The startup dial follows the active cabin theme. **Dashboard → Frosted glass** changes transparency across the driving interface.
 
 Open **Saved themes** to save up to eight named palettes. Choose **Save as new
 theme** after entering a unique name, tap a saved theme to preview it, or use
@@ -119,7 +110,7 @@ The car's eight numbered slots and Link's eight named themes are separate
 collections: apply a theme to the other device and save it there to transfer it.
 [ClioPlay personalisation guide](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/personalisation.md)
 
-Day and Night brightness and contrast calibration are stored per mode on ClioPlay v5.0 head units and sync bidirectionally with ClioPlay Link. Scan from the car before applying settings so Link starts from the car's current calibration.
+Day and Night brightness and contrast calibration are stored per mode on compatible head units and sync bidirectionally with ClioPlay Link. Scan from the car before applying settings so Link starts from the car's current calibration.
 
 Selection uses the configured fill and text colours cleanly across every panel.
 
@@ -151,13 +142,9 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ![Start an update in Link and confirm installation on the Carminat](./demo/v500-bluetooth-update.gif)
 
-*The walkthrough shows the v5.1.4 to v5.2.0 changes-only update with simulated Bluetooth replies and accelerated timing.*
+*The recording shows a v5.3.4 to v6.0.0 transfer with simulated Bluetooth replies and accelerated timing.*
 
-Use the desktop SD updater first if your card predates Bluetooth software updates. A newer matching package
-and a browser with Web Audio and media controls are required. The Connect QR
-alone does not tell Link which software is installed.
-
-Standard v5.3.3, v5.3.2, v5.3.1, v5.3.0, v5.2.2, v5.2.1, v5.2.0 and v5.1.4 can update to v5.3.4 over Bluetooth. After the updated software passes validation, Carminat refreshes both the boot splash and SD launcher so the updated startup dial appears from the next cold start. Use **Sync from Car** to check compatibility. Link offers changes only when the installed files match, with a full download available. For other versions or the no-antialiasing build, use the desktop SD updater.
+Standard **v5.0.2 through v5.3.4** can update directly to v6.0.0. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for
@@ -171,13 +158,7 @@ two minutes. Wait for **Saved. Restart the car** before switching off.
 After a cold start, repeat **Sync from Car** to check the version. The offline
 **Guide → Software updates and recovery** includes this walkthrough.
 
-Until a cold start, the previous software is still running. Fast wake can resume that session. Link shows the version sent until you scan again. A scan reports the running version, even if you cancelled the installation.
-
-After a successful Bluetooth trial boot, v5.1.3+ shows a brief version notice. From v5.1.4, promoting a Bluetooth update also atomically updates the SD card's `cliospl` boot splash program so older SD cards stop showing a stale card version on subsequent cold starts.
-
-Link downloads a matching same-origin
-bundle before transmission. See the [SD project update guide](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md)
-for provisioning, signing, recovery and hardware acceptance tests.
+Fast wake can resume the previous session. Link shows the version sent until a new scan confirms what is running. On successful promotion, Carminat refreshes the startup program and launcher for subsequent cold starts.
 
 When Sync from Car reports delta support, Link prefers a smaller patch for
 the synced version and variant. The car checks its running runtime hash before
@@ -199,3 +180,8 @@ use mono with groups of 16 packets. If feedback is lost Link asks for the
 group status again via metadata. Paused transfers retain their position
 in the open dialog. The car independently verifies the signature and
 requires physical OK.
+
+
+## Rebuild the guide and tour
+
+From this checkout, run `python3 tools/build-guide.py /path/to/ClioPlay` after refreshing the native gallery and Bluetooth walkthrough. The English guide pulls each topic from its source chapter. With Pillow and Playwright Chromium installed, `python3 tools/capture-tour.py` records the phone interface using sample places, offline mode and an isolated browser profile. The Node test suite checks the site, package signatures and update catalogue.

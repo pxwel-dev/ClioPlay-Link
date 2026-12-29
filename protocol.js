@@ -8,6 +8,17 @@ export const CLIO_LANGUAGES = [
   "el", "uk", "ru", "ar", "zh-Hans", "ja", "ko", "hi", "he"
 ];
 
+export const DASH_WIDGET_BITS = Object.freeze({
+  gps: 1 << 0,
+  weather: 1 << 1,
+  phone: (1 << 2) | (1 << 3),
+  quickGo: 1 << 4,
+  trip: 1 << 5,
+  nearby: 1 << 6,
+  intel: 1 << 7
+});
+export const DASH_NON_PHONE_MASK = 0xf3;
+
 export const DEFAULT_CAR_PREFS = Object.freeze({
   bright: 80,            // 10..100 (mirrors dayBright for v4 compatibility)
   dayBright: 80,         // 10..100
@@ -43,7 +54,21 @@ export const DEFAULT_CAR_PREFS = Object.freeze({
   sleepTimeout: 1440,    // 15..10080 minutes (default 1 day)
   dayStart: 420,         // minutes since midnight (07:00)
   nightStart: 1200,      // minutes since midnight (20:00)
-  tzMin: 0               // -720..840 (UTC offset in minutes, east positive)
+  tzMin: 0,              // -720..840 (UTC offset in minutes, east positive)
+  // ClioPlay v6.0 Dashboard, Road guidance & Controls
+  mapRight: false,       // false=Left, true=Right
+  wideMap: false,        // false=Balanced, true=Wide
+  dashArrival: true,     // true=Arrival time, false=Time left
+  dashMediaStatus: false,// false=Widget, true=Status
+  glass: 0,              // 0=Standard, 1=Strong, 2=Off, 3=Subtle
+  dashMotion: 0,         // 0=Smooth, 1=Quick, 2=Reduced
+  dashWidgetsOff: 0,     // bitmask of disabled widgets (DASH_WIDGET_BITS)
+  motorwaySigns: true,   // !signs_off
+  freeDrivingSigns: true,// !passive_off
+  briefSigns: false,     // false=Until junction, true=4 seconds
+  advanceWarning: 0,     // 0=Automatic, 1=Short, 2=Early
+  phoneCalls: false,     // Bluetooth calls
+  reverseKnob: false     // Reverse console knob
 });
 
 export function crc16CcittBytes(bytes) {
@@ -123,11 +148,11 @@ export function buildClp3Appearance(appearance, seq) {
   return signClp3(`CLP3:A:${hex}`, seq, "Appearance v" + Number(hex.slice(0,2)));
 }
 
-export function buildClp3Prefs(prefs, seq, { v5 = false } = {}) {
-  const bytes = packCarPrefs(prefs, { v5 });
+export function buildClp3Prefs(prefs, seq, { v5 = false, v6 = false } = {}) {
+  const bytes = packCarPrefs(prefs, { v5, v6 });
   let hex = "";
   for (let i = 0; i < bytes.length; i++) hex += hex2(bytes[i]);
-  return signClp3(`CLP3:P:${hex}`, seq, v5 ? "Settings v5" : "Settings v4");
+  return signClp3(`CLP3:P:${hex}`, seq, v6 ? "Settings v6" : v5 ? "Settings v5" : "Settings v4");
 }
 
 export function buildClp3Cancel(seq) {
@@ -181,6 +206,15 @@ export function normaliseCarPrefs(raw = {}) {
   const brightFallback = clamp(raw.bright, 10, 100, DEFAULT_CAR_PREFS.bright);
   const dayBright = raw.dayBright !== undefined ? clamp(raw.dayBright, 10, 100, brightFallback) : brightFallback;
   const nightBright = raw.nightBright !== undefined ? clamp(raw.nightBright, 10, 100, dayBright) : dayBright;
+  let dashWidgetsOff = Number.isFinite(Number(raw.dashWidgetsOff))
+    ? (Math.trunc(Number(raw.dashWidgetsOff)) & 0xff)
+    : DEFAULT_CAR_PREFS.dashWidgetsOff;
+  if ((dashWidgetsOff & DASH_WIDGET_BITS.phone) !== DASH_WIDGET_BITS.phone) {
+    dashWidgetsOff &= ~DASH_WIDGET_BITS.phone;
+  }
+  if ((dashWidgetsOff & DASH_NON_PHONE_MASK) === DASH_NON_PHONE_MASK) {
+    dashWidgetsOff &= ~DASH_WIDGET_BITS.gps;
+  }
   return {
     bright: dayBright,
     dayBright,
@@ -216,13 +250,27 @@ export function normaliseCarPrefs(raw = {}) {
     sleepTimeout: clamp(raw.sleepTimeout, 15, 10080, DEFAULT_CAR_PREFS.sleepTimeout),
     dayStart: clamp(raw.dayStart, 0, 1439, DEFAULT_CAR_PREFS.dayStart),
     nightStart: clamp(raw.nightStart, 0, 1439, DEFAULT_CAR_PREFS.nightStart),
-    tzMin: clamp(raw.tzMin, -720, 840, DEFAULT_CAR_PREFS.tzMin)
+    tzMin: clamp(raw.tzMin, -720, 840, DEFAULT_CAR_PREFS.tzMin),
+    mapRight: raw.mapRight !== undefined ? Boolean(raw.mapRight) : DEFAULT_CAR_PREFS.mapRight,
+    wideMap: raw.wideMap !== undefined ? Boolean(raw.wideMap) : DEFAULT_CAR_PREFS.wideMap,
+    dashArrival: raw.dashArrival !== undefined ? Boolean(raw.dashArrival) : DEFAULT_CAR_PREFS.dashArrival,
+    dashMediaStatus: raw.dashMediaStatus !== undefined ? Boolean(raw.dashMediaStatus) : DEFAULT_CAR_PREFS.dashMediaStatus,
+    glass: clamp(raw.glass, 0, 3, DEFAULT_CAR_PREFS.glass),
+    dashMotion: clamp(raw.dashMotion, 0, 2, DEFAULT_CAR_PREFS.dashMotion),
+    dashWidgetsOff,
+    motorwaySigns: raw.motorwaySigns !== undefined ? Boolean(raw.motorwaySigns) : DEFAULT_CAR_PREFS.motorwaySigns,
+    freeDrivingSigns: raw.freeDrivingSigns !== undefined ? Boolean(raw.freeDrivingSigns) : DEFAULT_CAR_PREFS.freeDrivingSigns,
+    briefSigns: raw.briefSigns !== undefined ? Boolean(raw.briefSigns) : DEFAULT_CAR_PREFS.briefSigns,
+    advanceWarning: clamp(raw.advanceWarning, 0, 2, DEFAULT_CAR_PREFS.advanceWarning),
+    phoneCalls: raw.phoneCalls !== undefined ? Boolean(raw.phoneCalls) : DEFAULT_CAR_PREFS.phoneCalls,
+    reverseKnob: raw.reverseKnob !== undefined ? Boolean(raw.reverseKnob) : DEFAULT_CAR_PREFS.reverseKnob
   };
 }
 
-export function packCarPrefs(raw, { v5 = false } = {}) {
+export function packCarPrefs(raw, { v5 = false, v6 = false } = {}) {
   const p = normaliseCarPrefs(raw);
-  const out = new Uint8Array(v5 ? 19 : 12);
+  const useV5 = v5 || v6;
+  const out = new Uint8Array(v6 ? 24 : useV5 ? 19 : 12);
   out[0] = 1;
   out[1] = p.dayBright & 0xff;
   out[2] = (p.theme & 3) | ((p.units & 3) << 2) | ((p.cameras & 3) << 4) | ((p.navChimes & 3) << 6);
@@ -252,7 +300,7 @@ export function packCarPrefs(raw, { v5 = false } = {}) {
   const tz = p.tzMin & 0xffff;
   out[10] = tz & 0xff;
   out[11] = (tz >> 8) & 0xff;
-  if (v5) {
+  if (useV5) {
     out[12] =
       (p.navAutonomy & 3) |
       (p.navAutoDest ? 4 : 0) |
@@ -265,6 +313,25 @@ export function packCarPrefs(raw, { v5 = false } = {}) {
     out[16] = p.nightContrast & 0xff;
     out[17] = p.sleepTimeout & 0xff;
     out[18] = (p.sleepTimeout >> 8) & 0xff;
+  }
+  if (v6) {
+    out[19] =
+      (p.mapRight ? 1 : 0) |
+      (p.wideMap ? 2 : 0) |
+      (p.dashArrival ? 4 : 0) |
+      (p.dashMediaStatus ? 8 : 0) |
+      ((p.glass & 3) << 4) |
+      ((p.dashMotion & 3) << 6);
+    out[20] = p.dashWidgetsOff & 0xff;
+    out[21] =
+      (!p.motorwaySigns ? 1 : 0) |
+      (!p.freeDrivingSigns ? 2 : 0) |
+      (p.briefSigns ? 4 : 0) |
+      ((p.advanceWarning & 3) << 3) |
+      (p.phoneCalls ? 32 : 0) |
+      (p.reverseKnob ? 64 : 0);
+    out[22] = 0;
+    out[23] = 0;
   }
   return out;
 }
@@ -291,6 +358,7 @@ export function unpackCarPrefs(bytes, isV4 = false) {
   const f = bytes[3];
   const hasV5 = bytes.length >= 13;
   const hasV5Full = bytes.length >= 19;
+  const hasV6 = bytes.length >= 24;
   const f12 = hasV5 ? bytes[12] : 0;
   if (hasV5 && (f12 & 3) > 2) return null;
   let dayBright = bright, nightBright = bright, dayContrast = DEFAULT_CAR_PREFS.dayContrast,
@@ -305,6 +373,43 @@ export function unpackCarPrefs(bytes, isV4 = false) {
         dayContrast > 100 || nightContrast > 100 || sleepTimeout < 15 || sleepTimeout > 10080) {
       return null;
     }
+  }
+  let v6 = {
+    mapRight: DEFAULT_CAR_PREFS.mapRight,
+    wideMap: DEFAULT_CAR_PREFS.wideMap,
+    dashArrival: DEFAULT_CAR_PREFS.dashArrival,
+    dashMediaStatus: DEFAULT_CAR_PREFS.dashMediaStatus,
+    glass: DEFAULT_CAR_PREFS.glass,
+    dashMotion: DEFAULT_CAR_PREFS.dashMotion,
+    dashWidgetsOff: DEFAULT_CAR_PREFS.dashWidgetsOff,
+    motorwaySigns: DEFAULT_CAR_PREFS.motorwaySigns,
+    freeDrivingSigns: DEFAULT_CAR_PREFS.freeDrivingSigns,
+    briefSigns: DEFAULT_CAR_PREFS.briefSigns,
+    advanceWarning: DEFAULT_CAR_PREFS.advanceWarning,
+    phoneCalls: DEFAULT_CAR_PREFS.phoneCalls,
+    reverseKnob: DEFAULT_CAR_PREFS.reverseKnob
+  };
+  if (hasV6) {
+    const b19 = bytes[19], b20 = bytes[20], b21 = bytes[21];
+    if (((b19 >> 6) & 3) > 2 || ((b21 >> 3) & 3) > 2 || (b21 & 128) || bytes[22] || bytes[23]) return null;
+    if ((b20 & DASH_NON_PHONE_MASK) === DASH_NON_PHONE_MASK) return null;
+    let woff = b20 & 0xff;
+    if ((woff & DASH_WIDGET_BITS.phone) !== DASH_WIDGET_BITS.phone) woff &= ~DASH_WIDGET_BITS.phone;
+    v6 = {
+      mapRight: Boolean(b19 & 1),
+      wideMap: Boolean(b19 & 2),
+      dashArrival: Boolean(b19 & 4),
+      dashMediaStatus: Boolean(b19 & 8),
+      glass: (b19 >> 4) & 3,
+      dashMotion: (b19 >> 6) & 3,
+      dashWidgetsOff: woff,
+      motorwaySigns: !(b21 & 1),
+      freeDrivingSigns: !(b21 & 2),
+      briefSigns: Boolean(b21 & 4),
+      advanceWarning: (b21 >> 3) & 3,
+      phoneCalls: Boolean(b21 & 32),
+      reverseKnob: Boolean(b21 & 64)
+    };
   }
   return {
     bright: dayBright,
@@ -341,7 +446,8 @@ export function unpackCarPrefs(bytes, isV4 = false) {
     sleepTimeout,
     dayStart,
     nightStart,
-    tzMin
+    tzMin,
+    ...v6
   };
 }
 
