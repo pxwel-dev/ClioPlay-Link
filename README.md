@@ -140,7 +140,7 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ## Bluetooth software updates
 
-![Start an update in Link and confirm installation on the Carminat](./demo/v500-bluetooth-update.gif)
+![Start an update in Link and confirm installation on the Carminat](./demo/bluetooth-update.gif)
 
 *The recording shows a v5.3.4 to v6.0.0 transfer with simulated Bluetooth replies and accelerated timing.*
 

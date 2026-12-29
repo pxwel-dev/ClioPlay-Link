@@ -63,7 +63,9 @@ const walkthroughs = [
   ["MAP, trips and Bluetooth", "prompt", "Choose a map point", "Explore keeps the map visible above the route actions."],
   ["Road guidance", "motorway", "Lane and camera guidance", "A camera alert temporarily replaces a motorway sign."],
   ["Sync with the car", "Sync", "Scan the car display", "Link requests each frame of the QR transfer."],
-  ["Startup screen", "boot-night", "Five Night startup sweeps", "Factory, Clio, Megane, Scenic and Laguna instruments."],
+  ["Startup screen", "startup-cabins", "Five startups, five dashboards", "Scenic, Clio, Megane, Laguna and Factory instruments fade into matching Night dashboards."],
+  ["Dashboard", "dashboard-layout", "Choose a map layout", "Move the map to the right and select Wide in Dashboard settings."],
+  ["GPS and Weather widgets", "gps-weather", "GPS and hourly forecast", "Scroll through GPS readings and check the next six hours."],
   ["Map colours", "personalisation", "Day and Night on the map", "Laguna Silver and Clio Orange with the dashboard open."],
   ["Hands-free calling with an external microphone", "hands-free", "Dial from the dashboard", "Choose a favourite or a recent caller."],
   ["Message alerts and contacts", "status-notifications", "Source and volume feedback", "Short updates share the corner opposite the clock."]
@@ -118,7 +120,7 @@ export function mountGuide({ search, clear, chapters, t }) {
       const body = document.createElement("div"); body.className = "guide-body";
       renderBody(body, c.body);
       if (c.id === "updates") body.querySelector("h3").after(walkthrough(
-        "v500-bluetooth-update", "Watch Link update the Carminat (15 seconds)",
+        "bluetooth-update", "Watch Link update the Carminat (15 seconds)",
         "Link sends the changes from v5.3.4. Carminat asks for OK before installing v6.0.0."
       ));
       const headings = Array.from(body.querySelectorAll("h3, h4"));

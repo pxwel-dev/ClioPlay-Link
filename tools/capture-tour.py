@@ -81,13 +81,17 @@ def main():
         chapters.evaluate_all('nodes=>nodes.forEach(node=>node.open=true)')
         page.wait_for_function("document.querySelectorAll('.guide-body').length===17")
         clips = page.locator('.guide-body details')
-        assert clips.count() == 10, clips.count()
+        assert clips.count() == 12, clips.count()
         clips.evaluate_all('nodes=>nodes.forEach(node=>node.open=true)')
         page.wait_for_function("""() => {
           const images = Array.from(document.querySelectorAll('.guide-body img'));
-          return images.length===10 && images.every(im=>im.complete && im.naturalWidth===480 && im.naturalHeight===272);
+          return images.length===12 && images.every(im=>im.complete && im.naturalWidth===480 && im.naturalHeight===272);
         }""")
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        chapters.evaluate_all('nodes=>nodes.forEach(node=>node.open=node.id==="guide-appearance")')
+        shot = page.locator('#guide-appearance details').filter(has_text='Five startups')
+        shot.locator('img').wait_for(state='visible')
+        record(1750, '#guide-appearance details:has(img[src*="startup-cabins"])')
         browser.close()
     assert not errors,errors
     target = ROOT/'demo/clioplay-link-tour.gif'

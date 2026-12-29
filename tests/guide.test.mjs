@@ -37,7 +37,7 @@ test('Bluetooth walkthrough covers setup, confirmation and recovery',async()=>{
  for (const step of ['Sync from Car','Update over Bluetooth','Start transfer','Use full update','Resume','OK','Saved. Restart the car','Return to the SD installation'])
    assert.ok(chapter.includes(step),step);
  assert.doesNotMatch(chapter,/Maintainer procedure|Wireless installation is not enabled|Settings → Bluetooth → connected phone/);
- const gif=await readFile(new URL('../demo/v500-bluetooth-update.gif',import.meta.url));
+ const gif=await readFile(new URL('../demo/bluetooth-update.gif',import.meta.url));
  assert.equal(gif.toString('ascii',0,6),'GIF89a');
  assert.deepEqual([gif.readUInt16LE(6),gif.readUInt16LE(8)],[480,272]);
 });
@@ -78,8 +78,8 @@ test('Carminat walkthroughs have offline GIFs and matching guide headings', asyn
  assert.doesNotMatch(phone,/beta/i);
  const appearance = GUIDE_CHAPTERS.find(c=>c.id==='appearance').body;
  const sw = await readFile(new URL('../sw.js',import.meta.url),'utf8');
- for (const [clip,heading] of [['boot-night','Startup screen'],['hands-free','Hands-free calling with an external microphone'],['personalisation','Map colours'],['status-notifications','Message alerts and contacts']]) {
-  const chapter=['boot-night','personalisation'].includes(clip)?appearance:phone;
+ for (const [clip,heading] of [['startup-cabins','Startup screen'],['hands-free','Hands-free calling with an external microphone'],['personalisation','Map colours'],['status-notifications','Message alerts and contacts']]) {
+  const chapter=['startup-cabins','personalisation'].includes(clip)?appearance:phone;
   assert.ok(chapter.includes('# '+heading),heading);
   assert.ok(sw.includes('./demo/'+clip+'.gif'));
   const gif = await readFile(new URL('../demo/'+clip+'.gif',import.meta.url));
@@ -92,6 +92,7 @@ test("v6 control, navigation and sync recordings are available offline", async (
  const sw = await readFile(new URL("../sw.js",import.meta.url),"utf8");
  const chapters = Object.fromEntries(GUIDE_CHAPTERS.map(c=>[c.id,c.body]));
  for (const [chapter, heading, clip] of [
+  ["appearance","Dashboard","dashboard-layout"],["weather","GPS and Weather widgets","gps-weather"],
   ["controls","Driving and map browsing","tabs"],["controls","Widgets","now-playing"],
   ["navigate","MAP, trips and Bluetooth","prompt"],["navigate","Road guidance","motorway"],
   ["bluetooth","Sync with the car","Sync"]
