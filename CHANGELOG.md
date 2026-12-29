@@ -1,5 +1,9 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.0.1
+
+- Offer the pairing fix to standard installations, including a changes-only update from v6.0.0.
+
 ## ClioPlay Link v6.0.0
 
 - Preview Dashboard, Full map and Trips with the five cabin themes. Sync the dashboard layout, individual widgets, glass, motion and Now Playing preference.

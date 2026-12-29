@@ -121,7 +121,7 @@ export function mountGuide({ search, clear, chapters, t }) {
       renderBody(body, c.body);
       if (c.id === "updates") body.querySelector("h3").after(walkthrough(
         "bluetooth-update", "Watch Link update the Carminat (15 seconds)",
-        "Link sends the changes from v5.3.4. Carminat asks for OK before installing v6.0.0."
+        "Link sends the changes from v5.3.4. Carminat asks for OK before installing v6.0.1."
       ));
       const headings = Array.from(body.querySelectorAll("h3, h4"));
       for (const [heading, ...clip] of walkthroughs) {
