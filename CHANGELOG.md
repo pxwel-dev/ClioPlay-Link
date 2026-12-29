@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.0.3
+
+- Offer the v6.0.3 Intelligent Navigation Dashboard & Full Map update to standard installations, including a changes-only update from v6.0.2.
+- Refresh the offline guide and Bluetooth update walkthrough for v6.0.3.
+
 ## ClioPlay Link v6.0.2
 
 - Offer the Bluetooth settings sync fix to standard installations, including a changes-only update from v6.0.1.
