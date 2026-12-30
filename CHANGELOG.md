@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.2.0
+
+- Offer the ClioPlay v6.2.0 driving layouts, Dashboard Only mode, adaptive speedometer, average speed camera section and widget layout polish over Bluetooth, with a full signed bundle and 21 changes-only packages from v5.0.2 through v6.1.0.
+- Refresh the release notice, offline guide and recordings for v6.2.0.
+
 ## ClioPlay Link v6.1.0
 
 - Edit Day and Night colours for alternate routes and heavy traffic.
