@@ -74,7 +74,7 @@ export function preset(index = 0, revision = 0) {
   return { revision, enabled: false, colors: factory.map(mode => mode.map(fromHex)) };
 }
 
-// Exact ClioPlay v6.0 map presets matching clio843/src/appearance.h mp_presets[5][2][10].
+// The first ten map roles match the car. Both ends derive the remaining two inks with overlayDefault.
 const mapPresets = [
   [[0xffff, 0xefbf, 0x6556, 0x4c78, 0xbe5a, 0xa6bc, 0x9e55, 0xe150, 0xeb83, 0x7afa], [0x08a3, 0x2a2b, 0x43f2, 0x4c57, 0x0042, 0x1a4c, 0x2b4a, 0xfb36, 0xf4e8, 0xa3bf]],
   [[0xffff, 0xffde, 0xd5d3, 0xa347, 0xbd32, 0x9e3b, 0xbeb3, 0xca00, 0x4922, 0x4b12], [0x1040, 0x3944, 0x6a66, 0xab89, 0x0820, 0x1146, 0x1923, 0xfb22, 0xff9b, 0x7d5d]],
@@ -83,9 +83,28 @@ const mapPresets = [
   [[0xffff, 0xef9e, 0x9d15, 0x5b2e, 0xb5f8, 0xae3b, 0xbeb8, 0xb8c4, 0x2167, 0x5b50], [0x0862, 0x29a7, 0x52ed, 0x8494, 0x0021, 0x10e5, 0x10e3, 0xf207, 0xef9f, 0xa598]]
 ];
 export const MAP_ROLES = ["Map background", "Minor roads", "Major roads", "Motorways",
-  "Road outlines", "Water", "Green spaces", "Navigation route", "Vehicle marker", "Future route"];
+  "Road outlines", "Water", "Green spaces", "Navigation route", "Vehicle marker", "Future route", "Alternate route", "Heavy traffic"];
 const futureDefault = mode => mode ? 0xa3bf : 0x7afa;
-const fullMapRow = (row, mode) => [...row.slice(0,9), row[9] ?? futureDefault(mode)];
+const distinct = (a,b) => [0,1,2].some(k => Math.abs(channel(a,k)-channel(b,k)) >= 72);
+function overlayOK(row, role, ink) {
+  return contrast(row[0],ink,30) && distinct(row[7],ink) && distinct(row[9],ink) &&
+    (role === 10 || distinct(row[10],ink));
+}
+function overlayDefault(row,mode,role) {
+  const choices = mode ? [0x4ff0,0x365f,0xfd82,0xfbf8,0xfcac,0xff44,0xf3ff,0xffff]
+    : [0x046b,0x11dc,0x7215,0x0181,0xa300,0xb02a,0x581e,0x0000];
+  const start = role===10 ? 0 : mode ? 2 : 4;
+  for(let i=0;i<8;i++){
+    const ink=choices[(start+i)%8];
+    if(overlayOK(row,role,ink))return ink;
+  }
+  return mode ? 65535 : 0;
+}
+function fullMapRow(row,mode) {
+  const result=[...row.slice(0,9),row[9] ?? futureDefault(mode)];
+  for(const role of [10,11])result.push(row[role] ?? overlayDefault(result,mode,role));
+  return result;
+}
 export const MAP_MODES = ["Match theme", "Original", "Custom"];
 export const hasAppearance = p => Boolean(p?.enabled || p?.mapMode || p?.mapColors);
 const sameMap = (a,b) => (a.mapMode ?? 0) === (b.mapMode ?? 0) &&
@@ -94,6 +113,8 @@ const sameMap = (a,b) => (a.mapMode ?? 0) === (b.mapMode ?? 0) &&
 function mapIssue(row, mode) {
   if(row[9]!==undefined&&row[9]!==futureDefault(mode)&&!contrast(row[9],row[0],30))
     return {type:"map",mode,role:9,surface:0};
+  row=fullMapRow(row,mode);
+  for (const role of [10,11]) if (!overlayOK(row,role,row[role]))return {type:"map",mode,role,surface:0};
   const light = lum(row[0]);
   if (mode ? light > 1200 : light < 5800) return {type:"map", mode, role:0};
   for (const [role,surface,ratio] of [[7,0,30],[8,0,15],[1,4,12],[3,0,14]]) {
@@ -103,7 +124,13 @@ function mapIssue(row, mode) {
 }
 export function mapColours(profile, mode) {
   if (profile.mapMode === 2) return fullMapRow(profile.mapColors[mode],mode);
-  const index = profile.mapMode === 1 ? 0 : presetIndex(profile);
+  let index = 0;
+  if (profile.mapMode !== 1 && profile.enabled) {
+    for (; index<CUSTOM_PRESET; index++) {
+      const candidate=preset(index).colors[mode];
+      if (candidate.every((ink,k)=>ink===profile.colors[mode][k])) break;
+    }
+  }
   if (index !== CUSTOM_PRESET) return fullMapRow(mapPresets[index][mode],mode);
   const base = mapPresets[0][mode];
   const row = base.map((c,i) => i>6 ? c : mix(c,profile.colors[mode][i===0?0:6],
@@ -115,7 +142,9 @@ export function routeInks(profile, dark) {
   const row = mapColours(profile, Number(dark));
   const casing = c => lum(c) > 3000 ? "#101823" : "#fffaf1";
   return { route: toHex(row[7]), routeCasing: casing(row[7]),
-    future: toHex(row[9]), futureCasing: casing(row[9]) };
+    future: toHex(row[9]), futureCasing: casing(row[9]),
+    alternate: toHex(row[10]), alternateCasing: casing(row[10]),
+    traffic: toHex(row[11]), trafficCasing: casing(row[11]) };
 }
 export function setMapMode(profile, index) {
   if (index===2 && !profile.mapColors) profile.mapColors=[0,1].map(m=>mapColours(profile,m));
@@ -137,7 +166,7 @@ export function appearanceIssues(profile) {
     return [{type:"profile"}];
   if (profile.mapColors !== undefined) {
     if (!Array.isArray(profile.mapColors) || profile.mapColors.length!==2 ||
-        profile.mapColors.some(row=>!Array.isArray(row)||![9,MAP_ROLES.length].includes(row.length)||
+        profile.mapColors.some(row=>!Array.isArray(row)||![9,10,MAP_ROLES.length].includes(row.length)||
           row.some(c=>!Number.isInteger(c)||c<0||c>65535))) return [{type:"profile"}];
     profile.mapColors.forEach((row,mode)=>{
       const issue=mapIssue(row,mode);
@@ -184,21 +213,23 @@ export function packAppearance(profile) {
   if (!validAppearance(profile)) throw Error("Invalid or low-contrast appearance");
   const extended = Boolean(profile.mapMode || profile.mapColors);
   const future = profile.mapColors?.some((row,m)=>fullMapRow(row,m)[9]!==futureDefault(m));
-  const bytes = new Uint8Array(future ? 83 : extended ? 79 : AP_BYTES);
+  const overlays=profile.mapColors?.some((row,m)=>[10,11].some(k=>row[k]!=null&&row[k]!==overlayDefault(row,m,k)));
+  const bytes = new Uint8Array(overlays ? 91 : future ? 83 : extended ? 79 : AP_BYTES);
   const view = new DataView(bytes.buffer);
-  bytes[0] = future ? 3 : extended ? 2 : 1;
+  bytes[0] = overlays ? 4 : future ? 3 : extended ? 2 : 1;
   bytes[1] = Number(profile.enabled);
   view.setUint32(2, profile.revision, true);
   profile.colors.flat().forEach((colour, i) => view.setUint16(6 + 2 * i, colour, true));
   if (extended) {
     bytes[42] = (profile.mapMode ?? 0) | (profile.mapColors ? 128 : 0);
     profile.mapColors?.flatMap(row=>row.slice(0,9)).forEach((c,i)=>view.setUint16(43+2*i,c,true));
-    if (future) profile.mapColors.forEach((row,m)=>view.setUint16(79+2*m,fullMapRow(row,m)[9],true));
+    if (overlays) profile.mapColors.forEach((row,m)=>[10,11].forEach((k,i)=>view.setUint16(83+4*m+2*i,fullMapRow(row,m)[k],true)));
+    if (overlays || future) profile.mapColors.forEach((row,m)=>view.setUint16(79+2*m,fullMapRow(row,m)[9],true));
   }
   return bytes;
 }
 export function unpackAppearance(bytes) {
-  if (!(bytes instanceof Uint8Array) || !((bytes.length===AP_BYTES && bytes[0]===1) || (bytes.length===79 && bytes[0]===2) || (bytes.length===83 && bytes[0]===3)) || bytes[1] > 1) return null;
+  if (!(bytes instanceof Uint8Array) || !((bytes.length===AP_BYTES && bytes[0]===1) || (bytes.length===79 && bytes[0]===2) || (bytes.length===83 && bytes[0]===3) || (bytes.length===91 && bytes[0]===4)) || bytes[1] > 1) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const profile = {
     revision: view.getUint32(2, true),
@@ -207,10 +238,11 @@ export function unpackAppearance(bytes) {
       view.getUint16(6 + 2 * (mode * ROLES.length + i), true)
     ))
   };
-  if (bytes[0]===2 || bytes[0]===3) {
+  if (bytes[0]>=2) {
     profile.mapMode=bytes[42]&127;
-    if (bytes[42]&128) profile.mapColors=[0,1].map(m=>[...Array.from({length:9},(_,i)=>view.getUint16(43+2*(m*9+i),true)), bytes[0]===3 ? view.getUint16(79+2*m,true) : futureDefault(m)]);
-    else if (bytes[0]===3 || bytes.subarray(43).some(Boolean)) return null;
+    if (bytes[42]&128) profile.mapColors=[0,1].map(m=>fullMapRow([...Array.from({length:9},(_,i)=>view.getUint16(43+2*(m*9+i),true)), bytes[0]>=3 ? view.getUint16(79+2*m,true) : futureDefault(m),
+      ...(bytes[0]===4 ? [view.getUint16(83+4*m,true),view.getUint16(85+4*m,true)] : [])],m));
+    else if (bytes[0]>=3 || bytes.subarray(43).some(Boolean)) return null;
   }
   return validAppearance(profile) ? profile : null;
 }

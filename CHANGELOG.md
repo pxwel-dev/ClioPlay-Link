@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.1.0
+
+- Edit Day and Night colours for alternate routes and heavy traffic.
+- Refresh the guide and recordings for themed motorway signs, widget ordering and detour estimates.
+- Offer a full signed Bluetooth update and 20 changes-only packages from v5.0.2 through v6.0.4.
+
 ## ClioPlay Link v6.0.4
 
 - Offer the route trail and diversion map fixes over Bluetooth, with a full package and changes-only updates from all 19 supported versions from v5.0.2 through v6.0.3.

@@ -2,7 +2,7 @@ import { LocalDiagnostics } from "./diagnostics.js";
 const localDiagnostics=new LocalDiagnostics();
 import { mountGuide } from "./guide.js";
 import {
-  hasAppearance, routeInks, CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
+  packAppearance, hasAppearance, routeInks, CUSTOM_PRESET, preset, presetIndex, cloneAppearance, validAppearance,
   equalAppearance, mergeAppearance, applyAppearance, normaliseThemeLibrary
 } from "./appearance.js";
 import { mountAppearanceEditor } from "./appearance-editor.js";
@@ -1703,11 +1703,18 @@ async function pushPendingDelta({fullRestore = false, includeWeather = false} = 
   }
   const prefs = (fullRestore || delta.prefsDirty)
     ? normaliseCarPrefs(state.car.carPrefs) : null;
-  const ap = appearancePending() && validAppearance(state.car.appearanceBase) &&
+  let ap = appearancePending() && validAppearance(state.car.appearanceBase) &&
     !state.car.appearanceConflict
     ? { ...cloneAppearance(state.car.appearance), revision: state.car.appearanceBase.revision }
     : null;
 
+  if (ap && packAppearance(ap)[0]===4 && (!state.car.version || compareVersions(state.car.version,"6.1.0")<0)) {
+    // Leave this palette pending. Routes, weather and other edits can still sync.
+    appearanceStatus = "Route colours need update";
+    renderAppearance();
+    showToast(t("ap_" + appearanceStatus));
+    ap = null;
+  }
   if (ap) {
     appearanceSending = true;
     appearanceStatus = "";

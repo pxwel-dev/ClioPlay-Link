@@ -144,7 +144,9 @@ export function buildClp3Fave(op, lat, lon, name, seq) {
 }
 
 export function buildClp3Appearance(appearance, seq) {
-  const hex = Array.from(packAppearance(appearance), b => b.toString(16).toUpperCase().padStart(2, "0")).join("");
+  const bytes = packAppearance(appearance);
+  if (bytes[0]===4) return signClp3("CLP3:A:"+forecastBase64Url(bytes),seq,"Appearance v4");
+  const hex = Array.from(bytes, b => b.toString(16).toUpperCase().padStart(2, "0")).join("");
   return signClp3(`CLP3:A:${hex}`, seq, "Appearance v" + Number(hex.slice(0,2)));
 }
 

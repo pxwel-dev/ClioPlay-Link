@@ -36,7 +36,7 @@ a missed request. It checks the complete sequence before saving.
 
 ## Dashboard and driving controls
 
-On v6, **Settings → Car → Dashboard** sets the map side and width, arrival time or time left, glass, motion and Now Playing. Choose the widgets to show. **Personalisation** previews Dashboard, Full map and Trips in either light or dark colours. Under **Navigation**, adjust signs, lane guidance, sign duration and advance warning.
+On v6, **Settings → Car → Dashboard** sets the map side and width, arrival time or time left, glass, motion and Now Playing. Choose the widgets to show. On ClioPlay 6.1, open **Settings → Dashboard → Widgets** on the car and press **Soft Left / Soft Right** to move a row up or down. The order stays on the car. **Personalisation** previews Dashboard, Full map and Trips in either light or dark colours. Under **Navigation**, adjust signs, lane guidance, sign duration and advance warning.
 
 - **BACK** switches between Dashboard and Full Map. A soft key or Up / Down returns from Full Map to the same widget.
 - Use the soft keys for widgets, Nearby categories and the two Phone tabs. Up / Down scrolls the current list.
@@ -91,8 +91,7 @@ During a car audio call, **OK → Phone only** requests a handoff for the curren
 Choose Factory default, Clio Orange, Megane Ivory, Scenic Aqua or Laguna Silver for Day and Night independently. **HUD Colours** adjusts glass, text, selection and accents with contrast feedback.
 
 Open **Map colours** below **HUD Colours**. Choose
-**Match theme** to follow the HUD, **Original** for the factory map, or
-**Custom** to edit ten map colours separately for Day and Night. Check
+**Match theme** to follow the HUD or **Custom** to edit twelve map colours separately for Day and Night. ClioPlay 6.1 adds **Alternate route** for diversions and usual routes, and **Heavy traffic** for the affected section. Keep each distinct from the navigation line and future legs. Older cars can still sync unrelated changes while a new palette waits for an upgrade. Check
 the preview before saving. **Reset this palette** restores the matching
 theme for the selected period. Map settings are included in saved themes.
 The startup dial follows the active cabin theme. **Dashboard → Frosted glass** changes transparency across the driving interface.
@@ -142,9 +141,9 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ![Start an update in Link and confirm installation on the Carminat](./demo/bluetooth-update.gif)
 
-*The recording shows a v5.3.4 to v6.0.4 transfer with simulated Bluetooth replies and accelerated timing.*
+*The recording simulates a v5.3.4 to v6.1.0 transfer using a test-signed package and accelerated timing. Check Link for available releases.*
 
-Standard installations from **v5.0.2 through v6.0.3** can update directly to **v6.0.4**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
+Standard installations from **v5.0.2 through v6.0.4** can update directly to **v6.1.0**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

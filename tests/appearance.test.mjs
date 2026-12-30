@@ -180,3 +180,26 @@ test("Link map distinguishes future legs across built-in day and night themes", 
     assert.equal(colours.size,mapPresetCount-1);
   }
 });
+
+test("v4 day and night overlays fit one title and preserve case on the car",()=>{
+  const p=preset(0,7);setMapMode(p,2);
+  p.mapColors[0][10]=31;p.mapColors[1][11]=63488;
+  const raw=packAppearance(p);
+  assert.equal(raw.length,91);assert.equal(raw[0],4);
+  assert.deepEqual(unpackAppearance(raw),p);
+  assert.equal(buildClp3Appearance(p,1).title,"CLP3:A:BAAHAAAA_____6MIZxlcrqMIiwlogJBjgwiDCP__XufKGf___47a_Nd8gv__v-9WZXhMWr68plWeUOGD66MIKyryQ1dMQgBMGkorNvvo9Pp6v6MfAACj8E8A-A:0001:7DEB");
+  p.mapColors[0][11]=31;assert.equal(validAppearance(p),false);
+});
+
+test("split cabin themes resolve each period independently, including diversion colours",()=>{
+  for(let d=0;d<mapPresetCount;d++)for(let n=0;n<mapPresetCount;n++){
+    const profile=preset(d);profile.enabled=true;profile.colors[1]=preset(n).colors[1];
+    const day=mapColours(profile,0),night=mapColours(profile,1);
+    assert.deepEqual(day,mapColours(preset(d),0));
+    assert.deepEqual(night,mapColours(preset(n),1));
+    for(const row of [day,night]){
+      assert.equal(row.length,12);
+      assert.equal(new Set([row[7],row[9],row[10],row[11]]).size,4);
+    }
+  }
+});

@@ -7,7 +7,7 @@ import {
 
 // Schematic streets keep every editable layer visible across all v6.0 preview views.
 function mapImage(colours) {
-  const [land, minor, major, motorway, edge, water, park, route, car, future] = colours.map(toHex);
+  const [land, minor, major, motorway, edge, water, park, route, car, future, alternate, traffic] = colours.map(toHex);
   const road = (path, width, colour, border = edge) =>
     '<path d="'+path+'" stroke="'+border+'" stroke-width="'+(width+3)+'"/>'+
     '<path d="'+path+'" stroke="'+colour+'" stroke-width="'+width+'"/>';
@@ -26,6 +26,8 @@ function mapImage(colours) {
       ${road("M231 216L202 120L270 100L248 22",9,major)}
       ${road("M211 150L202 120L270 100",5,route,"white")}
       ${road("M270 100L251 33",5,future,"white")}
+      ${road("M214 116L251 106",5,traffic,"white")}
+      <path d="M202 120L188 82L247 65L270 100" stroke="${alternate}" stroke-width="5" stroke-dasharray="9 7"/>
     </g>
     <path d="M204 125L225 151L211 148L200 158Z" fill="${car}" stroke="white" stroke-width="3" stroke-linejoin="round"/>
   </svg>`;
@@ -364,7 +366,7 @@ export function mountAppearanceEditor(root, { getState, change, scan, libraryCha
     else createTheme.disabled = busy || !hasAppearance(working) || !validAppearance(working) || normaliseThemeLibrary(car.appearanceLibrary).length >= THEME_LIBRARY_MAX;
     save.hidden = discard.hidden = !dirty;
     save.disabled = issues.length > 0 || busy;
-    scanCar.hidden = busy || dirty || (hasBase && car.appearanceStatus !== "Car rejected colours");
+    scanCar.hidden = busy || dirty || (hasBase && !["Car rejected colours", "Route colours need update"].includes(car.appearanceStatus));
     conflict.hidden = !car.appearanceConflict;
     useCar.disabled = usePhone.disabled = busy;
     message.classList.toggle("invalid", Boolean(issue || car.appearanceConflict || car.appearanceStatus));
