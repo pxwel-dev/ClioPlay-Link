@@ -98,13 +98,43 @@ test('Driving Insights omits synced ETA+, expands road-type confidence & most-im
   assert.ok(aTexts.includes('pace_confidence_val:{"pct":50,"n":16}'));
   assert.ok(aTexts.includes('pace_weather_learning'));
   const bTexts=all(panels[2]).map(x=>x.textContent).filter(Boolean);
-  assert.ok(bTexts.includes('pace_detail_capped:{"recorded":"-62%","applied":"-48%"}'));
+  assert.ok(bTexts.includes('pace_detail_partial:{"recorded":"-62%","applied":"-48%"}'));
   // Progress bars visually distinguish -30%, 0%, and -48% rather than clamping everything <= -35% to 15%.
   const bars=all(c).filter(x=>x.className?.includes('pace-bar'));
   assert.equal(bars.length,3);
   assert.notEqual(bars[0].style.width,bars[2].style.width);
   assert.ok(parseInt(bars[1].style.width,10)>parseInt(bars[0].style.width,10));
   assert.ok(parseInt(bars[0].style.width,10)>parseInt(bars[2].style.width,10));
+
+  // Verify all four saturation states + full drive support (>=32):
+  // - Motorway (id 1): uncapped (none), 32 drives -> pace_confidence_full
+  // - Main roads (id 2+3): mixed (id 2 capped at 2x, id 3 uncapped) -> pace_detail_partial
+  // - Rural / B-roads (id 4): all supported contexts at 2x -> pace_detail_capped
+  // - Local streets (id 6): fallback (no supported contexts, raw >= 2x) -> pace_detail_capped
+  const sat=Uint8Array.from(raw);
+  const sv=new DataView(sat.buffer);
+  sv.setUint32(2,32,true);
+  sv.setUint32(44+1*26+4,32,true); // Motorway 32 drives -> full support
+  const c2=44+2*26; sv.setUint32(c2,Math.round(2.4*1048576),true); sv.setUint32(c2+4,6,true);
+  sat[c2+8]=4; sv.setUint16(c2+9,60,true); // base=30 -> 2x capped
+  const c3=44+3*26; sv.setUint32(c3,Math.round(1.2*1048576),true); sv.setUint32(c3+4,6,true);
+  sat[c3+11]=4; sv.setUint16(c3+12,120,true); // base=100 -> 1.2x uncapped
+  const c4=44+4*26; sv.setUint32(c4,Math.round(2.8*1048576),true); sv.setUint32(c4+4,10,true);
+  sat[c4+8]=6; sv.setUint16(c4+9,60,true);  // base=30 -> 2x capped
+  sat[c4+11]=6; sv.setUint16(c4+12,200,true); // base=100 -> 2x capped
+  const c6=44+6*26; sv.setUint32(c6,Math.round(2.3*1048576),true); sv.setUint32(c6+4,5,true); // fallback (0 contexts)
+  renderInsights(c,null,{t,intelligenceBytes:sat});
+  const satPanels=all(c).filter(x=>x.className==='pace-expand');
+  assert.equal(satPanels.length,4);
+  const sat0=all(satPanels[0]).map(x=>x.textContent).filter(Boolean);
+  const sat1=all(satPanels[1]).map(x=>x.textContent).filter(Boolean);
+  const sat2=all(satPanels[2]).map(x=>x.textContent).filter(Boolean);
+  const sat3=all(satPanels[3]).map(x=>x.textContent).filter(Boolean);
+  assert.ok(sat0.includes('pace_confidence_full:{"n":32}')&&sat0.some(s=>s.startsWith('pace_detail:')));
+  assert.ok(sat1.some(s=>s.startsWith('pace_detail_partial:')));
+  assert.ok(sat2.some(s=>s.startsWith('pace_detail_capped:')));
+  assert.ok(sat3.some(s=>s.startsWith('pace_detail_capped:')));
+  assert.ok(all(c).some(x=>x.textContent==='pace_summary_note'));
 
   // Cold (<=3 C) via optional TLV 0x0f competes per road class and wins when strongest;
   // orphan global cold-pace-note is gone.

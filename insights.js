@@ -118,26 +118,32 @@ function formatPaceDelta(pct) {
 
 function groupPaceProfileFromIntelligence(rows, ids) {
   if (!Array.isArray(rows)) return null;
-  let weightedRaw = 0, weightedApplied = 0, weightSum = 0, capped = false;
+  let weightedRaw = 0, weightedApplied = 0, weightSum = 0;
+  let totalUnits = 0, cappedUnits = 0;
   for (const id of ids) {
     const row = rows[id];
     if (!row || !row.journeys || !row.raw) continue;
     const w = Math.min(row.journeys, 64);
     const rawRatio = row.raw / Q20;
     let appliedRatio = 0, ctxSupport = 0;
+    let rowCtxTotal = 0, rowCtxCapped = 0;
     if (Array.isArray(row.contexts)) {
       for (const ctx of row.contexts) {
         if (!ctx || !ctx.base || !ctx.ds || !ctx.support) continue;
         appliedRatio += (ctx.ds / ctx.base) * ctx.support;
         ctxSupport += ctx.support;
-        if (ctx.ds >= ctx.base * 2) capped = true;
+        rowCtxTotal++;
+        if (ctx.ds >= ctx.base * 2) rowCtxCapped++;
       }
     }
     if (ctxSupport > 0) {
       appliedRatio /= ctxSupport;
+      totalUnits += rowCtxTotal;
+      cappedUnits += rowCtxCapped;
     } else {
       appliedRatio = Math.max(230 / 256, Math.min(2, rawRatio));
-      if (rawRatio >= 2) capped = true;
+      totalUnits += 1;
+      if (rawRatio >= 2) cappedUnits += 1;
     }
     weightedRaw += rawRatio * w;
     weightedApplied += appliedRatio * w;
@@ -148,7 +154,8 @@ function groupPaceProfileFromIntelligence(rows, ids) {
   const appliedMean = weightedApplied / weightSum;
   const recordedPct = Math.max(1, Math.min(200, Math.round(100 / rawMean)));
   const appliedPct = Math.max(50, Math.min(111, Math.round(100 / appliedMean)));
-  return { appliedPct, recordedPct, capped };
+  const capState = cappedUnits === 0 ? "none" : (cappedUnits < totalUnits ? "partial" : "all");
+  return { appliedPct, recordedPct, capped: capState !== "none", capState, cappedUnits, totalUnits };
 }
 
 function groupConfidenceFromIntelligence(rows, ids, unique) {
@@ -336,6 +343,12 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
     const head = document.createElement("h4");
     head.textContent = t("insights_pace_title");
     paceCard.appendChild(head);
+    if (paceItems.some(p => p.profile)) {
+      const summaryNote = document.createElement("small");
+      summaryNote.className = "insight-receipt-note pace-summary-note";
+      summaryNote.textContent = t("pace_summary_note");
+      paceCard.appendChild(summaryNote);
+    }
     const list = document.createElement("div");
     list.className = "pace-list";
     for (const p of paceItems) {
@@ -392,15 +405,20 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
         confTrack.appendChild(confFill);
         const confVal = document.createElement("strong");
         confVal.className = "pace-conf-value";
-        confVal.textContent = t("pace_confidence_val", { pct: p.confidence.pct, n: p.confidence.drives });
+        confVal.textContent = p.confidence.drives >= 32
+          ? t("pace_confidence_full", { n: p.confidence.drives })
+          : t("pace_confidence_val", { pct: p.confidence.pct, n: p.confidence.drives });
         confRow.append(confLbl, confTrack, confVal);
         panel.appendChild(confRow);
       }
 
       if (p.profile) {
         const detailNote = document.createElement("small");
-        detailNote.className = `pace-detail-note${p.profile.capped ? " capped" : ""}`;
-        detailNote.textContent = t(p.profile.capped ? "pace_detail_capped" : "pace_detail", {
+        detailNote.className = `pace-detail-note${p.profile.capState !== "none" ? ` capped ${p.profile.capState}` : ""}`;
+        const detailKey = p.profile.capState === "all"
+          ? "pace_detail_capped"
+          : (p.profile.capState === "partial" ? "pace_detail_partial" : "pace_detail");
+        detailNote.textContent = t(detailKey, {
           recorded: formatPaceDelta(p.profile.recordedPct),
           applied: formatPaceDelta(p.profile.appliedPct)
         });

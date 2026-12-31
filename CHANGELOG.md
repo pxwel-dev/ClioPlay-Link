@@ -1,5 +1,11 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.3.0
+
+- Clarify **Learned driving pace** in Driving Insights across all 18 languages (`actual / nominal` ratio vs raw speed), clearly displaying per-road-class ETA multipliers, `2×` cap status and confidence progress.
+- Offer the ClioPlay v6.3.0 smarter arrivals (`Still on this trip?` with active-call status pill handoff), multi-trip powered-session Trip Summary, bounded `A6` global shrinkage, instant UI selection highlights, centred Split notifications and clean Fast Wake / GPS continuity update over Bluetooth, with a full signed bundle and 23 changes-only packages from v5.0.2 through v6.2.1.
+- Refresh the release notice, offline guide and recordings for v6.3.0.
+
 ## ClioPlay Link v6.2.1
 
 - Automatically replace stale, full or unverifiable dynamic route forecasts during an explicit foreground **Sync to Car** without interrupting the transfer with a confirmation dialog.

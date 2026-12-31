@@ -141,9 +141,9 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ![Start an update in Link and confirm installation on the Carminat](./demo/bluetooth-update.gif)
 
-*The recording simulates a v5.3.4 to v6.2.1 transfer using a test-signed package and accelerated timing. Check Link for available releases.*
+*The recording simulates a v5.3.4 to v6.3.0 transfer using a test-signed package and accelerated timing. Check Link for available releases.*
 
-Standard installations from **v5.0.2 through v6.2.0** can update directly to **v6.2.1**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
+Standard installations from **v5.0.2 through v6.2.1** can update directly to **v6.3.0**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for
