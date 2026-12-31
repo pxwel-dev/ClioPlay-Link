@@ -1837,7 +1837,8 @@ async function syncToCar({fullRestore = false, forceRoute = false} = {}) {
     const forecasts = !state.forceLegacy && !fullRestore && (!sent || sent.status==="ack")
       ? await adaptiveWeather?.sync(stops, {
           regions, origin: freshWeatherGps() ?? gps,
-          requestOrigin: () => ensureWeatherOriginGps({requestLocation:true})
+          requestOrigin: () => ensureWeatherOriginGps({requestLocation:true}),
+          skipReconcile: Boolean(sent && sent.status==="ack")
         }) : null;
     if (deferredComplete) {
       deferredComplete = false;

@@ -119,7 +119,7 @@ Once Link has loaded, you can work with saved places, enter coordinates or impor
 
 ### Adaptive weather recovery
 
-Sending a new route includes its forecast. To update a route already calculated on the car, scan **Sync from Car** to bring in its coarse route regions, then choose **Sync to Car**. If Link cannot verify the existing route forecasts, it asks before replacing them. Under **Manage forecast data**, the optional **Remember forecasts on this phone** switch preserves the phone’s copy between visits. Turning it off forgets that copy. **Clear car forecast** queues a separate car cache clear. The Guide covers forecast formats, privacy and recovery steps.
+Sending a new route includes its forecast. To update a route already calculated on the car, scan **Sync from Car** to bring in its coarse route regions, then choose **Sync to Car**. During an explicit foreground **Sync to Car**, Link automatically replaces stale, full or unverifiable route forecasts on the car with forecasts for the current route. Under **Manage forecast data**, the optional **Remember forecasts on this phone** switch preserves the phone’s copy between visits. Turning it off forgets that copy. **Clear car forecast** queues a separate car cache clear. The Guide covers forecast formats, privacy and recovery steps.
 
 ## Run locally
 
@@ -141,9 +141,9 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ![Start an update in Link and confirm installation on the Carminat](./demo/bluetooth-update.gif)
 
-*The recording simulates a v5.3.4 to v6.2.0 transfer using a test-signed package and accelerated timing. Check Link for available releases.*
+*The recording simulates a v5.3.4 to v6.2.1 transfer using a test-signed package and accelerated timing. Check Link for available releases.*
 
-Standard installations from **v5.0.2 through v6.1.0** can update directly to **v6.2.0**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
+Standard installations from **v5.0.2 through v6.2.0** can update directly to **v6.2.1**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

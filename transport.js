@@ -82,6 +82,8 @@ export class ClioTransport {
     this.clockSyncedAt = 0;
     this.keepAliveTimer = null;
     this.weatherForeground = false;
+    this._needsDrain = true;
+    this.h2ProbeConfirmed = false;
   }
 
   _diagnostic(kind,result){try{this.diagnostics?.record(kind,result);}catch{/* Diagnostics cannot block transport. */}}
@@ -109,10 +111,11 @@ export class ClioTransport {
   _onAvrcpSignal(ok) {
     if (this.updateSignal) return this.updateSignal(ok);
     this.lastSignalAt = performance.now();
-    if (!this.pendingAck) return;
+    if (!this.pendingAck) { this._needsDrain = true; return; }
     const p = this.pendingAck;
     this.pendingAck = null;
     clearTimeout(p.timer);
+    this._needsDrain = false;
     const rtt = Math.max(10, Math.round(performance.now() - p.sentAt));
     this.lastAckAt = Date.now();
     this.lastRttMs = rtt;
@@ -147,11 +150,24 @@ export class ClioTransport {
     this._publishMetadata({title:"ClioPlay Link",artist,album:""},durationSec);
   }
   async _drainSignals(isAllowed=()=>true,retrySeq=null) {
+    if (retrySeq===null && !this._needsDrain) {
+      // Previous packet received its clean ACK/NACK on a fenced session.
+      // Pause briefly so the passthrough release settles; escalate to a full
+      // neutral fence if any stray signal arrives during this breath.
+      const start=performance.now();
+      while (!this.cancelled && isAllowed()===true) {
+        if (this._needsDrain) break;
+        const now=performance.now();
+        if (now-start>=60 && now-this.lastSignalAt>=60) return "ready";
+        await new Promise(r=>setTimeout(r,15));
+      }
+      if (this.cancelled || isAllowed()!==true) return this.cancelled?"cancelled":"denied";
+    }
     const start=performance.now();
     this._publishFence(4,retrySeq);
     while (!this.cancelled && isAllowed()===true) {
       const now=performance.now();
-      if(now-start>=650 && now-this.lastSignalAt>=650)return "ready";
+      if(now-start>=650 && now-this.lastSignalAt>=650){this._needsDrain=false;return "ready";}
       if(now-start>=3000)return "ack-drain-timeout";
       await new Promise(r=>setTimeout(r,50));
     }
@@ -203,6 +219,8 @@ export class ClioTransport {
       p.resolve({ status: "cancelled", rttMs: 0 });
     }
     this.sessionOpen = false;
+    this._needsDrain = true;
+    this.h2ProbeConfirmed = false;
     try {
       if (this.audioEl) {
         this.audioEl.loop = false;
@@ -238,6 +256,7 @@ export class ClioTransport {
       const timer = setTimeout(() => {
         if (this.pendingAck && this.pendingAck.resolve === resolve) {
           this.pendingAck = null;
+          this._needsDrain = true;
           resolve({ status: "timeout", rttMs: Math.round(performance.now() - sentAt) });
         }
       }, timeoutMs);
@@ -282,6 +301,7 @@ export class ClioTransport {
       const result=await fn();this._diagnostic("burst",result);return result;
     } catch(error){this._diagnostic("burst",{status:"error"});throw error;} finally {
       this.busy = false;
+      if (!this.weatherForeground) this.h2ProbeConfirmed = false;
       if ((!keepSessionOpen && !this.weatherForeground) || this.cancelled) this.closeSession();
     }
   }
@@ -292,7 +312,7 @@ export class ClioTransport {
   async withWeatherForeground(fn) {
     if(this.busy||this.weatherForeground||this.sessionOpen)return {ok:false,status:'busy'};
     this.weatherForeground=true;
-    try{return await fn();}finally{this.weatherForeground=false;this.closeSession();}
+    try{return await fn();}finally{this.weatherForeground=false;this.h2ProbeConfirmed=false;this.closeSession();}
   }
 
   async ping() {
@@ -328,10 +348,14 @@ export class ClioTransport {
   async syncWeatherPreference(reconcile){
     if(this.getForceLegacy())return false;
     return this._runBurst(async()=>{
-      // Open the session with neutral metadata, then send a confirmed ping.
-      const ping=buildClp3Ping(this.nextSeq());await this._openSession(ping,18);
-      const result=await this._sendOne(ping,{ackTimeoutMs: 3200,retryOnce:true});
-      if(result.status!=='ack')return false;
+      // Open the session with neutral metadata, then confirm CLP3 if not already confirmed.
+      const ping=buildClp3Ping(this.nextSeq());
+      const alreadyReady=this.sessionOpen&&this.clp3Confirmed;
+      await this._openSession(ping,18);
+      if(!alreadyReady){
+        const result=await this._sendOne(ping,{ackTimeoutMs: 3200,retryOnce:true});
+        if(result.status!=='ack')return false;
+      }
       return reconcile(this._weatherPreferenceIO());
     });
   }
@@ -371,8 +395,11 @@ export class ClioTransport {
       if(allowed()!==true)return {ok:false,status:'denied'};
       const probe=buildH2ForecastProbe(this.nextSeq());await this._openSession(probe,15);
       if(allowed()!==true||this.cancelled)return {ok:false,status:'denied'};
-      const p=await this._sendOne(probe,{ackTimeoutMs:3200,isAllowed:allowed,retryOnce:true});
-      if(p.status!=='ack')return {ok:false,status:p.status==='nack'||p.status==='timeout'?'unsupported':p.status};
+      if(!this.h2ProbeConfirmed){
+        const p=await this._sendOne(probe,{ackTimeoutMs:3200,isAllowed:allowed,retryOnce:true});
+        if(p.status!=='ack')return {ok:false,status:p.status==='nack'||p.status==='timeout'?'unsupported':p.status};
+        this.h2ProbeConfirmed=true;
+      }
       if(allowed()!==true||this.cancelled)return {ok:false,status:'denied'};
       const pkt=builder(this.nextSeq());
       const reread=/^CLP3:V:[IL][23]:/.test(pkt.title);
@@ -402,8 +429,12 @@ export class ClioTransport {
         const r=await this._sendOne(p,{ackTimeoutMs,retryOnce:true,makeRetryPacket,isAllowed:()=>allowed()&&performance.now()-start<180000});
         return r.status==="denied"&&allowed()&&performance.now()-start>=180000?{status:"timeout"}:r;
       };
-      let res=await send(probe);
-      if(res.status!=="ack")return {ok:false,status:res.status==="timeout"||res.status==="nack"?"unsupported":res.status,stage:"probe",transferStatus:res.status};
+      let res;
+      if(!this.h2ProbeConfirmed){
+        res=await send(probe);
+        if(res.status!=="ack")return {ok:false,status:res.status==="timeout"||res.status==="nack"?"unsupported":res.status,stage:"probe",transferStatus:res.status};
+        this.h2ProbeConfirmed=true;
+      }
       // Live clock handshake corroborates UTC and may correct GPS rollover.
       {
         const utc=now();if(!forecastUtc(utc))return {ok:false,status:'clock-invalid'};

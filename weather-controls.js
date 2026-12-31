@@ -178,16 +178,19 @@ export function mountWeatherControls({root,transport,storage,getStops=()=>[],get
  };
  const syncDynamic=async (points,signal)=>{
   setStatus('aw_working');
+  // Explicit foreground sync already authorises replacing stale, full, or
+  // unverifiable dynamic route forecasts on the car without a blocking prompt.
+  const canReplace=()=>!signal.aborted&&enabled&&isVisible();
   const result=await session.refresh(points,{signal,
-   confirmReplacement:()=>!signal.aborted&&enabled&&isVisible()&&confirmAction(weatherText('aw_replace_confirm')),
-   confirmUnknownReplacement:()=>!signal.aborted&&enabled&&isVisible()&&confirmAction(weatherText('aw_recover_confirm'))});
+   confirmReplacement:canReplace,
+   confirmUnknownReplacement:canReplace});
   if(signal.aborted){setStatus(preferencePending?'aw_pref_pending':'aw_cancelled');return {ok:false,status:'cancelled'};}
   const names={committed:'aw_committed',replaced:'aw_committed','confirmed-reuse':'aw_reused','inventory-unknown':'aw_unknown','receiver-capacity':'aw_capacity','receiver-conflict':'aw_conflict','expiry-boundary':'aw_expiry_boundary','clock-unconfirmed':'aw_clock','commit-unverified':'aw_commit_unverified','no-usable-forecast':'aw_unavailable',unsupported:'aw_unsupported',denied:'aw_denied',busy:'aw_busy'};
   setStatus(names[result.status]??'aw_failed');
   return result;
  };
- const sync=(selectedStops=null,{regions,origin,requestOrigin}={})=>run(async signal=>{
-  const allowed=await reconcileTransport();
+ const sync=(selectedStops=null,{regions,origin,requestOrigin,skipReconcile=false}={})=>run(async signal=>{
+  const allowed=skipReconcile&&preferenceKnown&&!preferencePending?enabled:await reconcileTransport();
   if(signal.aborted)return {ok:false,status:'cancelled'};
   if(pendingClear&&!preferencePending){
    const result=await session.clear({isClearAllowed:()=>!signal.aborted&&isVisible()});

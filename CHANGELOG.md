@@ -1,5 +1,12 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.2.1
+
+- Automatically replace stale, full or unverifiable dynamic route forecasts during an explicit foreground **Sync to Car** without interrupting the transfer with a confirmation dialog.
+- Speed up Bluetooth syncing across destinations, multi-stop trips, settings and forecasts by using a 60 ms inter-packet breath after clean ACKs (falling back to the full 650 ms neutral fence on retries or stray signals), reusing the confirmed H2 capability probe within a foreground sync session, and eliminating redundant post-route pings and preference checks.
+- Offer the ClioPlay v6.2.1 transition, boot splash glow and Bluetooth responsiveness update over Bluetooth, with a full signed bundle and 22 changes-only packages from v5.0.2 through v6.2.0.
+- Refresh the release notice, offline guide and recordings for v6.2.1.
+
 ## ClioPlay Link v6.2.0
 
 - Offer the ClioPlay v6.2.0 driving layouts, Dashboard Only mode, adaptive speedometer, average speed camera section and widget layout polish over Bluetooth, with a full signed bundle and 21 changes-only packages from v5.0.2 through v6.1.0.

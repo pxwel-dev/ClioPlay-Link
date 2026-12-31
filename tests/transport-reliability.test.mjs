@@ -67,6 +67,47 @@ test('destination never publishes legacy fallback after cancellation',async()=>{
  tx._waitTimed=async()=>assert.fail('cancelled fallback must not wait or publish');
  assert.equal((await tx.sendDestination(54.98,-1.7,'Test')).status,'cancelled');assert.equal(sent.length,0);
 });
+test('fast inter-packet pacing skips 650ms fence after clean ACK and escalates on stray signal',async()=>{
+ const {tx,sent}=setup();
+ // First packet uses the full neutral fence.
+ const p1=tx._sendOne(buildClp3Ping(1),{ackTimeoutMs:1000});
+ const t0=performance.now();
+ while(sent.length<2&&performance.now()-t0<1500)await wait(15);
+ assert.equal(sent[0].p.artist,'CLP-ACK-FENCE');
+ tx._onAvrcpSignal(true);
+ assert.equal((await p1).status,'ack');
+ // Consecutive packet after clean ACK skips CLP-ACK-FENCE and publishes in ~60ms.
+ const t1=performance.now();
+ const p2=tx._sendOne(buildClp3Ping(2),{ackTimeoutMs:1000});
+ while(sent.length<3&&performance.now()-t1<500)await wait(10);
+ const gap=performance.now()-t1;
+ assert.equal(sent.length,3);assert.ok(gap<350,`expected fast gap <350ms, got ${gap}`);
+ assert.equal(sent[2].p.title,buildClp3Ping(2).title);
+ tx._onAvrcpSignal(true);
+ assert.equal((await p2).status,'ack');
+ // A stray signal arriving outside pendingAck re-arms the full 650ms fence.
+ tx._onAvrcpSignal(true);
+ const t2=performance.now();
+ const p3=tx._sendOne(buildClp3Ping(3),{ackTimeoutMs:1000});
+ assert.equal(sent[3].p.artist,'CLP-ACK-FENCE');
+ while(sent.length<5&&performance.now()-t2<1500)await wait(15);
+ assert.ok(sent[4].at-t2>=620);
+ tx._onAvrcpSignal(true);
+ assert.equal((await p3).status,'ack');
+});
+test('withWeatherForeground reuses confirmed H2 capability probe across controls and snapshot',async()=>{
+ const {tx,sent}=setup();tx._openSession=async()=>{};tx.closeSession=()=>{};
+ const row=encodeH2Record({id:1,lat_e4:0,lon_e4:0,fetched:NOW,start:NOW,issue:0,bank:1},Array.from({length:25},()=>[10,20,40,1000,0,25,0]));
+ tx._sendOne=async(p)=>{sent.push(p.title);return {status:'ack'};};
+ await tx.withWeatherForeground(async()=>{
+  await tx.confirmH2ForecastInventory(encodeH2([]),{isAllowed:yes});
+  await tx.confirmH2Recovery({isAllowed:yes});
+  await tx.sendDurableH2ForecastSnapshot(encodeH2([row]),{isAllowed:yes,now:()=>NOW});
+  await tx.confirmH2ForecastInventory(encodeH2([row]),{isAllowed:yes});
+ });
+ const probes=sent.filter(t=>t.startsWith('CLP3:V:P:3:'));
+ assert.equal(probes.length,1);
+});
 test('cancelled media startup cannot reactivate a session or republish a legacy command',async()=>{
  const {tx,sent}=setup();let finishPlay;
  const saved=Object.getOwnPropertyDescriptor(globalThis,'navigator');const savedWindow=globalThis.window;

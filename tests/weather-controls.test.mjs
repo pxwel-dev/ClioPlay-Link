@@ -80,10 +80,13 @@ test('a local weather change waits for Sync to Car and cancels in-flight acquisi
  assert.equal(remote,false);assert.equal(writes,1);assert.equal(f.clears,1);
  assert.equal(f.controls.preferencePending,false);
 });
-test('replacement during Sync to Car demands affirmative consent and foreground',async()=>{
- const f=fake();await f.controls.sync();assert.equal(f.passed.confirmReplacement(),false);
- f.confirm=true;assert.equal(f.passed.confirmReplacement(),true);f.visible=false;
+test('replacement during Sync to Car is authorised automatically in foreground and denied when hidden',async()=>{
+ const f=fake();await f.controls.sync();
+ assert.equal(f.passed.confirmReplacement(),true);
+ assert.equal(f.passed.confirmUnknownReplacement(),true);
+ f.visible=false;
  assert.equal(f.passed.confirmReplacement(),false);
+ assert.equal(f.passed.confirmUnknownReplacement(),false);
 });
 
 test('native off adopted from QR, local opt-out persists against stale QR and restarts',async()=>{
