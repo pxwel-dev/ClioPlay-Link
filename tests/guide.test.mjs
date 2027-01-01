@@ -14,7 +14,7 @@ test('manual chapters have unique IDs, pinned source URLs and broad feature cove
  assert.equal(GUIDE_CHAPTERS[1].title,'Controls');
  for(const c of GUIDE_CHAPTERS){assert.doesNotMatch(c.body,/never closes|never does|without affecting|without closing/i,c.id);}
  assert.equal(new Set(GUIDE_CHAPTERS.map(c=>c.id)).size,GUIDE_CHAPTERS.length);
- assert.match(GUIDE_SOURCE,/6\.3\.0/);
+ assert.match(GUIDE_SOURCE,/6\.4\.0/);
  assert.ok(GUIDE_CHAPTERS.some(c=>c.id==='intelligence'&&c.title==='Intelligent Navigation 2.0'));
  assert.ok(!GUIDE_CHAPTERS.some(c=>c.id==='predictive'||/Driving Intelligence/i.test(c.title)));
  assert.ok(searchGuide('habitual weather').some(c=>c.id==='intelligence'));
@@ -65,7 +65,10 @@ test('Guide documents the dashboard controls and fixed Explore zoom',()=>{
  assert.doesNotMatch(body("controls"),/Swap top pills|BT CTRL/);
  assert.match(body("appearance"),/Left \/ Right.*Map colours.*below.*HUD Colours.*OK.*open the editor/);
  assert.match(body("controls"),/Now Playing/);
- assert.match(body("controls"),/Explore the soft keys zoom/);
+ assert.match(body("controls"),/In Explore, use the soft keys or knob to zoom/);
+ assert.match(body("navigate"),/Each joystick tap moves the crosshair by 0\.00001°/);
+ assert.match(body("controls"),/Driving dynamics/);
+ assert.match(body("places"),/preserves the original phone send times and trip dates/);
  assert.match(body("bluetooth"),/next missing QR/);
  assert.match(body("intelligence"),/hardware RTC/);
  assert.match(body("intelligence"),/once per road group/);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseDestination, sanitiseAvrcpName, buildPacket } from "../parser.js";
 import {
   RECENT_KEY, SAVED_KEY, RECENT_MAX, SAVED_MAX,
-  storageAvailable, loadPlaces, recordRecent, clearRecents, forgetRecentRouteDays,
+  storageAvailable, loadPlaces, loadRecents, mergeCarRecents, recordRecent, clearRecents, forgetRecentRouteDays,
   findSavedIndex, savePlace, removeSavedPlace
 } from "../places-store.js";
 
@@ -112,6 +112,74 @@ test("recent sends deduplicate, preserve stop/route action, cap at RECENT_MAX an
   assert.equal(recents.filter(p => Math.abs(p.lat - 50.05) < 0.001).length, 1);
   assert.deepEqual(clearRecents(store), []);
   assert.deepEqual(loadPlaces(store, RECENT_KEY, RECENT_MAX), []);
+});
+
+test("a QR scan preserves phone send time, action, name and routine days across reloads", () => {
+  const store = memoryStorage();
+  const sent = Date.UTC(2026, 11, 29, 8, 17);
+  const phone = {name: "Phone stop", lat: 52.12, lon: -1.3};
+  recordRecent(store, phone, sent, true);
+  const [stop] = recordRecent(store, {...phone, action: "S"}, sent + 1000);
+  const batch = [
+    {name: "Truncated", lat: phone.lat + 0.00003, lon: phone.lon},
+    {name: "Museum", lat: 52.2, lon: -1.2},
+    {name: "Park", lat: 52.3, lon: -1.3}
+  ];
+  const first = mergeCarRecents(store, batch);
+  assert.deepEqual(first[0], stop);
+  assert.deepEqual(first.map(row => row.at), [sent + 1000, 0, 0]);
+  assert.deepEqual(mergeCarRecents(store, batch), first);
+  assert.deepEqual(loadRecents(store), first);
+  // A shorter scan reorders undated entries without losing older places.
+  assert.deepEqual(mergeCarRecents(store, [batch[2], batch[2]]), [stop, first[2], first[1]]);
+  const next = recordRecent(store, batch[1], sent + 86400000);
+  assert.deepEqual(next.map(row => row.at), [sent + 86400000, sent + 1000, 0]);
+  assert.equal(next[0].name, "Museum");
+  assert.equal(forgetRecentRouteDays(store).length, 3);
+  clearRecents(store);
+  assert.deepEqual(loadRecents(store), []);
+});
+
+test("a full car list and a full phone history do not displace one another", () => {
+  const store = memoryStorage();
+  const place = i => ({name: "Point " + i, lat: 50 + i / 100, lon: -1});
+  for (let i = 0; i < RECENT_MAX; i++) recordRecent(store, place(i), 1000 + i);
+  const sends = loadRecents(store);
+  const car = Array.from({length: 10}, (_, i) => place(20 + i));
+  const rows = mergeCarRecents(store, car);
+  assert.deepEqual(rows.slice(0, RECENT_MAX), sends);
+  assert.deepEqual(rows.slice(RECENT_MAX).map(row => row.name), car.map(row => row.name));
+  recordRecent(store, place(11), 2000);
+  assert.equal(loadRecents(store).length, RECENT_MAX + 10);
+  assert.equal(forgetRecentRouteDays(store).length, RECENT_MAX + 10);
+  assert.equal(mergeCarRecents(store, [place(40)]).length, RECENT_MAX + 10);
+});
+
+test("repair only legacy batches tied to a saved scan, once, before another scan replaces the evidence", () => {
+  const store = memoryStorage();
+  const scan = Date.UTC(2026, 11, 31, 22, 41);
+  const older = scan - 86400000;
+  const row = (i, at, extra = {}) => ({name: "Place " + i, lat: 51 + i / 100, lon: -1, at, action: "N", ...extra});
+  const rows = [
+    row(0, scan + 59000), row(1, scan + 12, {routeDays:[20001]}), row(2, scan + 9),
+    row(3, scan + 5, {action:"S"}), row(4, older + 2), row(5, older + 2),
+    row(6, older - 12345), row(7, older - 12345), row(8, older - 86400000)
+  ];
+  store.setItem(RECENT_KEY, JSON.stringify(rows));
+  const car = {insightsSyncAt:scan, tripLog:[{syncedAt:older}, {syncedAt:older - 86400000}]};
+  assert.deepEqual(loadRecents(store, {}).map(r => r.at), rows.map(r => r.at));
+  const repaired = loadRecents(store, car);
+  assert.deepEqual(repaired.map(r => r.at), [scan + 59000, scan + 5, older - 12345,
+    older - 12345, older - 86400000, 0, 0, 0, 0]);
+  assert.deepEqual(repaired.slice(-4).map(r => r.name), ["Place 1", "Place 2", "Place 4", "Place 5"]);
+  assert.deepEqual(repaired.at(-4).routeDays, [20001]);
+  assert.deepEqual(loadRecents(store), repaired);
+  assert.deepEqual(loadRecents(store, car), repaired);
+  const refreshed = mergeCarRecents(store, [rows[1], rows[2]]);
+  assert.deepEqual(refreshed, repaired);
+  recordRecent(store, rows[1], scan + 1);
+  recordRecent(store, rows[2], scan + 2);
+  assert.deepEqual(loadRecents(store, car).slice(0, 2).map(r => r.at), [scan + 2, scan + 1]);
 });
 
 test("routine evidence tracks opted-in route days without changing recent destinations", () => {

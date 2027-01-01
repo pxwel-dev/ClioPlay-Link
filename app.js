@@ -16,7 +16,7 @@ import {
   parseConnectQrUrl, isPointInMapBbox, computePendingSyncDelta
 } from "./qr-sync.js";
 import {
-  RECENT_KEY, SAVED_KEY, RECENT_MAX, SAVED_MAX, samePlace,
+  SAVED_KEY, SAVED_MAX, samePlace, loadRecents, mergeCarRecents,
   storageAvailable, loadPlaces, recordRecent, clearRecents, forgetRecentRouteDays,
   findSavedIndex, savePlace, setSavedPlaceRole, renameSavedPlace, removeSavedPlace, replaceSavedPlaces,
   loadPresets, savePreset, removePreset,
@@ -101,16 +101,17 @@ const DASH_WIDGET_CONTROLS = [
   ["prefWidgetPhone", DASH_WIDGET_BITS.phone, true]
 ];
 
+const initialCar = loadCarState(canStore ? localStorage : null);
 const state = {
   activeTab: "navigate",
   placesSubtab: "saved",
   settingsScope: "car",
   savedPlaces: canStore ? loadPlaces(localStorage, SAVED_KEY, SAVED_MAX) : [],
-  recentPlaces: canStore ? loadPlaces(localStorage, RECENT_KEY, RECENT_MAX) : [],
+  recentPlaces: canStore ? loadRecents(localStorage, initialCar) : [],
   presets: canStore ? loadPresets(localStorage) : [],
   tripStops: canStore ? loadTrip(localStorage) : [],
   parkedSpot: canStore ? loadParkedSpot(localStorage) : null,
-  car: canStore ? loadCarState(localStorage) : loadCarState(null),
+  car: initialCar,
   sendAction: "N",
   legacySeconds: Number(stored("clp-send-seconds", "4")) || 4,
   forceLegacy: stored("clp-force-legacy", "0") === "1",
@@ -1240,7 +1241,7 @@ function renderPlaces() {
   for (const r of state.recentPlaces) {
     const dup = unifiedRecents.find(item =>
       item.hasCoords && samePlace(item, r) &&
-      (!item.sortMs || !r.at || Math.abs(item.sortMs - r.at) <= 900000)
+      (!r.at || (item.sortMs && Math.abs(item.sortMs - r.at) <= 900000))
     );
     if (dup) {
       if (!dup.name && r.name) dup.name = r.name;
@@ -1946,9 +1947,7 @@ async function applySyncBundle(bundle) {
   }
   // Merge recents
   if (canStore && bundle.recents.length) {
-    for (const r of bundle.recents.slice().reverse()) {
-      state.recentPlaces = recordRecent(localStorage, r);
-    }
+    state.recentPlaces = mergeCarRecents(localStorage, bundle.recents);
   }
   // Load car's Active Trip onto the live itinerary rail!
   if (bundle.activeTrip?.stops?.length && !pendingRoute()) {

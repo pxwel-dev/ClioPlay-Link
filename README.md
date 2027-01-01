@@ -20,7 +20,7 @@ The Carminat calculates the route using the maps on its SD card. Link checks cov
 
 Build a trip with several stops. Choose **Set as destination** on a stop to move it to the end, keeping the other stops in order. Reorder them before sending, or save the trip as a preset to use again. For a scenic drive, open **Places → Presets** and import a GPX or KML file. Link uses up to 22 intermediate waypoints between the start and finish to keep the drive close to the original route. The Carminat passes these waypoints without an arrival prompt.
 
-**Places** also brings saved locations, recent activity and presets together. **Places → Recent** merges your recent routes, synced car drives and trip receipts into a single chronological list. Pin Home and Work for quick access from Navigate, or use **Park here** to save the spot and **Walk back** to find the car later.
+**Places** also brings saved locations, recent activity and presets together. **Places → Recent** shows phone sends, synced drives and trip receipts in chronological order, newest first. Recent destinations from the car have no visit time, so Link lists them below dated activity with just their coordinates. Scanning again preserves the original phone send times and trip dates. Pin Home and Work for quick access from Navigate, or use **Park here** to save the spot and **Walk back** to find the car later.
 
 ## Sync with the car
 
@@ -36,8 +36,9 @@ a missed request. It checks the complete sequence before saving.
 
 ## Dashboard and driving controls
 
-On v6, **Settings → Car → Dashboard** sets the map side and width, arrival time or time left, glass, motion and Now Playing. Choose the widgets to show. On ClioPlay 6.1, open **Settings → Dashboard → Widgets** on the car and press **Soft Left / Soft Right** to move a row up or down. The order stays on the car. **Personalisation** previews Dashboard, Full map and Trips in either light or dark colours. Under **Navigation**, adjust signs, lane guidance, sign duration and advance warning.
+On v6, **Settings → Car → Dashboard** sets the map side and width, arrival time or time left, glass, motion and Now Playing. Choose the widgets to show. On ClioPlay 6.1 or later, open **Settings → Dashboard → Widgets** on the car and press **Soft Left / Soft Right** to move a row up or down. The order stays on the car. **Personalisation** previews Dashboard, Full map and Trips in either light or dark colours. Under **Navigation**, adjust signs, lane guidance, sign duration and advance warning.
 
+- **Driving dynamics** appears after Trip computer by default in v6.4.0. It estimates acceleration and braking from GPS speed changes over about one second. Move or hide this widget on the Carminat under **Settings → Dashboard → Widgets → Dynamics**. Link preserves that choice.
 - **BACK** switches between Split and Full Map; **double BACK** opens **Dashboard Only** with full-height driving instruments and the adaptive speedometer. A soft key or Up / Down returns from Full Map to the same widget.
 - Use the soft keys for widgets, Nearby categories and the two Phone tabs. Up / Down scrolls the current list.
 - **Left / Right** change tracks even in Full Map or if Now Playing uses **Status**. **OK** follows the active prompt, selects an item or toggles playback.
@@ -141,9 +142,9 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ![Start an update in Link and confirm installation on the Carminat](./demo/bluetooth-update.gif)
 
-*The recording simulates a v5.3.4 to v6.3.0 transfer using a test-signed package and accelerated timing. Check Link for available releases.*
+*The recording simulates a v5.3.4 to v6.4.0 transfer using a signed changes-only package and accelerated timing. Check Link for available releases.*
 
-Standard installations from **v5.0.2 through v6.2.1** can update directly to **v6.3.0**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
+Standard installations from **v5.0.2 through v6.3.0** can update directly to **v6.4.0**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

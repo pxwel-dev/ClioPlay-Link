@@ -8,6 +8,7 @@ export const SAVED_KEY = "clp-saved-places";
 const PRESETS_KEY = "clp-trip-presets";
 export const CAR_STATE_KEY = "clp-car-state";
 export const RECENT_MAX = 10;
+const CAR_RECENT_MAX = 10; // QR section 0x03, separate from dated phone sends
 export const SAVED_MAX = 25; // Matches ClioPlay clio040.c FAVE_MAX
 const PRESETS_MAX = 12;
 const SAME_PLACE_DEG = 0.00008;
@@ -56,6 +57,7 @@ export function loadPlaces(storage, key, limit) {
     for (const item of parsed) {
       const clean = normaliseEntry(item);
       if (!clean || out.some(existing => samePlace(existing, clean))) continue;
+      if (key === RECENT_KEY && item.phoneSend === true) clean.phoneSend = true;
       if (key === RECENT_KEY && Array.isArray(item.routeDays)) {
         const days = item.routeDays.slice(0, 3).filter(day => Number.isSafeInteger(day) && day >= 0);
         if (days.length) clean.routeDays = days;
@@ -74,23 +76,79 @@ function writePlaces(storage, key, list) {
   try { storage.setItem(key, JSON.stringify(list)); } catch { }
 }
 
+// Older Link builds recorded each QR destination as a phone send in a tight
+// loop just after saving the scan. Only remove a date when both that batch
+// and an independent sync timestamp are present. A shared minute is ambiguous.
+export function loadRecents(storage, car) {
+  const rows = loadPlaces(storage, RECENT_KEY, RECENT_MAX + CAR_RECENT_MAX);
+  if (!car || rows.length < 2) return rows;
+  const scans = [car.insightsSyncAt];
+  if (Array.isArray(car.tripLog)) {
+    for (const receipt of car.tripLog) scans.push(receipt?.syncedAt);
+  }
+  const affected = new Set();
+  for (const scan of scans) {
+    if (!Number.isSafeInteger(scan) || scan <= 0) continue;
+    const batch = rows.filter(row => !row.phoneSend && row.action === "N" &&
+      row.at >= scan && row.at - scan < 1000);
+    for (const row of batch) {
+      if (batch.some(other => other !== row && Math.abs(other.at - row.at) <= 250)) {
+        affected.add(row);
+      }
+    }
+  }
+  if (affected.size) {
+    for (const row of affected) row.at = 0;
+    rows.sort((a, b) => b.at - a.at);
+    writePlaces(storage, RECENT_KEY, rows);
+  }
+  return rows;
+}
+
+// Car recents contain only a name and coordinates. Keep their order after
+// genuine sends and do not evict those sends when the car supplies a full list.
+export function mergeCarRecents(storage, places) {
+  const current = loadRecents(storage);
+  const dated = current.filter(row => row.at);
+  const undated = [];
+  for (const place of places) {
+    if (undated.length >= CAR_RECENT_MAX) break;
+    const row = normaliseEntry({ name: place?.name, lat: place?.lat, lon: place?.lon });
+    if (!row || dated.some(item => samePlace(item, row)) || undated.some(item => samePlace(item, row))) continue;
+    const previous = current.find(item => samePlace(item, row));
+    if (previous?.routeDays) row.routeDays = previous.routeDays;
+    undated.push(row);
+  }
+  // The car can truncate this section to fit the QR byte budget.
+  for (const row of current) {
+    if (undated.length >= CAR_RECENT_MAX) break;
+    if (!row.at && !undated.some(item => samePlace(item, row))) undated.push(row);
+  }
+  const next = [...dated, ...undated];
+  writePlaces(storage, RECENT_KEY, next);
+  return next;
+}
+
 export function recordRecent(storage, place, now = Date.now(), countRoutine = false) {
   const clean = normaliseEntry({ ...place, at: now });
-  if (!clean) return loadPlaces(storage, RECENT_KEY, RECENT_MAX);
+  if (!clean) return loadRecents(storage);
   delete clean.role;
-  const current = loadPlaces(storage, RECENT_KEY, RECENT_MAX);
+  clean.phoneSend = true;
+  const current = loadRecents(storage);
   const previous = current.find(item => samePlace(item, clean));
   const today = Math.floor(now / DAY_MS);
   const days = previous?.routeDays?.filter(day => day <= today && day > today - 30) ?? [];
   if (countRoutine && clean.action === "N") days.push(today);
   if (days.length) clean.routeDays = [...new Set(days)].sort((a,b) => b-a).slice(0, 3);
-  const next = [clean, ...current.filter(item => item !== previous)].slice(0, RECENT_MAX);
+  const rest = current.filter(item => item !== previous);
+  const next = [clean, ...rest.filter(item => item.at).slice(0, RECENT_MAX - 1),
+    ...rest.filter(item => !item.at)];
   writePlaces(storage, RECENT_KEY, next);
   return next;
 }
 
 export function forgetRecentRouteDays(storage) {
-  const rows = loadPlaces(storage, RECENT_KEY, RECENT_MAX);
+  const rows = loadRecents(storage);
   for (const row of rows) delete row.routeDays;
   writePlaces(storage, RECENT_KEY, rows);
   return rows;

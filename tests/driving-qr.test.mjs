@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeSyncBundle } from '../qr-sync.js';
+import { buildDriveHistory, upsertTripReceipt } from '../drive-insights.js';
+import { loadCarState, loadRecents, mergeCarRecents, saveCarState, clearRecents } from '../places-store.js';
 import { crc16CcittBytes, packCarPrefs, DEFAULT_CAR_PREFS } from '../protocol.js';
 const EPOCH=Date.UTC(2000,0,1);
 const raw=Date.UTC(2007,3,25,16,30);
@@ -31,6 +33,35 @@ function packet(...tlvs){
  let p=29;for(const t of tlvs){b.set(t,p);p+=t.length;}
  new DataView(b.buffer).setUint16(p,crc16CcittBytes(b.subarray(0,p)),true);return b;
 }
+test('rescanning a summary keeps separate trip dates and never assigns a visit time to QR destinations', () => {
+  const data = new Map();
+  const storage = {getItem: k => data.get(k), setItem: (k,v) => data.set(k,v), removeItem: k => data.delete(k)};
+  const body = new Uint8Array(14);
+  body[0] = 1;
+  const view = new DataView(body.buffer);
+  view.setInt32(1, 5420000, true);
+  view.setInt32(5, -123000, true);
+  body[9] = 4;
+  body.set(new TextEncoder().encode('Park'), 10);
+  const later = receipt(43);
+  new DataView(later.buffer).setUint32(3 + 17, epoch + 750 + 86400, true);
+  for (const r of [receipt(42), later, later]) {
+    const d = decodeSyncBundle(packet(metadata(), insights(), r, tlv(3, body)));
+    const car = loadCarState(storage);
+    car.insights = d.insights;
+    car.tripLog = upsertTripReceipt(car.tripLog, d.lastTrip);
+    saveCarState(storage, car);
+    mergeCarRecents(storage, d.recents);
+  }
+  const recents = loadRecents(storage, loadCarState(storage));
+  assert.deepEqual(recents.map(p => [p.name, p.at]), [['Park', 0]]);
+  const times = () => buildDriveHistory(loadCarState(storage)).drives.map(d => d.whenMs);
+  const expected = [raw + 750000 + 86400000, raw + 750000];
+  assert.deepEqual(times(), expected);
+  clearRecents(storage);
+  assert.deepEqual(times(), expected);
+});
+
 test('new CS1 metadata and committed receipt serial remain raw',()=>{
  const d=decodeSyncBundle(packet(metadata(),insights(),receipt(42)));
  assert.ok(d);assert.equal(d.dateOffsetDays,7168);assert.equal(d.insights.journeyCount,1);

@@ -1,5 +1,13 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.4.0
+
+- Offer the signed ClioPlay v6.4.0 update with Driving dynamics, finer Explore controls and consistent trip predictions. A full package and 24 changes-only packages cover standard versions from v5.0.2 through v6.3.0.
+- Refresh the release notice, offline guide and recordings.
+
+- **Places → Recent** keeps phone send times and trip dates when you scan Trip Summary or Sync from Car. Undated destinations appear below dated activity. Link keeps up to ten phone sends and ten car destinations.
+- On startup, Link removes old scan times from groups of destinations recorded together immediately after a known sync. It preserves ambiguous dates. The car does not supply original visit times for these destinations.
+
 ## ClioPlay Link v6.3.0
 
 - Clarify **Learned driving pace** in Driving Insights across all 18 languages (`actual / nominal` ratio vs raw speed), clearly displaying per-road-class ETA multipliers, `2×` cap status and confidence progress.
