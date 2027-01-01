@@ -38,7 +38,7 @@ a missed request. It checks the complete sequence before saving.
 
 On v6, **Settings → Car → Dashboard** sets the map side and width, arrival time or time left, glass, motion and Now Playing. Choose the widgets to show. On ClioPlay 6.1 or later, open **Settings → Dashboard → Widgets** on the car and press **Soft Left / Soft Right** to move a row up or down. The order stays on the car. **Personalisation** previews Dashboard, Full map and Trips in either light or dark colours. Under **Navigation**, adjust signs, lane guidance, sign duration and advance warning.
 
-- **Driving dynamics** appears after Trip computer by default in v6.4.0. It estimates acceleration and braking from GPS speed changes over about one second. Move or hide this widget on the Carminat under **Settings → Dashboard → Widgets → Dynamics**. Link preserves that choice.
+- **Driving dynamics** appears after Trip computer by default from v6.4.0 onwards. It estimates acceleration and braking from GPS speed changes over about one second. Move or hide this widget on the Carminat under **Settings → Dashboard → Widgets → Dynamics**. Link preserves that choice.
 - **BACK** switches between Split and Full Map; **double BACK** opens **Dashboard Only** with full-height driving instruments and the adaptive speedometer. A soft key or Up / Down returns from Full Map to the same widget.
 - Use the soft keys for widgets, Nearby categories and the two Phone tabs. Up / Down scrolls the current list.
 - **Left / Right** change tracks even in Full Map or if Now Playing uses **Status**. **OK** follows the active prompt, selects an item or toggles playback.
@@ -142,9 +142,9 @@ Created and maintained by Pawel. [GitHub profile](https://github.com/pxwel-dev)
 
 ![Start an update in Link and confirm installation on the Carminat](./demo/bluetooth-update.gif)
 
-*The recording simulates a v5.3.4 to v6.4.0 transfer using a signed changes-only package and accelerated timing. Check Link for available releases.*
+*The recording simulates a v5.3.4 to v6.4.1 transfer using a signed changes-only package and accelerated timing. Check Link for available releases.*
 
-Standard installations from **v5.0.2 through v6.3.0** can update directly to **v6.4.0**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
+Standard installations from **v5.0.2 through v6.4.0** can update directly to **v6.4.1**. Use the [desktop SD updater](https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md) for earlier cards or no-antialiasing builds. The v5.0.0 and v5.0.1 launchers cannot stage the required short SD filenames.
 
 After a full Sync from Car, compatible head units can receive a signed
 runtime update through the Car tab. Park with the ignition on, wait for

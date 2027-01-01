@@ -1,5 +1,10 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.4.1
+
+- Offer the signed ClioPlay v6.4.1 update to fix flicker in Driving dynamics and Suggested trip. One full package and 25 changes-only packages cover standard versions from v5.0.2 through v6.4.0.
+- Refresh the release notice, offline guide and update walkthrough.
+
 ## ClioPlay Link v6.4.0
 
 - Offer the signed ClioPlay v6.4.0 update with Driving dynamics, finer Explore controls and consistent trip predictions. A full package and 24 changes-only packages cover standard versions from v5.0.2 through v6.3.0.
