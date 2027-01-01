@@ -300,6 +300,23 @@ export function defaultCarState() {
   };
 }
 
+// Enforce the same history and weather choices on restored snapshots as
+// on a new QR sync. Ordinary receipts remain independent of learning.
+function redactProfile(car, weatherEnabled) {
+  let changed = false;
+  if (car.learnHistory === false) {
+    if (car.insights?.dynamics) { delete car.insights.dynamics; changed = true; }
+    if (Array.isArray(car.tripLog)) for (const trip of car.tripLog) {
+      if (trip?.dynamics) { delete trip.dynamics; changed = true; }
+    }
+  } else if (!weatherEnabled && Array.isArray(car.insights?.dynamics?.groups) &&
+             car.insights.dynamics.groups.length > 9) {
+    car.insights.dynamics.groups.splice(9);
+    changed = true;
+  }
+  return changed;
+}
+
 export function loadCarState(storage) {
   const base = defaultCarState();
   if (!storage) return base;
@@ -310,7 +327,8 @@ export function loadCarState(storage) {
     if (!parsed || typeof parsed !== "object") return base;
     const intelligenceBytes = intelligenceSnapshot(parsed.intelligenceBytes, parsed.learnHistory !== false, storage.getItem("clp-adaptive-weather-optin") !== "0");
     const coldByClass = parsed.learnHistory !== false && Array.isArray(parsed.coldByClass) && parsed.coldByClass.length === 8 ? parsed.coldByClass : null;
-    if (JSON.stringify(parsed.intelligenceBytes ?? null) !== JSON.stringify(intelligenceBytes)) {
+    if (redactProfile(parsed, storage.getItem("clp-adaptive-weather-optin") !== "0") ||
+        JSON.stringify(parsed.intelligenceBytes ?? null) !== JSON.stringify(intelligenceBytes)) {
       try { storage.setItem(CAR_STATE_KEY, JSON.stringify({...parsed,intelligenceBytes,coldByClass})); } catch {}
     }
     return {
@@ -339,6 +357,7 @@ export function saveCarState(storage, state) {
   try {
     const intelligenceBytes=intelligenceSnapshot(state.intelligenceBytes,state.learnHistory,storage.getItem("clp-adaptive-weather-optin")!=="0");
     const coldByClass = state.learnHistory !== false && Array.isArray(state.coldByClass) && state.coldByClass.length === 8 ? state.coldByClass : null;
+    redactProfile(state, storage.getItem("clp-adaptive-weather-optin") !== "0");
     storage.setItem(CAR_STATE_KEY, JSON.stringify({...state,intelligenceBytes,coldByClass}));
   } catch { }
   return state;

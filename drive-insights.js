@@ -56,6 +56,7 @@ function receiptRow(r) {
   return { name: r.name || "", lat: r.hasCoords ? r.endLat : null,
     lon: r.hasCoords ? r.endLon : null, hasCoords: Boolean(r.hasCoords) && coord(r.endLat, r.endLon),
     whenMs: timed(r.endMs) ? r.endMs : null, distM: r.distM || 0, durS: r.durS || 0,
+    ...(r.dynamics ? {receipt:r} : {}),
     avgMph10: r.avgMph10 || 0, maxMph10: r.maxMph10 || 0, journeySerial: serial(r) };
 }
 function newestFirst(rows) {
@@ -87,6 +88,7 @@ export function buildDriveLists(tripLog = [], recentDrives = []) {
     return { name: d.name || r?.name || "", lat: d.lat, lon: d.lon,
       hasCoords: coord(d.lat, d.lon), whenMs: rawEnd(d) ?? (timed(d.departMs) ? d.departMs : null),
       distM: d.distM || 0, durS: d.durS || 0, avgMph10: avg,
+      ...(r?.dynamics ? {receipt:r} : {}),
       maxMph10: r?.maxMph10 || 0, journeySerial: serial(d) };
   });
   return { recent: newestFirst(recent), receipts: newestFirst(receipts.filter((_, i) => !used.has(i)).map(receiptRow)) };
@@ -131,5 +133,7 @@ export function upsertTripReceipt(log, receipt, now = Date.now()) {
   if (i < 0) return [r, ...prev].slice(0, 30);
   const old = prev[i];
   const chosen = serial(old) && !serial(r) ? { ...old, syncedAt: now } : r;
+  if (!chosen.dynamics && old.dynamics && serial(old) && serial(old) === serial(chosen))
+    chosen.dynamics = old.dynamics;
   return [chosen, ...prev.slice(0, i), ...prev.slice(i + 1)].slice(0, 30);
 }

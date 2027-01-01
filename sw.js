@@ -1,4 +1,4 @@
-const CACHE = "clioplay-link-6.4.1";
+const CACHE = "clioplay-link-6.5.0";
 const OWNED_PREFIXES = ["clioplay-link-"];
 const LOCALES = [
   "en", "fr", "es", "de", "it", "pt", "nl", "pl", "tr",
@@ -13,7 +13,7 @@ const ASSETS = [
   "./spatial-weather.js", "./batched-weather.js", "./weather-session.js", "./weather-controls.js", "./habitual-weather.js",
   "./", "./index.html", "./styles.css", "./app.js", "./parser.js", "./short-links.js",
   "./protocol.js", "./qr-sync.js", "./qr-decode.js", "./qr-scanner.js", "./transport.js", "./diagnostics.js",
-  "./mini-map.js", "./trip-rail.js", "./insights.js", "./drive-insights.js", "./i18n.js",
+  "./mini-map.js", "./trip-rail.js", "./insights.js", "./drive-insights.js", "./driving-dynamics.js", "./i18n.js",
   "./gpx-import.js", "./weather.js", "./pace.js", "./intelligence.js", "./guide.js", "./guide-content.js",
   "./places-store.js", "./trip-store.js", "./release-notice.js", "./release.json", "./appearance.js", "./appearance-editor.js",
   "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",

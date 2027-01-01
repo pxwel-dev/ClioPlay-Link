@@ -1,14 +1,16 @@
 {
-  "version": "6.4.1",
-  "title": "ClioPlay 6.4.1 \u00b7 Dashboard flicker fixes",
+  "version": "6.5.0",
+  "title": "ClioPlay 6.5.0 \u00b7 Driving Intelligence & Speedometer Upgrade",
   "features": [
-    "Driving dynamics keeps the graph connected as the oldest reading scrolls off the left edge, even when the scale changes.",
-    "Suggested trip stays visible while you review a destination. Your previous widget returns when you dismiss the suggestion or the timer runs out.",
-    "Standard installations from v5.0.2 through v6.4.0 can update over Bluetooth. Use Sync from Car first. Earlier and no-antialiasing builds need the desktop updater."
+    "Driving Intelligence learns acceleration, braking, stops, steady cruising and sustained cornering from completed journeys, paired with a redesigned Driving dynamics view and trip comparisons in ClioPlay Link.",
+    "On the dashboard, Driving dynamics expands to a full-width 30-second graph with colour-tinted live readout, auto-scaled corner g labels and 10-second time divisions.",
+    "The Adaptive Speedometer adds clean 5/10-unit graduations, dimmed unreached ticks, red overspeed labels, an amber upcoming lower-limit target band, a live average-speed camera diamond pin and a 2-second predictive speed-trend arrow.",
+    "Smoothest route preference and validated ETA+ recurring delays. Standard installations from v5.0.2 through v6.4.1 can update over Bluetooth (Sync from Car first)."
   ],
-  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v6.4.1",
+  "releaseUrl": "https://github.com/pxwel-dev/ClioPlay/releases/tag/v6.5.0",
   "updateUrl": "https://github.com/pxwel-dev/ClioPlay/blob/main/src/docs/updating.md",
   "bluetoothFrom": [
+    "6.4.1",
     "6.4.0",
     "6.3.0",
     "6.2.1",
@@ -37,132 +39,137 @@
   ],
   "bluetooth": {
     "0": {
-      "size": 1193754,
-      "sha256": "530fb066fba910347b4c5018644519933aaa982c382bcdafa21c6af3b1b9b642",
+      "size": 1205555,
+      "sha256": "33799544e65e4e158c08ede029caa2cdd032bcf99c86b08cdc9d3aea63b21a29",
       "deltas": {
+        "6.4.1": {
+          "size": 271573,
+          "sha256": "7c202c21474ca695168c062982d7858f51fefeeb179818db376db539845d0d45",
+          "baseHash": "90a7889626b7b82e1b9325dae21b4ad9984c1199bfc746379b32d26a263c0079"
+        },
         "6.4.0": {
-          "size": 157511,
-          "sha256": "2b9a5fbaf6fdfccddff4715525166dcf0fa6423c31487072d879a646cbe8d8c1",
+          "size": 278738,
+          "sha256": "f3c18a4543ba72a07cc8e3c5802f35b5fab10ea7695600343376f811dac40b9e",
           "baseHash": "cee8c2b94413b97af19d92d65d2a41c9f9a796ab85f480ea932cd2b4653e0b4b"
         },
         "6.3.0": {
-          "size": 211938,
-          "sha256": "d95cf934e56e9c6d8b3b15bb763a316839805957a61d4d2960fc4494c436c242",
+          "size": 299623,
+          "sha256": "9a39d9d9ee33944f0e9c0b50d8b6366981bc29dc07ed7bfa915279723cde27db",
           "baseHash": "ff68e0b2d46bb58aefe27bfa0337d98c15b2ee41b84986f4f01e9ee683d2a214"
         },
         "6.2.1": {
-          "size": 344773,
-          "sha256": "7e8f9a3970ccd36c5bf05e2f87c96adc2be061dc63ad4e37d80db55c385a608c",
+          "size": 408766,
+          "sha256": "a59affa1506dae7c9e2cb26fe0e77e26650939a075015e2a4ec0f7b4f16f6867",
           "baseHash": "9722071e509cc82cad1cfc03676b66951093981920f94b29d69e32ee8710aa86"
         },
         "6.2.0": {
-          "size": 388122,
-          "sha256": "94d7da29fb70f4ef0c2957ebdcc5d25296503c528f385caa95fe10088109e654",
+          "size": 443182,
+          "sha256": "5adc4e3e1551bc45cb36697ef2ee334f3a0a3dc0e5fbbe8246ba618b05c5a3a9",
           "baseHash": "bb704c4762fb8213e6105c374f9fcc1f3cc3c822f7db0f8b74b8b1334792b0df"
         },
         "6.1.0": {
-          "size": 454042,
-          "sha256": "28ff2a02eb90a227cba7cf3d64a7cd4b05b7a01759d81128121df2d3c2ddeeae",
+          "size": 502928,
+          "sha256": "e6baf18c20eb9713a78d3ae30844c954ad68a502bed0472dbab83775728aaeca",
           "baseHash": "e7776e5c5d51f9e1880a59107ecb804a10a6da9666cd6528aaf111d2777a8435"
         },
         "6.0.4": {
-          "size": 485311,
-          "sha256": "1dc8fc6be6bd0593d373546107ea88c45b254638fe3fd318fa7d012471914f62",
+          "size": 540615,
+          "sha256": "c1bfefe1209052c86ffadb03ff9c86bc5dc04f00e6f0964d143e6fd03863cde5",
           "baseHash": "f6e640acc66ba3c924ec6e6e1409d23091afbba327e7e11429b1dc4ac3041934"
         },
         "6.0.3": {
-          "size": 485825,
-          "sha256": "4870d8505f5e767486a0cfa64c24eec908bfb4c55ed7f327294b4af6d994aa12",
+          "size": 542444,
+          "sha256": "441df4e44852f64e7fc3797052452b76db0cf3d86f44d831f2d5e9699a9be2bd",
           "baseHash": "2f6c7d88d4ce8cf57cf29c299531180e5af27443b1e38462b48d91a6ec8b5e55"
         },
         "6.0.2": {
-          "size": 501301,
-          "sha256": "e4848b5e0f8f4fe866f7f11a03ba764e9630fb2e13d17e707fcb885fa78846db",
+          "size": 559009,
+          "sha256": "4b08246d073daa95bdef9a77d53be65566c5627e3121e37a8589d94e6349bbf7",
           "baseHash": "fd1ccc20e4c3f24f00508158263b1d6251cb231754177511aa0e9309f0642dc9"
         },
         "6.0.1": {
-          "size": 500228,
-          "sha256": "14cea930137d38b8df0900d274e8c9924259a108c480b8da7e729f2bffc35431",
+          "size": 558943,
+          "sha256": "f2b632a09f9503c2af951a14faa349e4d7c7f3693b2ebf724d683c620c5b72cd",
           "baseHash": "a8d92820eaf3d483f9bdec928a9798134918e7faf9a5134ee345377e02b739d5"
         },
         "6.0.0": {
-          "size": 510226,
-          "sha256": "29d483569cff80c270c79a3e6cda919f9b25c46184f713c1a478c4c4e3e6c4a9",
+          "size": 558069,
+          "sha256": "d6661802987721b5922ce69d6b0651cf688b5e5a0f065d622325dcef36acae2d",
           "baseHash": "0601b52e70eb1f6b99884c9e81d778c853e211d6b9062bc8cf8ddfe40b6e7560"
         },
         "5.3.4": {
-          "size": 859171,
-          "sha256": "0b43a91c1d6cd6711707f119337e7b045779a0d96ce7f97f4e9567713cfcda26",
+          "size": 882389,
+          "sha256": "0f64e0cdd6c6b775d4e0ffa77d2257c1c6cef48f4f2ad26b7b16380146e83f79",
           "baseHash": "677216703f39df84091d9d2c6ca1fababd21b2d409dd016d2fc5d20c0ebb8717"
         },
         "5.3.3": {
-          "size": 692097,
-          "sha256": "65e9046be4510bb132a2d4484976c2ab2f7db9311cc343f87ada6edf165c621f",
+          "size": 721599,
+          "sha256": "e9332c0566f9d1e37f04db27e0ced57a5fd01c400627ac6d5ea6dd47adbe65ce",
           "baseHash": "a49d9a918d8babe602ed6865c15978578b640ebd9a935cc60c555a0592bf428f"
         },
         "5.3.2": {
-          "size": 697732,
-          "sha256": "0c3c6703e9da334dcc676c8501ac43862849451868e87f531648cc51b70a51bb",
+          "size": 728861,
+          "sha256": "39b2af67f850bae838af7b72e1c0557c7e16120239ad1e97b64a08f90f76f4c3",
           "baseHash": "6f31687926b4e127a113560411de5683719a61ec503a74eb8b564f3e4c526d5f"
         },
         "5.3.1": {
-          "size": 701405,
-          "sha256": "84d5d106d8f48033b63e33eb538bbabf4845e93568331261c47e9ece5c85efb1",
+          "size": 732895,
+          "sha256": "8d4449255e0fe951317159bacf1cddc74b942d33a1d61bb86d5f567db2d917ac",
           "baseHash": "c10f83d3bfb0a27bcd15533d5618e4417326a52518ef566ba47a6f5458ffec1e"
         },
         "5.3.0": {
-          "size": 703312,
-          "sha256": "7ca9d535c8ae14599a11837014808ce47f3df5948b88e6aa3b65178f119767e4",
+          "size": 733186,
+          "sha256": "877dceb51e8ec8cf5476b5e233cdb9ad43998d9516661106f7417dcb0e218c33",
           "baseHash": "cf46284294d5fda75660ae655c1d246a96028e87bd112a0313b3e4751d464044"
         },
         "5.2.2": {
-          "size": 716238,
-          "sha256": "2cc81d4f79b595080e4c846855001a0cac1359f12a57eba25aa1485cb5ea7f99",
+          "size": 747006,
+          "sha256": "8cf88312a4b8b0369ad2d4c5ee13a8d8945d53a087e710317a6c19773aa56e3d",
           "baseHash": "073a6202113564a91522028fe64adbbfb14166e1559c1e89a2dc0d377e6c543c"
         },
         "5.2.1": {
-          "size": 723265,
-          "sha256": "08c9432d642c31c4b3e289a1d077f06c5a3a68f6d994a6778d2f52ecce80a47a",
+          "size": 753147,
+          "sha256": "3adf283d2181d63bbf4b6dbeb0e20c68a0a915a095bae149c7d9934f97655f5e",
           "baseHash": "9b7448c5c9ded96bd38e3a74863a427963bd61ca7de1a5f1bdb78a597d1f3184"
         },
         "5.2.0": {
-          "size": 723995,
-          "sha256": "bedaf69d2ec314da4e3bcf891083f225d218880765757239e5e416aafe8a1f46",
+          "size": 754018,
+          "sha256": "a9ad0dbe8de99bcbc9e85c93e6fbf8eefe19cad9c532c6de5d4d73d2f62b936b",
           "baseHash": "9e947e9f2aa906696d57155ce2da226efff81ee599000b9cd9961ceffcd1e33c"
         },
         "5.1.4": {
-          "size": 762337,
-          "sha256": "db26352f3b87b187a66214cccfd83d8e5ae8eac0755a073f09baf6586ed12753",
+          "size": 793622,
+          "sha256": "e41fd891de1fd9b53649c3c15cd35cdd1b0d74cd884d6522cb6584e0c79e840f",
           "baseHash": "74b3eb8e3eda64d1707b9b9b8810164bbb1dc55ca372793c6b51d739b5f02840"
         },
         "5.1.3": {
-          "size": 762644,
-          "sha256": "128ed6f289304cb500f89624f82c7467a24f12a3064e3535f103fa155569bcad",
+          "size": 794132,
+          "sha256": "304ff10711f0b3beffc2b741ad26e282616778c97ee1916304c5ad12c30e44bb",
           "baseHash": "d5bfe1e80f4c64a10b2a268b576b22845365dd074a5b3da9789a4b0f2ae7b0c0"
         },
         "5.1.2": {
-          "size": 763099,
-          "sha256": "36cfdf32223f1672a22d5732877df910731b43b5379b440358e024a8fb16397b",
+          "size": 793814,
+          "sha256": "d6849ab4c7f8a96f7ded0c5f1ca13547602bc3c811fcc7d01ee0ce9f9989b0f2",
           "baseHash": "7d57f6a209054642fca0b671d46063175fc132b757aabfaa7657c05aa41ca5dc"
         },
         "5.1.1": {
-          "size": 763671,
-          "sha256": "4dfbccc947ee1b51087c4fa4d1c88afbf935b5b4e1dd46dd622b3d0b23e2fd09",
+          "size": 794578,
+          "sha256": "b4138b55f08bebb9ecb30f0e0a794c91eebf2b3d917728ddda1520ff1c6d31cd",
           "baseHash": "0bc11ce65645536757d0bf1e513d06ae1311b241215b422e888e780699b6a116"
         },
         "5.1.0": {
-          "size": 766413,
-          "sha256": "6c8dc62d76f3f85af1b9fc98f5cab7f88baf9558d14f3f547f26ea17c38f1a53",
+          "size": 796959,
+          "sha256": "137d59ffe5d1e39ebfbee5326839d35a58a114bacbee770cd413ae039766eaa6",
           "baseHash": "a66448151926d0f618347f0c59dc27bba4da3fb54f10d2ba0c3a46227d1d4a0e"
         },
         "5.0.3": {
-          "size": 792182,
-          "sha256": "deb0400a925d1d78c9d8cd8070d55819d8d49a5ef5766235cb3b69fe87ebbcb4",
+          "size": 823955,
+          "sha256": "b46ef46b0e4f43c942f90e67c9272330e1856ec62e91228bd932a9541b3e3c02",
           "baseHash": "350775eac6aa1d7274b6141c0c1b6a1866f423708ba0df245f0d4cefdea7fa28"
         },
         "5.0.2": {
-          "size": 948037,
-          "sha256": "ecec31aaf2eadeaacd641cc079135840be52f1483f983b30dee0560f375d610d",
+          "size": 971656,
+          "sha256": "bdc1516ed790a4cf45dac12b0d98cc311c98482f6806e582a9d54bb2b1b85538",
           "baseHash": "2281d7b426bbb65dbc8a00f6c5177cd687c3f4e50927448a3abbd8d1918ac795"
         }
       }

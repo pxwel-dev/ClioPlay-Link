@@ -38,6 +38,7 @@ import { QrScannerController } from "./qr-scanner.js";
 import { ClioMiniMap } from "./mini-map.js";
 import { renderTripRail } from "./trip-rail.js";
 import { intelligenceSnapshot, redactIntelligenceWeather } from "./intelligence.js";
+import { renderTripDynamics } from "./driving-dynamics.js";
 import { renderInsights } from "./insights.js";
 import { buildDriveHistory, correctedDriveTime, upsertTripReceipt, validDateOffset } from "./drive-insights.js";
 import {
@@ -1233,7 +1234,7 @@ function renderPlaces() {
       name: drv.name || (drv.hasCoords ? `${drv.lat.toFixed(4)}, ${drv.lon.toFixed(4)}` : t("subtab_recent")),
       lat: drv.lat,
       lon: drv.lon,
-      hasCoords: Boolean(drv.hasCoords),
+      hasCoords: Boolean(drv.hasCoords), receipt: drv.receipt, when,
       meta: [when, formatDistance(drv.distM, imperial), formatDuration(drv.durS), spd].filter(Boolean).join(" · "),
       sortMs: corrected ?? drv.whenMs ?? 0
     });
@@ -1370,7 +1371,10 @@ function renderPlaces() {
     const small = document.createElement("small");
     small.textContent = isSaved ? `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}` : item.meta;
     txt.append(titleLine, small);
-    loadBtn.append(av, txt);
+    if (!isSaved && item.receipt?.dynamics && state.car.learnHistory) {
+      li.append(renderTripDynamics(item.receipt, state.car.tripLog, imperial, t, item.name, item.when));
+    } else loadBtn.append(av);
+    loadBtn.append(txt);
     if (hasCoords) {
       loadBtn.addEventListener("click", () => {
         loadDestination(item.lat, item.lon, item.name, isSaved ? t("subtab_saved") : t("subtab_recent"));
@@ -1571,6 +1575,12 @@ function renderCarTab() {
     dateOffsetDays: validDateOffset(car.dateOffsetDays) ? car.dateOffsetDays : 0,
     t,
     onPickPoint: pt => {
+      if (pt.kind === "hotspots") {
+        state.overlayPins = pt.points;
+        switchTab("navigate");
+        syncMiniMap(true);
+        return;
+      }
       state.overlayPins = [{ lat: pt.lat, lon: pt.lon, label: pt.name, kind: pt.kind }];
       loadDestination(pt.lat, pt.lon, pt.name, t("insights_heading"));
       switchTab("navigate");
@@ -1761,6 +1771,8 @@ async function pushPendingDelta({fullRestore = false, includeWeather = false} = 
       state.car.intelligenceBytes = null;
       state.car.coldByClass = null;
       state.car.insights = null;
+      state.overlayPins = [];
+      for (const r of state.car.tripLog || []) delete r.dynamics;
       state.car.insightsSyncAt = 0;
       adaptiveWeather?.disableHabitual();
     }
@@ -1922,6 +1934,10 @@ async function applySyncBundle(bundle) {
   // The latest car snapshot is authoritative; never carry stale aggregates
   // across a history clear, an opt-out, or an incomplete optional section.
   state.car.insights = bundle.learnHistory ? bundle.insights : null;
+  state.overlayPins = [];
+  if (!bundle.learnHistory || !bundle.insights?.journeyCount)
+    for (const r of state.car.tripLog || []) delete r.dynamics;
+  if (!adaptiveWeather?.enabled) state.car.insights?.dynamics?.groups?.splice(9);
   state.car.paceDetails = bundle.learnHistory ? bundle.paceDetails : null;
   state.car.intelligenceBytes = intelligenceSnapshot(bundle.intelligenceBytes, bundle.learnHistory, adaptiveWeather?.enabled === true && bundle.weatherEnabled === true);
   state.car.coldByClass = bundle.learnHistory ? bundle.coldByClass : null;
@@ -2075,7 +2091,7 @@ async function init() {
     getHabitualAreas: now=>habitualForecastAreas({saved:state.savedPlaces,recents:state.recentPlaces,
       drives:buildDriveHistory(state.car).drives,offsetDays:state.car.dateOffsetDays,now}),
     onHabitualOff:()=>{if(canStore)state.recentPlaces=forgetRecentRouteDays(localStorage);},
-    onPreference: enabled=>{if(!enabled){scannedWeatherRoute=null;stopLegacyWeather();state.car.intelligenceBytes=redactIntelligenceWeather(state.car.intelligenceBytes);saveCarState(localStorage,state.car);renderCarTab();}},
+    onPreference: enabled=>{if(!enabled){state.car.insights?.dynamics?.groups?.splice(9);scannedWeatherRoute=null;stopLegacyWeather();state.car.intelligenceBytes=redactIntelligenceWeather(state.car.intelligenceBytes);saveCarState(localStorage,state.car);renderCarTab();}},
     isOnlineAllowed: () => state.onlineEnabled,
     isOtherBusy: () => state.sending || appearanceSending || scanner?.active || !mediaSupported()
   });

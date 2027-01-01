@@ -1,3 +1,4 @@
+import { renderDynamics } from "./driving-dynamics.js";
 import { decodeIntelligence } from "./intelligence.js";
 import { formatDistance, formatDuration } from "./protocol.js";
 import { correctedDriveTime, correctedWeekCounts } from "./drive-insights.js";
@@ -278,6 +279,7 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
     container.appendChild(kpiGrid);
   }
 
+  if (learnHistory) renderDynamics(container, insights?.dynamics, {imperial, dateOffsetDays, t});
   // 3. Weekly & 24h Driving Rhythm Bars
   if (hasJourneys) {
     const rhythmWrap = document.createElement("div");
@@ -516,6 +518,16 @@ export function renderInsights(container, insights, { imperial = false, dateOffs
     sec.appendChild(h);
     const ul = document.createElement("ul");
     ul.className = "insight-list";
+    const all = document.createElement("button");
+    all.type = "button";
+    all.className = "insight-row-btn hazard";
+    all.textContent = t("dyn_map");
+    all.addEventListener("click", () => onPickPoint?.({
+      kind: "hotspots", points: insights.hazards.map(h => ({
+        lat: h.lat, lon: h.lon, label: t("insights_slowdowns", {n:h.count}), kind:"hazard"
+      }))
+    }));
+    if (insights.hazards.length > 1) sec.appendChild(all);
     for (const hz of insights.hazards) {
       const li = document.createElement("li");
       const btn = document.createElement("button");

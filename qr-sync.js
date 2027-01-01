@@ -1,3 +1,4 @@
+import { decodeDynamics, attachDynamics } from "./driving-dynamics.js";
 import { decodeIntelligence, intelligenceSnapshot } from "./intelligence.js";
 import { decodePaceDetails } from "./pace.js";
 import { unpackAppearance } from "./appearance.js";
@@ -180,6 +181,7 @@ export function decodeSyncBundle(bytes) {
 
   let pos = 29;
   let journeySerials = [];
+  let dynamics = null, seenDynamics = false;
   let coverage = null, seenCoverage = false;
   let seenPace = false, seenIntelligence = false, seenCold = false;
   while (pos + 3 <= payloadEnd) {
@@ -404,6 +406,9 @@ export function decodeSyncBundle(bytes) {
           pending: !!(sec[1] & 2), fault: !!(sec[1] & 4)};
       } else coverage = null;
       seenCoverage = true;
+    } else if (tag === 0x12) {
+      dynamics = seenDynamics ? null : decodeDynamics(sec);
+      seenDynamics = true;
     } else if (tag === 0x0b) {
       out.intelligenceBytes = !seenIntelligence && decodeIntelligence(sec) ? Array.from(sec) : null;
       seenIntelligence = true;
@@ -450,6 +455,7 @@ export function decodeSyncBundle(bytes) {
     }
     pos += blen;
   }
+  attachDynamics(out, dynamics);
   if (!out.learnHistory) out.paceDetails = null;
   if(!out.learnHistory||out.weatherEnabled!==true)out.habitualWeather=null;
   if(out.weatherEnabled!==true)out.weatherInventory=null;

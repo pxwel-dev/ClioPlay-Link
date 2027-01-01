@@ -1,5 +1,12 @@
 # ClioPlay Link changes
 
+## ClioPlay Link v6.5.0
+
+- Redesign **Driving dynamics** in Driving Insights with clean card-based views across Dark and Light themes: **Overview** (Peak Forces hero, sustained cornering, stacked Drive Flow bar, Stops & Events grid), **Forces** (interactive histogram with direction pills, typical forces, and road/speed/weather breakdowns), **Trends** (weekly and 30-day progress cards), and **Times** (2×2 GPS sprint grid). Plot multiple recurring slowdown locations on the Mini-Map.
+- Tap the pulse icon in **Places → Recent** to view a drive's dynamics and **Compare** it with earlier drives between the same places using colour-coded delta pills. Check the car’s journey identity before attaching details.
+- Offer the signed ClioPlay v6.5.0 Driving Intelligence update over Bluetooth, including the 30-second full-width Driving Dynamics graph, upgraded Adaptive Speedometer scale (5/10-unit graduations, dimmed unreached ticks, amber upcoming lower-limit target, average-camera diamond pin, and 2-second predictive speed-trend arrow), Smoothest route preference, and validated ETA+ delays. One full package and 26 changes-only packages cover standard versions from v5.0.2 through v6.4.1.
+- Keep older QR bundles compatible and refresh the release notice, offline guide, update walkthrough and all 18 language packs.
+
 ## ClioPlay Link v6.4.1
 
 - Offer the signed ClioPlay v6.4.1 update to fix flicker in Driving dynamics and Suggested trip. One full package and 25 changes-only packages cover standard versions from v5.0.2 through v6.4.0.
